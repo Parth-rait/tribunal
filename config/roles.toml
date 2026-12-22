@@ -1,0 +1,54 @@
+# Who takes part, on which side, with which model.
+# The role is the profile file. The model is only a setting: change it here, never in code.
+#
+# Rules (checked by tests): exactly 7 roles; all 7 primary models differ; no backup model
+# is also used as a primary or as another role's backup. So a run never has two roles on
+# one model, whichever attempt succeeds.
+#
+# Model names checked against OpenRouter's public list on 22 December 2026.
+
+[advocates.jon-snow]
+name = "Jon Snow"
+side = "defence"
+profile = "advocates/jon-snow.md"
+model = "google/gemma-4-31b-it:free"
+backup = "amazon/nova-lite-v1"
+
+[advocates.tyrion-lannister]
+name = "Tyrion Lannister"
+side = "defence"
+profile = "advocates/tyrion-lannister.md"
+model = "nvidia/nemotron-3.5-super-vl:free"
+backup = "qwen/qwen3.7-flash"
+
+[advocates.daenerys-targaryen]
+name = "Daenerys Targaryen"
+side = "prosecution"
+profile = "advocates/daenerys-targaryen.md"
+model = "google/gemma-4-26b-a4b-it:free"
+backup = "mistralai/mistral-small-24b-instruct-2501"
+
+[advocates.grey-worm]
+name = "Grey Worm"
+side = "prosecution"
+profile = "advocates/grey-worm.md"
+model = "recursive/flint-v1.1:free"
+backup = "meta-llama/llama-4-scout"
+
+[judges.judge-a]
+name = "Judge A: Duty and Right"
+profile = "judges/judge-a.md"
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+backup = "deepseek/deepseek-v4.1-flash"
+
+[judges.judge-b]
+name = "Judge B: Harm and Liberty"
+profile = "judges/judge-b.md"
+model = "z-ai/glm-5.3:free"
+backup = "openai/gpt-oss-120b"
+
+[judges.judge-c]
+name = "Judge C: Power and Responsibility"
+profile = "judges/judge-c.md"
+model = "prime-intellect/intellect-4:free"
+backup = "anthropic/claude-haiku-5.5"
