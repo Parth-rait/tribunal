@@ -6,22 +6,30 @@ their reasons, and you decide.
 
 First case: was Jon Snow justified in killing Daenerys Targaryen?
 
-**Status, 22 December 2026:** specified. No code yet; build turn 1 is next.
+**Status, 24 December 2026:** specified and designed. No code yet; turn 2 is the first build.
 
-## Seven roles, seven models
+## Two versions, one app
 
-Each role runs on its own language model through [OpenRouter](https://openrouter.ai), with
-a separate backup. The list is in [config/roles.toml](config/roles.toml).
+- **Version 1:** one language model plays all 7 roles.
+- **Version 2:** 7 different models, one per role.
+
+Everything else is the same. The models are listed in
+[config/versions.toml](config/versions.toml) and reached through
+[OpenRouter](https://openrouter.ai). All of them are free, so the app allows only a few runs a day.
 
 ## Find your way
 
 | Look here | For |
 |---|---|
 | [specs/framing.md](specs/framing.md) | The problem and what "done" means |
-| [specs/specification.md](specs/specification.md) | Numbered success criteria and architecture |
+| [specs/specification.md](specs/specification.md) | Numbered success criteria |
+| [specs/architecture.md](specs/architecture.md) | Structure, data, pages and module rules |
 | [specs/decisions.md](specs/decisions.md) | What was decided, by whom and why |
 | [AGENTS.md](AGENTS.md) | Context file for the coding agent |
 | [audit/](audit/) | What happened in each turn, and how it was checked |
 | [LESSONS.md](LESSONS.md) | Rules learned from mistakes |
 | [PROGRESS.md](PROGRESS.md) | Done and still to do |
 | [cases/](cases/) | The charge sheet and 7 profiles |
+| [evidence/](evidence/TRB-JS-001.toml) | Events from the series that may be used, once approved |
+| [prompts/](prompts/) | What every advocate and judge is told |
+| [content/story.md](content/story.md) | The story a visitor reads first |
