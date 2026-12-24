@@ -1,10 +1,13 @@
 # Context for the coding agent
 
 The Tribunal is a web app. A user submits a charge sheet, 4 advocate agents argue, 3 judge
-agents rule alone, and the user reads 3 separate verdicts and decides. Each of the 7 roles
-runs on a different language model.
+agents rule alone, and the user reads 3 separate verdicts and decides.
 
-Before any work, read `specs/specification.md`, `LESSONS.md`, and your turn's prompt in
+It has two versions in one app. In version 1, one model plays all 7 roles. In version 2,
+7 models play them. **Nothing else may differ**, so there is one workflow and one set of
+prompts, and a version is only a list of models.
+
+Before any work, read `specs/specification.md`, `specs/architecture.md`, `LESSONS.md`, and your turn's prompt in
 `audit/prompts/`.
 
 ## Never
@@ -15,7 +18,9 @@ Before any work, read `specs/specification.md`, `LESSONS.md`, and your turn's pr
 4. Never call a model except through the model client.
 5. Never put a key in a file, log or message. Never read `.env`.
 6. **Never run `git commit`, `git push` or any other git command that changes something.** The owner does that.
-7. Never edit the text in `cases/`. It is the teacher's.
+7. Never edit the text in `cases/`. It is the teacher's. Never approve an event in `evidence/`. The owner does that. Never send `content/story.md` to a model.
+8. Never delete or change anything outside this repository, and never touch system paths such as `/dev` or `/etc`.
+9. Never write code that behaves differently for version 1 and version 2, and never replace a failed model with another one.
 
 ## How we work
 
@@ -28,7 +33,8 @@ Before any work, read `specs/specification.md`, `LESSONS.md`, and your turn's pr
 ## Code
 
 - Python 3.13, type hints, small functions, plain names.
-- Models and roles come from `config/roles.toml`. No model name appears in code.
+- Prompts live in `prompts/`. Code fills in `{{rules}}` and `{{profile}}` and changes nothing else.
+- Roles come from `config/roles.toml`, models from `config/versions.toml`. No model name appears in code.
 - Add a package only if the specification names it, or ask first.
 
 ## Commands
@@ -37,4 +43,4 @@ Before any work, read `specs/specification.md`, `LESSONS.md`, and your turn's pr
     uv run pytest            test
     uv run ruff check .      lint
 
-These work from build turn 1 onward.
+These work from turn 2 onward.

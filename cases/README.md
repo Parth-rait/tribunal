@@ -10,5 +10,5 @@ engineers do not edit it.
 
 **Source of this copy.** The text was taken from the converted case files in the public
 repository `IshanJawale/tribunal`, which states that it kept the pack's wording. It has not
-yet been compared with the teacher's original document. That check is open in
+yet been compared with the teacher's original document, which he has since updated. That check is open in
 [PROGRESS.md](../PROGRESS.md).

@@ -3,4 +3,12 @@
 Every correction becomes a rule here. Read before starting a turn.
 
 - **Check that model names exist, and compare the whole list, before writing them down.** In turn 0 the first draft gave Jon Snow's backup the same model as Daenerys's primary.
-- **Do not count on a provider's JSON mode.** Two of the 14 chosen models do not offer it, so the code has to check every answer.
+- **Do not count on a provider's JSON mode.** Some models do not offer it, so the code has to check every answer.
+- **Keep a changeable choice out of files that describe something else.** Models were first written into `roles.toml`. When the teacher asked for two versions, the file had to be split (turn 1).
+- **Read what a free host does with local files.** The first architecture kept SQLite on the host, where every sleep would have erased all runs (turn 1).
+- **Python's JSON reader silently keeps the last of two equal fields.** An answer with two verdicts would have passed as one. Repeated fields must be refused (turn 1).
+- **A free host may run two copies of the app during a deploy.** "Clean up at startup" would have killed a healthy run (turn 1).
+- **Check a correction against the source before applying it.** One review wanted to weaken F3, but the agreed facts and the episode both support it (turn 1).
+- **Read every line of a command before running it.** A stray `rm -f /dev/null` was run while writing files. The system refused it, and a check showed no damage (turn 1).
+- **A setting that only some models accept is a hidden difference between the versions.** Check support for all of them first (turn 1).
+- **Look up a free service's daily limit before designing around it.** The first plan used free models that allow only 50 calls a day (turn 1).
