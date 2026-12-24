@@ -1,0 +1,90 @@
+# Events from the series that the agents may use as evidence, besides the agreed facts.
+#
+# Every event happened before the killing, and Jon saw it or was told of it.
+# Only events with approved = true are sent to the agents. THE OWNER APPROVES, after
+# checking the episode. Drafted from episode summaries on Wikipedia, read on 24 December
+# 2026, and not from the episodes themselves.
+#
+# Balance: in the drafter's reading, S1, S2, S3, S8 and S10 help the prosecution more, and
+# S4, S5, S6, S7 and S9 the defence. Approve or reject with that balance in mind. The agents
+# are not told this.
+
+[[event]]
+id = "S1"
+episode = "S7E6"
+source = "https://en.wikipedia.org/wiki/Beyond_the_Wall_(Game_of_Thrones)"
+text = "Daenerys flew her dragons beyond the Wall to rescue Jon and his companions. The Night King killed her dragon Viserion there. She then vowed to fight the Night King together with Jon."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S2"
+episode = "S8E4"
+source = "https://en.wikipedia.org/wiki/The_Last_of_the_Starks"
+text = "Daenerys begged Jon in private never to reveal his true parentage. He told her that he had given up his claim in favour of hers, but he insisted on telling his sisters, and they were told."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S3"
+episode = "S8E4"
+source = "https://en.wikipedia.org/wiki/The_Last_of_the_Starks"
+text = "Shortly before the attack on King's Landing, Daenerys's dragon Rhaegal was killed in an ambush, and Cersei had her adviser Missandei beheaded."
+jon_knew = "He spoke of both losses to Tyrion before the killing."
+approved = false
+
+[[event]]
+id = "S4"
+episode = "S8E5"
+source = "https://en.wikipedia.org/wiki/The_Bells_(Game_of_Thrones)"
+text = "Varys urged Jon to take the throne, and Jon refused to betray Daenerys. When she learned of Varys's plot, she had Drogon burn him alive."
+jon_knew = "Varys spoke to him directly. CHECK IN THE EPISODE that he also saw or knew of the execution."
+approved = false
+
+[[event]]
+id = "S5"
+episode = "S8E5"
+source = "https://en.wikipedia.org/wiki/The_Bells_(Game_of_Thrones)"
+text = "Before the attack, in a private meeting with Jon, Daenerys resigned herself to ruling Westeros through fear."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S6"
+episode = "S8E6"
+source = "https://en.wikipedia.org/wiki/The_Iron_Throne_(Game_of_Thrones)"
+text = "Jon tried to stop the execution of captured Lannister soldiers. Grey Worm insisted that he was acting on Daenerys's orders."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S7"
+episode = "S8E6"
+source = "https://en.wikipedia.org/wiki/The_Iron_Throne_(Game_of_Thrones)"
+text = "After the battle, Tyrion publicly resigned as Daenerys's Hand in protest, and she had him arrested for treason."
+jon_knew = "He visited Tyrion in captivity."
+approved = false
+
+[[event]]
+id = "S8"
+episode = "S8E6"
+source = "https://en.wikipedia.org/wiki/The_Iron_Throne_(Game_of_Thrones)"
+text = "Tyrion told Jon that it was his duty to kill Daenerys, and warned him that his family was in danger because his sisters would not submit to her."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S9"
+episode = "S8E6"
+source = "https://en.wikipedia.org/wiki/The_Iron_Throne_(Game_of_Thrones)"
+text = "In the throne room, Daenerys refused to forgive Tyrion or the Lannister prisoners. She argued that the executions and further campaigns of liberation were necessary for the good world she wanted to build."
+jon_knew = "He was there."
+approved = false
+
+[[event]]
+id = "S10"
+episode = "S8E6"
+source = "https://en.wikipedia.org/wiki/The_Iron_Throne_(Game_of_Thrones)"
+text = "Jon told Tyrion that he could not justify what Daenerys had done, but that the loss of Missandei and Rhaegal had driven her to it."
+jon_knew = "He said it himself."
+approved = false
