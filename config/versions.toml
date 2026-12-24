@@ -1,0 +1,32 @@
+# The two versions of the Tribunal. This is the only file that assigns a model to a role,
+# and the only difference between the versions.
+# Checked against OpenRouter's public list on 24 December 2026: every model below is free
+# and accepts both settings the calls need (response_format and temperature).
+
+# Used by both versions, for every role.
+[call]
+temperature = 0.7
+max_output_tokens = 6000
+timeout_seconds = 120
+attempts = 2                      # in total: the first try and one retry, same model
+response_format = "json_object"
+require_parameters = true         # only use a provider that honours these settings
+
+# Version 1: one model plays all 7 roles. There is one setting, so roles cannot differ.
+[versions.1]
+label = "Version 1: one model"
+all_roles = "z-ai/glm-5.3:free"
+
+# Version 2: 7 roles, 7 models. Each side has one Gemma, so neither side gets both.
+# Judge B keeps version 1's model, so the two versions share one fixed point.
+[versions.2]
+label = "Version 2: seven models"
+
+[versions.2.models]
+jon-snow = "google/gemma-4-31b-it:free"
+tyrion-lannister = "recursive/flint-v1.1:free"
+daenerys-targaryen = "google/gemma-4-26b-a4b-it:free"
+grey-worm = "particle-ai/particle-1:free"
+judge-a = "nvidia/nemotron-3.5-super-vl:free"
+judge-b = "z-ai/glm-5.3:free"
+judge-c = "prime-intellect/intellect-4:free"
