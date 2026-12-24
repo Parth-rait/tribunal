@@ -4,15 +4,30 @@
 
 | # | Decision | Reason | Status |
 |---|---|---|---|
-| D1 | Coding agents other than OpenCode may be used | The owner reports that the course allows it. **Still to add: who said so, and when** | Owner, 22 Dec |
-| D2 | 7 roles on 7 different models | Roles that share a model share its habits | Owner, 22 Dec |
-| D3 | OpenRouter as the provider | One key and one format reach all 14 models | Default |
-| D4 | Free primary models, cheap paid backups | Runs cost almost nothing, and still work if a free model is limited or withdrawn | Default |
-| D5 | The second attempt uses the backup, not the same model | A model that is limited or breaks the format will probably do so again | Default |
-| D6 | One failed judge does not hide the other two | Each ruling stands alone. The gap is shown | Default |
-| D7 | One failed advocate stops the run | A ruling on 3 arguments would be unfair and look normal | Default |
+| D1 | OpenCode builds the app. Claude Code drafts documents and reviews | The course's program page still names OpenCode (read 24 Dec). The owner was told that other tools are allowed. **Still to add: who said so, and when** | Default |
+| D2 | 7 roles on 7 different models | Became version 2 of the app. See D13 | Owner, 22 Dec; now required by the teacher |
+| D3 | OpenRouter as the provider | One key and one format reach all the models | Default |
+| D4 | Free models only, on an account without credit | The owner wants no costs. An empty account also means that a stranger cannot spend money. The price is about 6 runs a day (LIM-1). Buying 10 credits would raise it to 1,000 calls a day | Owner, 24 Dec |
+| D5 | The second attempt uses the same model. No backups | A substitute would put a second model into version 1, or an unplanned one into version 2. Replaces "the second attempt uses the backup" | Default, follows from D13 |
+| D6 | One failed judge does not hide the other two | Each ruling stands alone. The gap is shown | Owner, 24 Dec |
+| D7 | One failed advocate stops the run | A ruling on 3 arguments would be unfair and look normal | Owner, 24 Dec |
 | D8 | The sheet can be edited, but its case ID must have profiles | The 4 advocates only fit this case | Default, worth asking the teacher |
 | D9 | Python and server-rendered pages | One long job and one page need no front-end framework | Default |
 | D10 | Only the owner commits and pushes | The owner answers for the history | Owner, 21 Dec |
-| D11 | Spending limit: a credit cap on the key and a daily run cap in the app | Two separate stops, in case one fails | Default |
-| D12 | Host | Must keep a process alive for a run of a few minutes | **Open** |
+| D11 | Limit calls, not money | See D4. The app reserves the worst case before it starts a run | Default |
+| D12 | Render for the app, Neon for the database | Both free. Render loses local files when it sleeps, so the data must live elsewhere, and its own free database expires after 30 days | Default |
+| D13 | Two versions in one repository and one app: one model for all roles, and 7 models | Required by the teacher, Mikael Gorsky, in an email to students, and stated on the course's program page (read 24 Dec). Everything else stays the same | Teacher, recorded 24 Dec |
+| D14 | One codebase. A version is only a list of models | Two copies of the code would drift apart and break "everything else stays the same" | Default |
+| D15 | Version 1's model is also Judge B's model in version 2 | One role stays fixed, which makes the versions easier to compare | Default |
+| D16 | The user picks a version, and can then run the other on the same sheet | Running both every time would double the wait and the cost | Default |
+| D17 | Let OpenRouter choose the company serving a model, and record which one did | On 24 Dec each of the 7 free models had exactly one company, so there was nothing to choose. Recording it shows if that changes | Default |
+| D18 | Only models that accept `response_format` | Otherwise some roles would get JSON help and others not. Stricter schema support is **not** required, because only 4 of the 7 have it. Plan B if a model fails the trial, applied by editing the settings between runs and never during one: drop the setting for all roles, which makes 3 more free models usable | Default |
+| D19 | Reject code fences around an answer | The review asked for it, and one strict rule is easier to trust than a list of exceptions. If real runs fail often because of it, revisit | Owner, 24 Dec |
+| D20 | No eighth agent to check the others | The teacher sets 7 participants. The double checks are done by code and by the owner | Default |
+| D21 | No login. The last runs of the day need an access code | The user must be able to submit a sheet without asking anyone. The code, given to the teacher, protects his runs from strangers | Default |
+| D22 | A story for visitors, never sent to a model | It helps a reader who has not seen the series. Its wording could sway a model, so models get only the sheet | Owner asked, 24 Dec |
+| D23 | The user's own verdict stays in their browser | The last judgment is theirs, and it is not one more vote | Default |
+| D24 | SQLAlchemy Core and psycopg as database packages | One set of queries runs on SQLite for quick tests and Postgres when deployed. No migration tool: tables are created at startup, and there is no old data to move | Default |
+| D25 | A closed list of series events | Models misremember scenes, and nobody could check a free description. The teacher allows series events, so this is narrower than his rule. The list needs balance, because choosing events can favour a side | Owner, 24 Dec |
+| D26 | The story follows the agreed facts, not the series | F3 says that Grey Worm acted "on Daenerys's authority". A story that doubted it would contradict the sheet the judges use | Default |
+| D27 | Judge C has the least steady model | On 24 Dec `intellect-4` answered 87% of the time over a day, the others with a figure 97% or more. A failed judge leaves an incomplete run, but a failed advocate ends it. So the risk belongs with a judge. The model trial decides whether it stays | Default |

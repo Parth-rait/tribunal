@@ -1,6 +1,6 @@
 # Framing
 
-22 December 2026, first version.
+24 December 2026, second version. Adds the two versions the teacher requires.
 
 ## The problem
 
@@ -27,8 +27,10 @@ Taken from the course's definition of done. Two readers should agree on whether 
 4. The 3 verdicts appear side by side and are never combined.
 5. A failed run looks like a failure and never like a verdict.
 6. The app is deployed, and this public repository holds the audit trail.
+7. The same app offers version 1 (one model plays all 7 roles) and version 2 (7 models).
+   Nothing else differs between them.
 
 ## Not part of this project
 
-A majority, count, score or summary of verdicts. Advice on which verdict to accept.
+A majority, count, score or summary of verdicts, within a run or across versions. Advice on which verdict to accept.
 Modern criminal law. User accounts. Writing profiles for new cases.
