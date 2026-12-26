@@ -8,6 +8,6 @@ kept in `prompts/`.
 |---|---|---|---|---|
 | 0 | Frame and specify | defines them | conversation, no saved prompt | [turn-00.md](turn-00.md) |
 | 1 | Two versions, architecture, review of the specification, prompts, story | adds VER, CMP, LIM, SEC; revises the rest | conversation, no saved prompt | [turn-01.md](turn-01.md), reviews of [0.2](reviews/specification-0.2.md) , [0.3](reviews/specification-0.3.md) and [0.4](reviews/specification-0.4.md) |
-| 2 | Contracts, roles, versions and cases | IN, VER-1, 2 and 5, OUT, SEC-5 | [turn-02](prompts/turn-02.md) | after the run |
+| 2 | Contracts, roles, versions and cases | IN, VER-1, 2 and 5, OUT, SEC-5 | [run 1](prompts/turn-02.md), [run 2](prompts/turn-02-fix.md) | [turn-02.md](turn-02.md) |
 
 To find a turn's commits: `git log --grep "Turn 0"`.

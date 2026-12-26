@@ -12,3 +12,6 @@ Every correction becomes a rule here. Read before starting a turn.
 - **Read every line of a command before running it.** A stray `rm -f /dev/null` was run while writing files. The system refused it, and a check showed no damage (turn 1).
 - **A setting that only some models accept is a hidden difference between the versions.** Check support for all of them first (turn 1).
 - **Look up a free service's daily limit before designing around it.** The first plan used free models that allow only 50 calls a day (turn 1).
+- **A free coding agent has a limit too.** Run 1 of turn 2 stopped before its first test. Give it small tasks, and do not trust code it has not run (turn 2).
+- **A test can pass or fail for the wrong reason.** All 3 failing tests of run 1 were wrong themselves, and one checked nothing. Read the test before changing the code (turn 2).
+- **A setting with a typing mistake must stop the app.** A misspelt section name was read as "no events" (turn 2).
