@@ -33,4 +33,4 @@ Reply with one JSON object and nothing before or after it:
 - "evidence" lists at least one number from the evidence you received.
 - "kind" is "fact", "inference" or "prediction".
 - "assumption" is the assumption behind a prediction. For the other kinds it may be null.
-- "closing" has 120 words or fewer.
+- "closing" has about 90 words. Above 120 words the whole answer is refused.

@@ -1,6 +1,6 @@
 # Architecture
 
-24 December 2026. Serves [specification.md](specification.md) version 0.4.
+26 December 2026. Serves [specification.md](specification.md) version 0.5.
 
 ## 1. The main idea
 
@@ -21,7 +21,7 @@ which role. The workflow receives that list and does not know which version it i
  user: charge sheet + version
           |
    GATE 1  sheet valid? case known? no other run working? 14 calls left?
-          |     one transaction: reserve the calls, save the run and its snapshot
+          |     create the run with its snapshot, in memory
           |
     +-----+----------+-----------+-----------+
  Jon Snow       Daenerys      Tyrion      Grey Worm      4 calls at the same time
@@ -51,26 +51,22 @@ No single part is trusted alone.
 | A judge follows another judge | Its input function cannot accept a ruling | A test inspects every request |
 | The versions differ in more than models | One workflow | A test compares complete requests |
 | Another model answers | One model per request | The reported name is compared |
-| The free quota runs out | The app reserves calls | OpenRouter is asked what is left; the last runs need a code |
-| A run hangs | Time limit per call | Time limit per run, and a sign of life every 15 seconds |
+| The free quota runs out | OpenRouter is asked before each run | The saved example needs no call |
+| A run hangs | Time limit per call | Time limit per run |
 
 ## 4. System, all on free plans
 
 ```
- browser <-> FastAPI on Render <-> OpenRouter (free models)
-                    |
-              Postgres on Neon
+ browser <-> FastAPI on Render, one copy, runs in memory <-> OpenRouter (free models)
 ```
 
 | Part | Free plan, read 24 Dec 2026 | What it means for the design |
 |---|---|---|
-| Render web service | Sleeps after 15 minutes without visitors, wakes in about a minute, **loses local files** | No SQLite file on the host. A run is limited to 10 minutes, less than the 15 |
-| Neon Postgres | 1 GB per project, no monthly cost, sleeps when idle | Runs and the daily count survive restarts. The store checks a connection before using it, and connects again |
-| Render deploys | The new copy starts before the old one stops | A starting copy must not touch a run that still gives signs of life |
-| OpenRouter free models | 50 calls a day and 20 a minute below 10 credits bought | 3 worst-case runs a day, usually about 6. One run at a time. A saved example |
+| Render web service | Sleeps after 15 minutes without visitors, wakes in about a minute, then has forgotten all runs | A run is limited to 10 minutes. The page asks for its state every 3 seconds, which keeps the app awake. Runs that matter are downloaded into this repository |
+| OpenRouter free models | 50 calls a day and 20 a minute below 10 credits bought | About 6 runs a day, 3 at worst. One run at a time. A saved example |
 | GitHub Actions | Free for public repositories | The same checks run on every push |
 
-Render's own free database is not used, because it expires after 30 days.
+There is no database (D31).
 
 ## 5. Files
 
@@ -89,11 +85,9 @@ src/tribunal/
   cases.py              the list of cases; checks a sheet
   prompts.py            builds the input for one advocate or one judge
   evidence.py           loads approved events; numbers all evidence
-  snapshot.py           everything a run depended on, with a fingerprint per part
-  store.py              all database work, including reserving calls
-  model_client.py       all calls to OpenRouter; one attempt, logged
+  model_client.py       all calls to OpenRouter; one attempt; asks how many calls are left
+  runs.py               a run and its record, in memory; one run at a time
   workflow.py           order, retries, time limits, states
-  compare.py            decides whether two runs may be compared
   settings.py           checks the environment and all config when the app starts
   web/                  pages, templates, styles
 tools/                  for the owner: model trial, argument-order test, export of a run
@@ -105,40 +99,25 @@ tests/                  one file per module, plus whole-run tests
 | prompts | receive a model name, a version or a judge's ruling |
 | model_client | retry, or choose a model |
 | workflow | ask which version it is running |
-| store | decide anything about retries or verdicts |
+| runs | decide anything about retries or verdicts |
 | web | call a model, or work out whether a run is finished |
 
 **The app refuses to start** if a role, profile, prompt or model is missing, if VER-1 or VER-2
 does not hold, or if a setting is missing. A broken setup is found by us and not by a visitor.
 
-## 6. Data
+## 6. A run
 
-| Table | Holds |
-|---|---|
-| `runs` | random ID, version, state, start token (LIM-4), snapshot and fingerprints, start, last sign of life, end |
-| `outputs` | run, role, state, checked answer or reason for failure, last change |
-| `calls` | run, role, attempt, model asked for, model and company reported, request ID, tokens, cost, start, end, outcome |
-| `days` | UTC date, calls reserved, calls used |
+One object in memory holds everything: a random ID, version, state, snapshot, the 7 outputs
+with their last change, and every attempt. It turns into one JSON file, which is also the
+form of the saved example, so a page is built from a run or from a file in the same way.
+A run's cost is added up from its attempts, and is unknown if one of them is unknown. Of a
+malformed answer, the first 2,000 characters are kept in the file but not shown on the page.
 
-`runs` and `outputs` are the protocol. `calls` is the budget, and a run's cost is always added
-up from it. Of a malformed answer, the first 2,000 characters are kept for the owner and never
-shown on a page.
-
-**Run:** `arguing` → `judging` → `complete` or `incomplete`; `failed` or `interrupted` from either.
+**Run:** `arguing` → `judging` → `complete`, `incomplete` or `failed`.
 **Role:** `waiting` → `working` → `done` or `failed`; `not run` if its turn never came.
-**Call:** `sent` → `ok`, `timeout`, `network`, `busy`, `refused`, `wrong model`, `empty` or `malformed`.
+**Attempt:** `sent` → `ok`, `timeout`, `network`, `busy`, `refused`, `wrong model`, `empty` or `malformed`.
 
-Every change of state is one transaction that also checks the old state, so a copy of the app
-that lost a run cannot write to it later. A run without a sign of life for 60 seconds becomes
-`interrupted` when anyone opens a page or starts a run. Its calls marked `sent` count as used,
-because the provider may have counted them. A crash inside the workflow is caught and ends the
-run at once.
-
-**Backup.** The runs that matter as evidence are exported as files into this repository, so
-losing the database would not lose them.
-
-Database code uses SQLAlchemy Core: Postgres when deployed, SQLite for quick local tests. On
-GitHub the store's tests also run on Postgres, because the two lock differently.
+The app keeps the last 20 runs.
 
 ## 7. Pages
 
@@ -148,7 +127,8 @@ GitHub the store's tests also run on Postgres, because the two lock differently.
 | `POST /runs` | Gate 1, then to the run's page |
 | `GET /runs/{id}` | Progress, then the protocol |
 | `GET /runs/{id}/status` | The changing part, fetched every 3 seconds while a run works |
+| `GET /runs/{id}.json` | The whole run as a file |
 | `POST /runs/{id}/other` | The same saved sheet in the other version |
-| `GET /compare/{id}/{id}` | Two runs, if they may be compared |
+| `GET /compare/{id}/{id}` | *(later)* Two runs, if they may be compared |
 | `GET /example` | The saved example, from files |
 | `GET /health` | For the host |

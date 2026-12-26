@@ -14,8 +14,8 @@
 | D8 | The sheet can be edited, but its case ID must have profiles | The 4 advocates only fit this case | Default, worth asking the teacher |
 | D9 | Python and server-rendered pages | One long job and one page need no front-end framework | Default |
 | D10 | Only the owner commits and pushes | The owner answers for the history | Owner, 21 Dec |
-| D11 | Limit calls, not money | See D4. The app reserves the worst case before it starts a run | Default |
-| D12 | Render for the app, Neon for the database | Both free. Render loses local files when it sleeps, so the data must live elsewhere, and its own free database expires after 30 days | Default |
+| D11 | Limit calls, not money | See D4. The app checks that the worst case fits before it starts a run | Default |
+| D12 | Render for the app | Free, and a run may take 10 minutes in the background. The database on Neon was dropped (D31) | Default |
 | D13 | Two versions in one repository and one app: one model for all roles, and 7 models | Required by the teacher, Mikael Gorsky, in an email to students, and stated on the course's program page (read 24 Dec). Everything else stays the same | Teacher, recorded 24 Dec |
 | D14 | One codebase. A version is only a list of models | Two copies of the code would drift apart and break "everything else stays the same" | Default |
 | D15 | Version 1's model is also Judge B's model in version 2 | One role stays fixed, which makes the versions easier to compare | Default |
@@ -27,7 +27,13 @@
 | D21 | No login. The last runs of the day need an access code | The user must be able to submit a sheet without asking anyone. The code, given to the teacher, protects his runs from strangers | Default |
 | D22 | A story for visitors, never sent to a model | It helps a reader who has not seen the series. Its wording could sway a model, so models get only the sheet | Owner asked, 24 Dec |
 | D23 | The user's own verdict stays in their browser | The last judgment is theirs, and it is not one more vote | Default |
-| D24 | SQLAlchemy Core and psycopg as database packages | One set of queries runs on SQLite for quick tests and Postgres when deployed. No migration tool: tables are created at startup, and there is no old data to move | Default |
+| D24 | ~~SQLAlchemy Core and psycopg as database packages~~ | Dropped with the database (D31) | Replaced |
 | D25 | A closed list of series events | Models misremember scenes, and nobody could check a free description. The teacher allows series events, so this is narrower than his rule. The list needs balance, because choosing events can favour a side | Owner, 24 Dec |
 | D26 | The story follows the agreed facts, not the series | F3 says that Grey Worm acted "on Daenerys's authority". A story that doubted it would contradict the sheet the judges use | Default |
 | D27 | Judge C has the least steady model | On 24 Dec `intellect-4` answered 87% of the time over a day, the others with a figure 97% or more. A failed judge leaves an incomplete run, but a failed advocate ends it. So the risk belongs with a judge. The model trial decides whether it stays | Default |
+| D28 | Text with the character U+0000 is refused | It means nothing in a text, and many programs cut the text there or refuse it | Default, turn 2 |
+| D29 | The limit of 4,000 characters holds for the sheet, not for answers | IN-4 is about input. The limit on output tokens already keeps answers short, and refusing a good answer for an unstated rule would waste a call | Default, turn 2 |
+| D30 | The app refuses to start with impossible call settings | Attempts must be 2, because FAIL-1 and the worst case of 14 calls depend on it | Default, turn 2 |
+| D31 | No database. Runs live in the app's memory and can be downloaded | On 26 December no run had been made and 3 days were left. Saved history, reserved calls and signs of life all served the database, and the teacher asks for none of them. A restart loses the runs on the page. The runs that matter are files in the repository | Proposed 26 Dec, waits for the owner |
+| D32 | If free models turn out too slow or too busy, the owner decides about paying | A classmate's public README reports that free models were often refused or too slow, and that the app moved to paid ones. Our trial shows whether this holds for our 7 | Default |
+| D33 | Advocates are asked for a closing of about 90 words; the limit stays 120 | Models count words badly, and one word too many costs a whole attempt. A classmate's public commit titles showed this happening | Default |
