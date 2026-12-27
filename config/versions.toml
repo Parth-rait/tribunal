@@ -6,8 +6,8 @@
 # Used by both versions, for every role.
 [call]
 temperature = 0.7
-max_output_tokens = 6000
-timeout_seconds = 120
+max_output_tokens = 12000
+timeout_seconds = 180
 attempts = 2                      # in total: the first try and one retry, same model
 response_format = "json_object"
 require_parameters = true         # only use a provider that honours these settings
@@ -15,10 +15,10 @@ require_parameters = true         # only use a provider that honours these setti
 # Version 1: one model plays all 7 roles. There is one setting, so roles cannot differ.
 [versions.1]
 label = "Version 1: one model"
-all_roles = "z-ai/glm-5.3:free"
+all_roles = "nvidia/nemotron-3.5-super-vl:free"
 
 # Version 2: 7 roles, 7 models. Each side has one Gemma, so neither side gets both.
-# Judge B keeps version 1's model, so the two versions share one fixed point.
+# Judge A has version 1's model, so the two versions share one fixed point.
 [versions.2]
 label = "Version 2: seven models"
 

@@ -84,7 +84,7 @@ Section 4 has the exact form.
 - **OUT-6** Every point and reason is marked `fact`, `inference` or `prediction`. A prediction states the assumption it depends on.
 
 ### Failure
-- **FAIL-1** Each role gets 2 attempts in total, both on its own model with the same input. No other model steps in.
+- **FAIL-1** Each role gets 2 attempts in total, both on its own model with the same input. No other model steps in. A provider that turns a call away as `busy` has given no answer, so this does not use up an attempt: the app waits and asks again, at most 5 times per role. Every such call is recorded and shown too.
 - **FAIL-2** A fault that a retry cannot fix, such as a rejected key or an unknown model, fails at once.
 - **FAIL-3** If an advocate fails, the run is `failed` and no judge is called. The arguments that exist are still shown.
 - **FAIL-4** If 1 or 2 judges fail, the run is `incomplete`. The rulings that exist are shown, and each failed judge is marked in its own place. If all 3 fail, the run is `failed`.
@@ -99,7 +99,7 @@ Section 4 has the exact form.
 - **LOG-4** Each run keeps, as they were at its start: version, sheet, approved events, profiles, prompts, call settings, role-to-model list, and the commit the app was built from. The reader can download the whole run as one JSON file.
 
 ### Limits
-- **LIM-1** Before a run, the app asks OpenRouter how many free calls are left today. Below 14, the worst case, no run starts. If OpenRouter does not answer, no run starts either.
+- **LIM-1** Before a run, the app asks OpenRouter how many free calls are left today. Below 49, the worst case (7 roles, 2 attempts and 5 busy calls each), no run starts. If OpenRouter does not answer, no run starts either.
 - **LIM-3** One run at a time, and at most 4 calls at a time. A second visitor is told to wait.
 - **LIM-4** Pressing start twice starts one run.
 - **LIM-6** When no run can start, the page says why and when to come back (the free calls return at 05:30 India time), and offers the saved example.

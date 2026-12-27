@@ -7,6 +7,8 @@ import math
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 import httpx
@@ -15,6 +17,7 @@ from .versions import CallSettings, canonical_model_key
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_KEY_TIMEOUT_SECONDS = 10.0
+MAX_PROVIDER_ERROR_CHARS = 300
 
 OUTCOMES = (
     "ok",
@@ -45,6 +48,10 @@ class AttemptRecord:
     start: float
     end: float
     outcome: str
+    http_status: int | None = None
+    error_code: int | str | None = None
+    retry_after_seconds: float | None = None
+    provider_error: str | None = None
 
     @property
     def retryable(self) -> bool:
@@ -79,15 +86,72 @@ def _cost_or_none(value: Any) -> float | None:
     return number
 
 
-def _error_code(error: Any) -> int | None:
+def _error_code_value(error: Any) -> int | str | None:
     if not isinstance(error, Mapping):
         return None
     code = error.get("code")
     if type(code) is int:
         return code
-    if isinstance(code, str) and code.strip().isdigit():
-        return int(code.strip())
+    if isinstance(code, str) and code.strip():
+        stripped = code.strip()
+        if stripped.isdigit():
+            return int(stripped)
+        return stripped
     return None
+
+
+def _error_code(error: Any) -> int | None:
+    value = _error_code_value(error)
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _provider_error(body: Any, key: str) -> str | None:
+    if not isinstance(body, Mapping):
+        return None
+    error = body.get("error")
+    parts: list[str] = []
+    if isinstance(error, Mapping):
+        message = _text_or_none(error.get("message"))
+        if message is not None:
+            parts.append(message)
+        metadata = error.get("metadata")
+        if isinstance(metadata, Mapping):
+            raw = metadata.get("raw")
+            if isinstance(raw, str) and raw.strip():
+                parts.append(raw)
+    elif isinstance(error, str) and error.strip():
+        parts.append(error)
+    if not parts:
+        return None
+    text = _redact(" | ".join(parts), key)
+    return text[:MAX_PROVIDER_ERROR_CHARS]
+
+
+def _retry_after_seconds(
+    response: httpx.Response, now: datetime | None = None
+) -> float | None:
+    raw = response.headers.get("retry-after")
+    if raw is None or not raw.strip():
+        return None
+    text = raw.strip()
+    try:
+        number = float(text)
+    except ValueError:
+        number = None
+    if number is not None:
+        if math.isfinite(number) and number >= 0:
+            return number
+        return None
+    try:
+        moment = parsedate_to_datetime(text)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    current = datetime.now(UTC) if now is None else now
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=UTC)
+    return max(0.0, (moment - current).total_seconds())
 
 
 def _error_outcome(error: Any) -> str:
@@ -114,6 +178,10 @@ def _record(
     company_reported: Any = None,
     request_id: Any = None,
     usage: Any = None,
+    http_status: int | None = None,
+    error_code: int | str | None = None,
+    retry_after_seconds: float | None = None,
+    provider_error: str | None = None,
 ) -> AttemptRecord:
     tokens_in: int | None = None
     tokens_out: int | None = None
@@ -140,6 +208,10 @@ def _record(
         start=start,
         end=end,
         outcome=outcome,
+        http_status=http_status,
+        error_code=error_code,
+        retry_after_seconds=retry_after_seconds,
+        provider_error=provider_error,
     )
 
 
@@ -220,18 +292,24 @@ class ModelClient:
         end: float,
         outcome: str,
         body: Mapping[str, Any] | None = None,
+        http_status: int | None = None,
+        retry_after_seconds: float | None = None,
     ) -> AttemptRecord:
-        body = body or {}
+        payload = body or {}
         return _record(
             key=self._api_key,
             model_asked=model,
             start=start,
             end=end,
             outcome=outcome,
-            model_reported=body.get("model"),
-            company_reported=body.get("provider"),
-            request_id=body.get("id"),
-            usage=body.get("usage"),
+            model_reported=payload.get("model"),
+            company_reported=payload.get("provider"),
+            request_id=payload.get("id"),
+            usage=payload.get("usage"),
+            http_status=http_status,
+            error_code=_error_code_value(payload.get("error")),
+            retry_after_seconds=retry_after_seconds,
+            provider_error=_provider_error(payload, self._api_key),
         )
 
     async def call(
@@ -280,27 +358,47 @@ class ModelClient:
                 end=end,
                 outcome=outcome,
                 body=body if isinstance(body, Mapping) else None,
+                http_status=status,
+                retry_after_seconds=_retry_after_seconds(response),
             )
 
+        retry_after = _retry_after_seconds(response)
         try:
             body = response.json()
         except ValueError:
             body = None
         if not isinstance(body, Mapping):
             return None, self._attempt_record(
-                model=model, start=start, end=end, outcome="malformed"
+                model=model,
+                start=start,
+                end=end,
+                outcome="malformed",
+                http_status=status,
+                retry_after_seconds=retry_after,
             )
 
         if _error_payload(body):
             outcome = _error_outcome(body.get("error"))
             return None, self._attempt_record(
-                model=model, start=start, end=end, outcome=outcome, body=body
+                model=model,
+                start=start,
+                end=end,
+                outcome=outcome,
+                body=body,
+                http_status=status,
+                retry_after_seconds=retry_after,
             )
 
         reported = _text_or_none(body.get("model"))
         if reported is None or canonical_model_key(reported) != canonical_model_key(model):
             return None, self._attempt_record(
-                model=model, start=start, end=end, outcome="wrong model", body=body
+                model=model,
+                start=start,
+                end=end,
+                outcome="wrong model",
+                body=body,
+                http_status=status,
+                retry_after_seconds=retry_after,
             )
 
         choices = body.get("choices")
@@ -318,14 +416,32 @@ class ModelClient:
 
         if finish_reason == "length":
             return raw_text, self._attempt_record(
-                model=model, start=start, end=end, outcome="malformed", body=body
+                model=model,
+                start=start,
+                end=end,
+                outcome="malformed",
+                body=body,
+                http_status=status,
+                retry_after_seconds=retry_after,
             )
         if raw_text is None or not raw_text.strip():
             return raw_text, self._attempt_record(
-                model=model, start=start, end=end, outcome="empty", body=body
+                model=model,
+                start=start,
+                end=end,
+                outcome="empty",
+                body=body,
+                http_status=status,
+                retry_after_seconds=retry_after,
             )
         return raw_text, self._attempt_record(
-            model=model, start=start, end=end, outcome="ok", body=body
+            model=model,
+            start=start,
+            end=end,
+            outcome="ok",
+            body=body,
+            http_status=status,
+            retry_after_seconds=retry_after,
         )
 
     async def free_calls_left(self) -> int | None:

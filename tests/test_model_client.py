@@ -3,14 +3,18 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from typing import Any
 
 import httpx
 import pytest
 
 from tribunal.model_client import (
+    MAX_PROVIDER_ERROR_CHARS,
     OUTCOMES,
     ModelClient,
+    _retry_after_seconds,
     _status_outcome,
 )
 from tribunal.versions import CallSettings
@@ -597,3 +601,171 @@ def test_status_outcome_helper_matches_http_classes() -> None:
     assert _status_outcome(400) == "refused"
     assert _status_outcome(401) == "refused"
     assert _status_outcome(404) == "refused"
+
+
+def test_record_keeps_http_status_error_code_and_provider_message() -> None:
+    """LOG-1: a failed HTTP answer keeps its status, error code and error text."""
+    body = {
+        "error": {
+            "code": 503,
+            "message": "No provider is free right now.",
+            "metadata": {"raw": "upstream said overloaded"},
+        }
+    }
+    text, record, _ = call_once(status=503, body=body)
+    assert text is None
+    assert record.outcome == "busy"
+    assert record.http_status == 503
+    assert record.error_code == 503
+    assert record.provider_error == (
+        "No provider is free right now. | upstream said overloaded"
+    )
+    assert record.retry_after_seconds is None
+
+
+def test_http_status_is_kept_on_successful_and_refused_answers() -> None:
+    """LOG-1: the HTTP status is recorded whenever a response was received."""
+    _, ok_record, _ = call_once(body=completion())
+    assert ok_record.outcome == "ok"
+    assert ok_record.http_status == 200
+    _, refused, _ = call_once(
+        status=401, body={"error": {"code": 401, "message": "bad key"}}
+    )
+    assert refused.outcome == "refused"
+    assert refused.http_status == 401
+    assert refused.error_code == 401
+    assert refused.provider_error == "bad key"
+
+
+def test_error_inside_a_200_answer_keeps_http_status_and_error_code() -> None:
+    """LOG-1: an error inside a 200 answer keeps both status 200 and its code."""
+    _, record, _ = call_once(
+        body={"error": {"code": "rate_limit_exceeded", "message": "slow down"}}
+    )
+    assert record.outcome == "refused"
+    assert record.http_status == 200
+    assert record.error_code == "rate_limit_exceeded"
+    assert record.provider_error == "slow down"
+
+    _, numeric, _ = call_once(body={"error": {"code": "429", "message": "wait"}})
+    assert numeric.outcome == "busy"
+    assert numeric.http_status == 200
+    assert numeric.error_code == 429
+
+
+def test_retry_after_header_is_read_in_seconds() -> None:
+    """LOG-1: Retry-After is kept in seconds when the provider gives it."""
+    body = {"error": {"code": 429, "message": "slow down"}}
+    _, record, _ = call_once(
+        status=429,
+        body=body,
+        response=httpx.Response(
+            429, json=body, headers={"Retry-After": "17"}
+        ),
+    )
+    assert record.retry_after_seconds == 17.0
+
+    _, fractional, _ = call_once(
+        response=httpx.Response(
+            429,
+            json=body,
+            headers={"Retry-After": "2.5"},
+        )
+    )
+    assert fractional.retry_after_seconds == 2.5
+
+
+def test_retry_after_http_date_and_bad_values() -> None:
+    """LOG-1: Retry-After as a date gives seconds; a bad value gives None."""
+    now = datetime(2026, 12, 26, 12, 0, tzinfo=UTC)
+    later = now + timedelta(seconds=42)
+    response = httpx.Response(
+        429, headers={"Retry-After": format_datetime(later, usegmt=True)}
+    )
+    assert _retry_after_seconds(response, now=now) == pytest.approx(42.0)
+    past = httpx.Response(
+        429,
+        headers={
+            "Retry-After": format_datetime(
+                now - timedelta(seconds=5), usegmt=True
+            )
+        },
+    )
+    assert _retry_after_seconds(past, now=now) == 0.0
+    for bad in ("soon", "-5", ""):
+        response = httpx.Response(429, headers={"Retry-After": bad})
+        assert _retry_after_seconds(response, now=now) is None
+    assert _retry_after_seconds(httpx.Response(429), now=now) is None
+
+
+def test_provider_error_uses_message_and_text_raw_only() -> None:
+    """LOG-1: provider error text is error.message plus error.metadata.raw if text."""
+    body = {
+        "error": {
+            "code": 400,
+            "message": "bad request",
+            "metadata": {"raw": 12345},
+        }
+    }
+    _, record, _ = call_once(status=400, body=body)
+    assert record.provider_error == "bad request"
+
+    body["error"]["metadata"]["raw"] = {"not": "text"}
+    _, record, _ = call_once(status=400, body=body)
+    assert record.provider_error == "bad request"
+
+    body["error"].pop("message")
+    body["error"]["metadata"]["raw"] = "only raw text"
+    _, record, _ = call_once(status=400, body=body)
+    assert record.provider_error == "only raw text"
+
+    _, record, _ = call_once(status=400, body={"error": {"code": 400}})
+    assert record.provider_error is None
+
+
+def test_provider_error_is_redacted_and_at_most_300_characters() -> None:
+    """LOG-3: provider error text never contains the key and is cut at 300 chars."""
+    long_text = f"{KEY} " + "x" * 500
+    body = {"error": {"code": 400, "message": long_text}}
+    _, record, _ = call_once(status=400, body=body)
+    assert record.provider_error is not None
+    assert KEY not in record.provider_error
+    assert len(record.provider_error) <= MAX_PROVIDER_ERROR_CHARS
+    assert MAX_PROVIDER_ERROR_CHARS == 300
+
+    body = {
+        "error": {
+            "code": 400,
+            "message": "m" * 250,
+            "metadata": {"raw": "r" * 250},
+        }
+    }
+    _, record, _ = call_once(status=400, body=body)
+    assert record.provider_error is not None
+    assert len(record.provider_error) == 300
+
+
+def test_timeout_and_network_keep_unknown_answer_details_none() -> None:
+    """LOG-2: no response means status, error code, Retry-After and text are None."""
+    async def transport_error(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline", request=request)
+
+    _, record, _ = call_once(handler=transport_error)
+    assert record.outcome == "network"
+    assert record.http_status is None
+    assert record.error_code is None
+    assert record.retry_after_seconds is None
+    assert record.provider_error is None
+
+    async def slow(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(1)
+        return httpx.Response(200, json=completion())
+
+    _, record, _ = call_once(
+        handler=slow, settings=call_settings(timeout_seconds=0.05)
+    )
+    assert record.outcome == "timeout"
+    assert record.http_status is None
+    assert record.error_code is None
+    assert record.retry_after_seconds is None
+    assert record.provider_error is None

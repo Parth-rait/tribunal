@@ -16,7 +16,7 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 0 | Framing, specification, context file, case data | | 22 Dec | Done |
 | 1 | Two versions, architecture, 2 reviews, prompts, story, evidence list | | 24 Dec | Done |
 | 2 | Contracts, evidence, roles, versions, cases, automatic checks | IN, VER-1, 2, 5, OUT, SEC-5 | 26 Dec | Done |
-| 3 | The engine: prompts, model client, runs, workflow, trial tool | ISO, FAIL, LOG, LIM, VER-3, 6, 7 | 27 Dec | Prompt ready |
+| 3 | The engine: prompts, model client, runs, workflow, trial tool | ISO, FAIL, LOG, LIM, VER-3, 6, 7 | 26 Dec | Built. Real runs follow |
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | |
 | 5 | Model trial, first real runs, deployment | section 5 | 28 Dec, noon | |
 | 6 | Saved example, argument-order test, hostile sheet; then what is marked *(later)* | UI-7, CMP | 28 Dec | |
