@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "The Tribunal: four advocates, three judges, and the user decides."
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "httpx>=0.28,<1",
     "pydantic>=2.10,<3",
 ]
 
