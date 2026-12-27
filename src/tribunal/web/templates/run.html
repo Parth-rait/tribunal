@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Run - The Tribunal{% endblock %}
+
+{% block head_extra %}
+{% if page.is_working %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}
+{% endblock %}
+
+{% block content %}
+<header class="run-head">
+  <h1>{{ page.question or "The Tribunal" }}</h1>
+  <p>
+    <span class="run-state">Version {{ page.version }}</span>
+    <span class="version-name">{{ page.version_label }}</span>
+  </p>
+</header>
+
+<div id="changing" data-run-state="{{ page.run.state }}" data-status-url="{{ status_url }}">
+{% include "_changing.html" %}
+</div>
+{% endblock %}

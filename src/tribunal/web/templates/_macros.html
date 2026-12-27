@@ -1,0 +1,211 @@
+{% macro inline_parts(parts) -%}
+{%- for part in parts -%}
+{%- if part.strong -%}<strong>{{ part.text }}</strong>
+{%- elif part.em -%}<em>{{ part.text }}</em>
+{%- else -%}{{ part.text }}
+{%- endif -%}
+{%- endfor -%}
+{%- endmacro %}
+
+{% macro story(blocks) %}
+<div class="story">
+  {% for block in blocks %}
+    {% if block.kind == "h1" %}
+      <h2>{{ inline_parts(block.parts) }}</h2>
+    {% elif block.kind == "h2" %}
+      <h3>{{ inline_parts(block.parts) }}</h3>
+    {% else %}
+      <p>{{ inline_parts(block.parts) }}</p>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro claim(item) %}
+<li>
+  <span class="claim-text">{{ item.text }}</span>
+  {% if item.show_kind or item.series_only %}
+    <span class="tags">
+      {% if item.show_kind %}<span class="tag">{{ item.kind }}</span>{% endif %}
+      {% if item.series_only %}<span class="tag">based only on the series</span>{% endif %}
+    </span>
+  {% endif %}
+  {% if item.kind == "prediction" %}
+    <p class="assumption">Assumption: {{ item.assumption if item.assumption is not none else "unknown" }}</p>
+  {% elif item.assumption is not none %}
+    <p class="assumption">Assumption: {{ item.assumption }}</p>
+  {% endif %}
+  {% if item.evidence %}
+    {% for ev in item.evidence %}
+      <details class="evidence">
+        <summary>{{ ev.number }}</summary>
+        <p>{{ ev.text }}</p>
+      </details>
+    {% endfor %}
+  {% endif %}
+</li>
+{% endmacro %}
+
+{% macro state_line(state, changed_iso, changed_text) %}
+<p class="role-state">
+  State: <span class="state-label" data-role-state="{{ state }}">{{ state }}</span>.
+  Last changed: <time datetime="{{ changed_iso or '' }}">{{ changed_text }}</time>.
+</p>
+{% endmacro %}
+
+{% macro advocate_card(adv) %}
+<article class="role role-advocate" data-role-id="{{ adv.id }}" data-role-state="{{ adv.state }}">
+  <h3>{{ adv.name }}</h3>
+  <p class="role-meta"><span class="side-label">{{ adv.side_label }}</span></p>
+  {{ state_line(adv.state, adv.changed_iso, adv.changed_text) }}
+  {% if adv.state == "done" and adv.answer is not none %}
+    <div class="voice">
+      {% if adv.answer.position %}
+        <p class="position">{{ adv.answer.position }}</p>
+      {% endif %}
+      {% if adv.answer.points %}
+        <h4>Points</h4>
+        <ul class="claims">
+          {% for point in adv.answer.points %}
+            {{ claim(point) }}
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if adv.answer.strongest_point_against.point or adv.answer.strongest_point_against.answer %}
+        <h4>Strongest point against</h4>
+        <div class="exchange">
+          <p>{{ adv.answer.strongest_point_against.point }}</p>
+          <p><span class="label">Answer:</span> {{ adv.answer.strongest_point_against.answer }}</p>
+        </div>
+      {% endif %}
+      {% if adv.answer.doubt %}
+        <h4>Doubt</h4>
+        <p>{{ adv.answer.doubt }}</p>
+      {% endif %}
+      {% if adv.answer.closing %}
+        <h4>Closing</h4>
+        <p>{{ adv.answer.closing }}</p>
+      {% endif %}
+    </div>
+  {% elif adv.state == "failed" or adv.state == "not run" %}
+    <div class="failure">
+      <strong>No argument was given.</strong>
+      <span>{{ adv.failure_reason or "The role did not finish." }}</span>
+    </div>
+  {% elif adv.state == "waiting" or adv.state == "working" %}
+    <p class="note">No argument yet.</p>
+  {% else %}
+    <div class="failure">
+      <strong>No argument is stored.</strong>
+    </div>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% macro judge_card(judge) %}
+<article class="role role-judge" data-role-id="{{ judge.id }}" data-role-state="{{ judge.state }}">
+  <h3>{{ judge.name }}</h3>
+  {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
+  {% if judge.state == "done" and judge.answer is not none %}
+    <div class="voice">
+      {% if judge.answer.verdict %}
+        <p class="verdict">
+          <span class="label">Verdict</span>
+          <span class="verdict-value">{{ judge.answer.verdict }}</span>
+        </p>
+      {% else %}
+        <p class="note">No verdict is recorded in this answer.</p>
+      {% endif %}
+      {% if judge.answer.main_principle %}
+        <h4>Main principle</h4>
+        <p>{{ judge.answer.main_principle }}</p>
+      {% endif %}
+      {% if judge.answer.reasons %}
+        <h4>Reasons</h4>
+        <ol class="claims">
+          {% for reason in judge.answer.reasons %}
+            {{ claim(reason) }}
+          {% endfor %}
+        </ol>
+      {% endif %}
+      {% if judge.answer.strongest_objection.objection or judge.answer.strongest_objection.answer %}
+        <h4>Strongest objection</h4>
+        <div class="exchange">
+          <p>{{ judge.answer.strongest_objection.objection }}</p>
+          <p><span class="label">Answer:</span> {{ judge.answer.strongest_objection.answer }}</p>
+        </div>
+      {% endif %}
+      {% if judge.answer.doubt %}
+        <h4>Doubt</h4>
+        <p>{{ judge.answer.doubt }}</p>
+      {% endif %}
+    </div>
+  {% elif judge.state == "failed" or judge.state == "not run" %}
+    <div class="failure">
+      <strong>No ruling was given.</strong>
+      <span>{{ judge.failure_reason or "The role did not finish." }}</span>
+    </div>
+  {% elif judge.state == "waiting" or judge.state == "working" %}
+    <p class="note">No ruling yet.</p>
+  {% else %}
+    <div class="failure">
+      <strong>No ruling is stored.</strong>
+    </div>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% macro record(record) %}
+<dl class="totals">
+  <div><dt>Started</dt><dd>{{ record.started }}</dd></div>
+  <div><dt>Finished</dt><dd>{{ record.finished }}</dd></div>
+  <div><dt>Seconds</dt><dd>{{ record.seconds }}</dd></div>
+  <div><dt>Tokens in</dt><dd>{{ record.tokens_in }}</dd></div>
+  <div><dt>Tokens out</dt><dd>{{ record.tokens_out }}</dd></div>
+  <div><dt>Tokens total</dt><dd>{{ record.tokens }}</dd></div>
+  <div><dt>Cost</dt><dd>{{ record.cost }}</dd></div>
+</dl>
+{% if record.has_attempts %}
+<div class="record">
+  <table>
+    <caption>Calls made during the run</caption>
+    <thead>
+      <tr>
+        <th scope="col">Role</th>
+        <th scope="col">Attempt</th>
+        <th scope="col">Call</th>
+        <th scope="col">Model asked</th>
+        <th scope="col">Model reported</th>
+        <th scope="col">Company</th>
+        <th scope="col">Outcome</th>
+        <th scope="col">Seconds</th>
+        <th scope="col">Tokens in</th>
+        <th scope="col">Tokens out</th>
+        <th scope="col">Tokens total</th>
+        <th scope="col">Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for attempt in record.attempts %}
+        <tr>
+          <td>{{ attempt.role }}</td>
+          <td>{{ attempt.attempt }}</td>
+          <td>{{ attempt.call }}</td>
+          <td>{{ attempt.model_asked }}</td>
+          <td>{{ attempt.model_reported }}</td>
+          <td>{{ attempt.company }}</td>
+          <td>{{ attempt.outcome }}</td>
+          <td>{{ attempt.seconds }}</td>
+          <td>{{ attempt.tokens_in }}</td>
+          <td>{{ attempt.tokens_out }}</td>
+          <td>{{ attempt.tokens_total }}</td>
+          <td>{{ attempt.cost }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="note">No calls were recorded.</p>
+{% endif %}
+{% endmacro %}

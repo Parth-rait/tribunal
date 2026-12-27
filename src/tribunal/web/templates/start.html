@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}The Tribunal{% endblock %}
+
+{% block content %}
+<h1 class="lede question">{{ sheet.question }}</h1>
+
+{% if message %}
+  <div class="refusal" role="alert">
+    <p>{{ message }}</p>
+    {% if "05:30 India time" not in message %}
+      <p class="note">Free calls return at 05:30 India time.</p>
+    {% endif %}
+    <p><a href="/example">Read the saved example</a></p>
+  </div>
+{% endif %}
+
+{% if story is not none %}
+  {{ ui.story(story) }}
+{% else %}
+  <p class="note">The story is not available in this copy of the app.</p>
+{% endif %}
+
+<section aria-labelledby="sheet-title">
+  <h2 id="sheet-title">The charge sheet</h2>
+  <details class="sheet">
+    <summary>Open the charge sheet</summary>
+    <h3>Agreed facts</h3>
+    <ul class="facts">
+      {% for fact in facts %}
+        <li><span class="fact-number">{{ fact.number }}</span><span>{{ fact.text }}</span></li>
+      {% endfor %}
+    </ul>
+    <dl class="sheet-fields">
+      <div class="sheet-field"><dt>Source</dt><dd>{{ sheet.source }}</dd></div>
+      <div class="sheet-field"><dt>Defendant</dt><dd>{{ sheet.defendant }}</dd></div>
+      <div class="sheet-field"><dt>Deceased</dt><dd>{{ sheet.deceased }}</dd></div>
+      <div class="sheet-field"><dt>What happened</dt><dd>{{ sheet.what_happened }}</dd></div>
+      <div class="sheet-field"><dt>Question</dt><dd>{{ sheet.question }}</dd></div>
+      <div class="sheet-field"><dt>Allowed verdicts</dt><dd>{{ sheet.allowed_verdicts | join(", ") }}</dd></div>
+      <div class="sheet-field"><dt>Type of judgment</dt><dd>{{ sheet.type_of_judgment }}</dd></div>
+      <div class="sheet-field"><dt>Open questions</dt><dd>{% for item in sheet.open_questions %}<p>{{ item }}</p>{% endfor %}</dd></div>
+      <div class="sheet-field"><dt>Note to judges</dt><dd>{{ sheet.note_to_judges }}</dd></div>
+      <div class="sheet-field"><dt>Evidence rules</dt><dd>{% for item in sheet.evidence_rules %}<p>{{ item }}</p>{% endfor %}</dd></div>
+      <div class="sheet-field"><dt>Excluded evidence</dt><dd>{{ sheet.excluded_evidence }}</dd></div>
+    </dl>
+  </details>
+
+  <form method="post" action="/runs">
+    <input type="hidden" name="start_token" value="{{ start_token }}">
+    <label class="label" for="sheet">Edit the charge sheet as JSON</label>
+    <textarea id="sheet" name="sheet" spellcheck="false" required>{{ sheet_text }}</textarea>
+
+    <fieldset>
+      <legend>Choose a version</legend>
+      {% for version in versions %}
+        <div class="choice">
+          <input type="radio" id="version-{{ version.number }}" name="version" value="{{ version.number }}"{% if version.checked %} checked{% endif %} required>
+          <label for="version-{{ version.number }}">
+            <span class="choice-title">{{ version.label }}</span>
+            <span class="choice-sentence">{{ version.sentence }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit">Start the hearing</button>
+  </form>
+</section>
+
+<section class="notice" aria-label="Privacy and availability">
+  <p>Anyone with the address of a run can read it.</p>
+  <p>Private information does not belong here; please do not enter it.</p>
+  <p>The site may need about a minute to wake if it has been asleep.</p>
+</section>
+{% endblock %}

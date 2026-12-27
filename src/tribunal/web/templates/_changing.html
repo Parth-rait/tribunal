@@ -1,0 +1,95 @@
+{% import "_macros.html" as ui %}
+
+{% if page.is_working %}
+<section class="working" aria-labelledby="working-title">
+  <h2 id="working-title">The hearing is working</h2>
+  <p class="run-state" data-run-state="{{ page.run.state }}">Run state: {{ page.run.state }}</p>
+  <p class="note">This page asks for the run's state every 3 seconds. Closing or reopening it neither stops nor repeats the work.</p>
+
+  <h2>Advocates</h2>
+  <div class="sides">
+    <div>
+      <h3>Defence</h3>
+      <div class="advocates-pair">
+        {% for adv in page.defence %}{{ ui.advocate_card(adv) }}{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h3>Prosecution</h3>
+      <div class="advocates-pair">
+        {% for adv in page.prosecution %}{{ ui.advocate_card(adv) }}{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <h2>Judges</h2>
+  <div class="judges">
+    {% for judge in page.judges %}{{ ui.judge_card(judge) }}{% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="finished" aria-labelledby="judges-title">
+  <p class="run-state" data-run-state="{{ page.run.state }}">Run state: {{ page.run.state }}</p>
+  {% if page.run.state == "incomplete" %}
+    <p class="notice">This run is incomplete. Some roles did not finish; each role below says what happened.</p>
+  {% elif page.run.state == "failed" %}
+    <p class="notice">This run failed. Each role below says what happened.</p>
+  {% elif page.run.state == "complete" %}
+    <p class="notice">This run is complete.</p>
+  {% endif %}
+  <h2 id="judges-title">The judges</h2>
+  <div class="judges">
+    {% for judge in page.judges %}{{ ui.judge_card(judge) }}{% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="advocates-title">
+  <h2 id="advocates-title">The advocates</h2>
+  <div class="sides">
+    <div>
+      <h3>Defence</h3>
+      <div class="advocates-pair">
+        {% for adv in page.defence %}{{ ui.advocate_card(adv) }}{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h3>Prosecution</h3>
+      <div class="advocates-pair">
+        {% for adv in page.prosecution %}{{ ui.advocate_card(adv) }}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="record-title">
+  <h2 id="record-title">The record</h2>
+  {{ ui.record(page.record) }}
+  {% if page.download_url %}
+    <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+  {% endif %}
+</section>
+
+{% if not page.is_example and page.run.state in ("complete", "incomplete") %}
+<section class="actions" aria-labelledby="other-title">
+  <h2 id="other-title">The other version</h2>
+  <p>Run the same saved sheet in the other version.</p>
+  <form method="post" action="/runs/{{ page.run.id }}/other">
+    <input type="hidden" name="start_token" value="{{ page.other_token }}">
+    <button type="submit">Run the same sheet in version {{ 2 if page.version == 1 else 1 }}</button>
+  </form>
+</section>
+{% endif %}
+
+<section aria-labelledby="story-title">
+  {% if page.is_course_sheet %}
+    <h2 id="story-title">The story</h2>
+    {% if story %}
+      {{ ui.story(story) }}
+    {% else %}
+      <p class="note">The story is not available in this copy of the app.</p>
+    {% endif %}
+  {% else %}
+    <p class="edited-note">This run used an edited charge sheet, not the course sheet. The story belongs to the course sheet and is not shown as its own.</p>
+  {% endif %}
+</section>
+{% endif %}

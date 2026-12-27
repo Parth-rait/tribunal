@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Could not start - The Tribunal{% endblock %}
+
+{% block content %}
+<h1>The hearing could not start</h1>
+<div class="refusal" role="alert">
+  <p>{{ message }}</p>
+  {% if "05:30 India time" not in message %}
+    <p class="note">Free calls return at 05:30 India time.</p>
+  {% endif %}
+</div>
+<p><a href="/example">Read the saved example</a></p>
+<p><a href="/">Go back to the start page</a></p>
+{% endblock %}

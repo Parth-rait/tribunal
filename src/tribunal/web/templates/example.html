@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}The saved example - The Tribunal{% endblock %}
+
+{% block content %}
+<h1>The saved example</h1>
+<p class="note">These are the saved files in this repository. They are read without calling a model.</p>
+
+{% for example in examples %}
+  <section class="example">
+    {% if example.missing %}
+      <h2>Version {{ example.number }}</h2>
+      <p class="note">{{ example.missing }}</p>
+    {% else %}
+      {% set page = example.page %}
+      <h2>Version {{ page.version }} — {{ page.version_label }}</h2>
+      <p class="lede question">{{ page.question }}</p>
+      <p class="note">Run date: {{ page.record.started }}</p>
+      {% include "_changing.html" %}
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}
