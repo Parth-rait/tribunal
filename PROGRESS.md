@@ -15,7 +15,7 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 |---|---|---|---|---|
 | 0 | Framing, specification, context file, case data | | 22 Dec | Done |
 | 1 | Two versions, architecture, 2 reviews, prompts, story, evidence list | | 24 Dec | Done |
-| 2 | Contracts, evidence, roles, versions, cases, automatic checks | IN, VER-1, 2, 5, OUT, SEC-5 | 26 Dec | Run 1 stopped at the free limit. Run 2 is ready |
+| 2 | Contracts, evidence, roles, versions, cases, automatic checks | IN, VER-1, 2, 5, OUT, SEC-5 | 26 Dec | Done |
 | 3 | The engine: prompts, model client, runs, workflow, trial tool | ISO, FAIL, LOG, LIM, VER-3, 6, 7 | 27 Dec | Prompt ready |
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | |
 | 5 | Model trial, first real runs, deployment | section 5 | 28 Dec, noon | |
@@ -26,7 +26,8 @@ Nothing was built on 25 December, so the design was cut (D31).
 
 ## Free calls
 
-50 a day for everything together, renewed at 05:30 India time. Tests with fake answers use none.
+1,000 a day with the key the owner supplied on 26 December, renewed at 05:30 India time. The plan was made for 50,
+and still fits. Tests with fake answers use none.
 
 | Day | Use | Calls, at best to at worst |
 |---|---|---|
@@ -38,7 +39,7 @@ Nothing was built on 25 December, so the design was cut (D31).
 
 - [ ] Check the 10 series events against the episodes, and set `approved = true` for those that are right (`evidence/TRB-JS-001.toml`). An event that is not approved is simply not used
 - [ ] Download the updated asset pack from the program page, so the case text can be compared with it. **Needed before the first real run**
-- [ ] Free OpenRouter account and key, without credit, kept in `.env`. **Needed on 27 Dec** for the model trial
+- [x] OpenRouter key, kept in `.env`. It allows 1,000 free calls a day and has a spending limit of 5 dollars
 - [ ] Free Render account. Needed by turn 5
 - [ ] Record who allowed coding tools other than OpenCode, and when (D1). The program page still names OpenCode
 - [ ] Ask the teacher whether other cases must work (D8)

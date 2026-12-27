@@ -117,7 +117,7 @@ Section 4 has the exact form.
 ### Safety
 - **SEC-1** Text from users and models is always shown as plain text, never as HTML or Markdown.
 - **SEC-2** Roles have no tools. The sheet and the arguments are sent as JSON between markers, apart from the instructions, so that text inside them cannot imitate a marker and pose as instructions.
-- **SEC-3** The app has no accounts, because a visitor must be able to submit a sheet. A stranger cannot spend money, because the OpenRouter account holds no credit, though a stranger can use up the free runs of a day (the saved example remains).
+- **SEC-3** The app has no accounts, because a visitor must be able to submit a sheet. Money is protected twice: the settings name only free models, and the key has a spending limit. A stranger can use up the free runs of a day (the saved example remains).
 - **SEC-4** Run addresses are random and cannot be guessed. The start page says that anyone with the address can read the run.
 - **SEC-5** No text from a visitor becomes a file path.
 - **SEC-6** A key that was ever committed is replaced, not just deleted.

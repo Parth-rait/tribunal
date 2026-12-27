@@ -39,6 +39,7 @@ def config_text(
     v1_extra: str = "",
     v2_models: dict[str, str] | None = None,
     call_block: str = CALL_BLOCK,
+    v1_model: str = "fake/shared",
 ) -> str:
     models = v2_models or {
         role: f"fake/model-{index}" for index, role in enumerate(ROLE_IDS)
@@ -46,7 +47,7 @@ def config_text(
     model_lines = "\n".join(f'{role} = "{models[role]}"' for role in models)
     return (
         call_block
-        + '\n[versions.1]\nlabel = "Version 1"\nall_roles = "fake/shared"\n'
+        + f'\n[versions.1]\nlabel = "Version 1"\nall_roles = "{v1_model}"\n'
         + v1_extra
         + '\n[versions.2]\nlabel = "Version 2"\n\n[versions.2.models]\n'
         + model_lines
@@ -165,6 +166,9 @@ def test_ver_2_same_model_for_two_roles_is_refused(tmp_path: Path) -> None:
     ("first", "second"),
     [
         ("fake/model-a", "fake/model-a:free"),
+        ("fake/model-a", "fake/model-a:nitro"),
+        ("fake/model-a", "fake/model-a:thinking"),
+        ("fake/model-a", "FAKE/MODEL-A:free"),
         ("fake/model-a", "fake/model-a-2026-12-24"),
         ("fake/model-a", "fake/model-a-20261224"),
         ("fake/model-a:free", "fake/model-a-2026-12-24:free"),
@@ -173,7 +177,7 @@ def test_ver_2_same_model_for_two_roles_is_refused(tmp_path: Path) -> None:
 def test_ver_2_variant_of_one_model_counts_as_the_same(
     first: str, second: str, tmp_path: Path
 ) -> None:
-    """VER-2: variants such as x and x:free count as the same model."""
+    """VER-2: variants such as x, x:free and X:free count as the same model."""
     models = {role: f"fake/model-{i}" for i, role in enumerate(ROLE_IDS)}
     models["jon-snow"] = first
     models["judge-a"] = second
@@ -181,6 +185,72 @@ def test_ver_2_variant_of_one_model_counts_as_the_same(
     with pytest.raises(VersionsError) as exc:
         load_versions(path, ROLE_IDS)
     assert "same model" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    ("model", "expected"),
+    [
+        ("x", "x"),
+        ("x:free", "x"),
+        ("x:nitro", "x"),
+        ("x:thinking", "x"),
+        ("X:free", "x"),
+        ("FAKE/Model-A-2026-12-24:free", "fake/model-a"),
+    ],
+)
+def test_ver_2_canonical_model_key_ignores_variant_and_case(
+    model: str, expected: str
+) -> None:
+    """VER-2: any suffix after a colon and capitals make no difference."""
+    assert canonical_model_key(model) == expected
+
+
+@pytest.mark.parametrize("model", (" fake/shared", "fake/shared ", " fake/shared "))
+def test_ver_2_version_1_refuses_model_name_with_spaces_around(
+    model: str, tmp_path: Path
+) -> None:
+    """VER-2: a model name with spaces around it is refused."""
+    path = write_versions(tmp_path, config_text(v1_model=model))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "space" in str(exc.value)
+
+
+@pytest.mark.parametrize("model", (" fake/model-0", "fake/model-0 "))
+def test_ver_2_version_2_refuses_model_name_with_spaces_around(
+    model: str, tmp_path: Path
+) -> None:
+    """VER-2: a version 2 model name with spaces around it is refused."""
+    models = {role: f"fake/model-{i}" for i, role in enumerate(ROLE_IDS)}
+    models["jon-snow"] = model
+    path = write_versions(tmp_path, config_text(v2_models=models))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "space" in str(exc.value)
+
+
+@pytest.mark.parametrize("router", ("openrouter/auto", "OpenRouter/auto"))
+def test_ver_6_openrouter_router_in_version_1_is_refused(
+    router: str, tmp_path: Path
+) -> None:
+    """VER-6: an automatic router is refused in version 1."""
+    path = write_versions(tmp_path, config_text(v1_model=router))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "router" in str(exc.value)
+
+
+@pytest.mark.parametrize("router", ("openrouter/auto", "OpenRouter/auto"))
+def test_ver_6_openrouter_router_in_version_2_is_refused(
+    router: str, tmp_path: Path
+) -> None:
+    """VER-6: an automatic router is refused in version 2."""
+    models = {role: f"fake/model-{i}" for i, role in enumerate(ROLE_IDS)}
+    models["judge-a"] = router
+    path = write_versions(tmp_path, config_text(v2_models=models))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "router" in str(exc.value)
 
 
 def test_ver_2_valid_config_returns_complete_role_list(tmp_path: Path) -> None:
@@ -222,6 +292,57 @@ def test_versions_missing_call_setting_is_refused(tmp_path: Path) -> None:
     with pytest.raises(VersionsError) as exc:
         load_versions(path, ROLE_IDS)
     assert "attempts" in str(exc.value)
+
+
+@pytest.mark.parametrize("attempts", (0, 1, 3, 9))
+def test_fail_1_d30_attempts_must_be_2(attempts: int, tmp_path: Path) -> None:
+    """FAIL-1, D30: attempts must be exactly 2."""
+    call_block = CALL_BLOCK.replace("attempts = 2", f"attempts = {attempts}")
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "attempts" in str(exc.value)
+
+
+@pytest.mark.parametrize("temperature", ("-4", "2.5", "nan", "inf"))
+def test_d30_temperature_must_be_finite_from_0_to_2(
+    temperature: str, tmp_path: Path
+) -> None:
+    """D30: temperature must be a finite number from 0 to 2."""
+    call_block = CALL_BLOCK.replace(
+        "temperature = 0.7", f"temperature = {temperature}"
+    )
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "temperature" in str(exc.value)
+
+
+def test_d30_temperature_at_limits_passes(tmp_path: Path) -> None:
+    """D30: temperatures 0 and 2 are accepted."""
+    for temperature in ("0", "2"):
+        call_block = CALL_BLOCK.replace(
+            "temperature = 0.7", f"temperature = {temperature}"
+        )
+        path = write_versions(tmp_path, config_text(call_block=call_block))
+        assert load_versions(path, ROLE_IDS)
+
+
+@pytest.mark.parametrize("field", ("max_output_tokens", "timeout_seconds"))
+@pytest.mark.parametrize("value", (0, -1))
+def test_d30_other_numbers_must_be_above_0(
+    field: str, value: int, tmp_path: Path
+) -> None:
+    """D30: max_output_tokens and timeout_seconds must be above 0."""
+    lines = {
+        "max_output_tokens": "max_output_tokens = 6000",
+        "timeout_seconds": "timeout_seconds = 120",
+    }
+    call_block = CALL_BLOCK.replace(lines[field], f"{field} = {value}")
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert field in str(exc.value)
 
 
 def test_ver_5_no_model_name_is_in_code() -> None:

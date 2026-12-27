@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import re
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 
 EVENT_ID_PATTERN = re.compile(r"^S[1-9]\d*$")
+EVENT_FIELDS = frozenset(
+    {"id", "episode", "source", "text", "jon_knew", "approved"}
+)
 
 
 class EvidenceError(ValueError):
@@ -57,6 +61,12 @@ def parse_events(toml_text: str) -> tuple[Event, ...]:
         data = tomllib.loads(toml_text)
     except tomllib.TOMLDecodeError as exc:
         raise EvidenceError(f"evidence file is not valid TOML: {exc}") from exc
+    unknown_sections = set(data) - {"event"}
+    if unknown_sections:
+        raise EvidenceError(
+            "unknown section(s) in evidence file: "
+            + ", ".join(sorted(unknown_sections))
+        )
     raw_events = data.get("event", [])
     if not isinstance(raw_events, list):
         raise EvidenceError("evidence file field 'event' must be a list of tables")
@@ -74,6 +84,12 @@ def parse_events(toml_text: str) -> tuple[Event, ...]:
         if raw_id in seen_ids:
             raise EvidenceError(f"event number {raw_id!r} used twice")
         seen_ids.add(raw_id)
+        unknown_fields = set(entry) - EVENT_FIELDS
+        if unknown_fields:
+            raise EvidenceError(
+                f"event {raw_id} has unknown field(s): "
+                + ", ".join(sorted(unknown_fields))
+            )
         if "approved" not in entry:
             raise EvidenceError(f"event {raw_id} has no 'approved' field")
         approved = entry["approved"]

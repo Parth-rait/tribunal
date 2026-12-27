@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Refuse secrets in staged files, then run the same checks as GitHub Actions.
+# The owner enables this hook with: git config core.hooksPath .githooks
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+mode="--staged"
+if [[ "${1:-}" == "--all" ]]; then
+  mode="--all"
+elif [[ $# -gt 0 ]]; then
+  echo "usage: $0 [--all]" >&2
+  exit 2
+fi
+
+uv run python tools/check_secrets.py "$mode"
+uv run ruff check .
+uv run pytest

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import math
 import re
 import tomllib
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Collection
+from typing import Any
 
 CALL_FIELDS = (
     "temperature",
@@ -17,7 +19,7 @@ CALL_FIELDS = (
     "require_parameters",
 )
 
-_FREE_SUFFIX = re.compile(r":free$")
+_VARIANT_SUFFIX = re.compile(r":.*$")
 _DATE_SUFFIXES = (
     re.compile(r"[-_:@]?\d{4}-\d{2}-\d{2}$"),
     re.compile(r"[-_:@]?\d{8}$"),
@@ -54,15 +56,27 @@ class _VersionDefinition:
 
 
 def canonical_model_key(model: str) -> str:
-    """Return the model name without a variant suffix such as :free or a date."""
-    key = model.strip()
+    """Return the lowercase model name without a variant suffix or date."""
+    key = model.strip().lower()
     while True:
-        changed = _FREE_SUFFIX.sub("", key)
+        changed = _VARIANT_SUFFIX.sub("", key)
         for pattern in _DATE_SUFFIXES:
             changed = pattern.sub("", changed)
         if changed == key:
             return key
         key = changed
+
+
+def _check_model_name(model: Any, label: str) -> str:
+    if not isinstance(model, str) or not model.strip():
+        raise VersionsError(f"{label} needs a non-blank model")
+    if model != model.strip():
+        raise VersionsError(f"{label} model name must not have spaces around it")
+    if model.lower().startswith("openrouter/"):
+        raise VersionsError(
+            f"{label} model {model!r} is an automatic router; name one model"
+        )
+    return model
 
 
 def _is_int(value: Any) -> bool:
@@ -83,9 +97,19 @@ def _parse_call_settings(data: dict[str, Any]) -> CallSettings:
     temperature = call["temperature"]
     if type(temperature) not in (int, float):
         raise VersionsError("call setting temperature must be a number")
-    for field in ("max_output_tokens", "timeout_seconds", "attempts"):
+    if not math.isfinite(temperature):
+        raise VersionsError("call setting temperature must be finite")
+    if not 0 <= temperature <= 2:
+        raise VersionsError("call setting temperature must be from 0 to 2")
+    for field in ("max_output_tokens", "timeout_seconds"):
         if not _is_int(call[field]):
             raise VersionsError(f"call setting {field} must be an integer")
+        if call[field] <= 0:
+            raise VersionsError(f"call setting {field} must be above 0")
+    if not _is_int(call["attempts"]):
+        raise VersionsError("call setting attempts must be an integer")
+    if call["attempts"] != 2:
+        raise VersionsError("call setting attempts must be 2")
     response_format = call["response_format"]
     if not isinstance(response_format, str) or not response_format.strip():
         raise VersionsError("call setting response_format must be non-blank text")
@@ -119,9 +143,7 @@ def _parse_version_one(table: dict[str, Any], role_order: tuple[str, ...]) -> _V
             f"version 1 has unknown field(s): {', '.join(sorted(unknown))}"
         )
     label = _label(table, 1)
-    model = table.get("all_roles")
-    if not isinstance(model, str) or not model.strip():
-        raise VersionsError("version 1 needs a non-blank all_roles model")
+    model = _check_model_name(table.get("all_roles"), "version 1 all_roles")
     return _VersionDefinition(
         number=1,
         label=label,
@@ -157,9 +179,7 @@ def _parse_version_two(table: dict[str, Any], role_order: tuple[str, ...]) -> _V
     role_models: dict[str, str] = {}
     canonical_owner: dict[str, str] = {}
     for role in role_order:
-        model = models[role]
-        if not isinstance(model, str) or not model.strip():
-            raise VersionsError(f"version 2 role '{role}' needs a non-blank model")
+        model = _check_model_name(models[role], f"version 2 role '{role}'")
         key = canonical_model_key(model)
         if key in canonical_owner:
             other = canonical_owner[key]

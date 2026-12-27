@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -89,7 +90,7 @@ def test_iso_5_advocates_are_in_alternating_order() -> None:
     )
     sides = [advocate.side for advocate in roles.advocates]
     assert sides == ["defence", "prosecution", "defence", "prosecution"]
-    for left, right in zip(sides, sides[1:], strict=True):
+    for left, right in pairwise(sides):
         assert left != right
 
 
@@ -138,6 +139,8 @@ def test_roles_wrong_defence_count_is_refused(tmp_path: Path) -> None:
     with pytest.raises(RolesError) as exc:
         load_roles(config_path, case_dir)
     assert "defence" in str(exc.value)
+    assert "1 defence" in str(exc.value)
+    assert "3 prosecution" in str(exc.value)
 
 
 def test_roles_wrong_prosecution_count_is_refused(tmp_path: Path) -> None:
@@ -150,6 +153,8 @@ def test_roles_wrong_prosecution_count_is_refused(tmp_path: Path) -> None:
     with pytest.raises(RolesError) as exc:
         load_roles(config_path, case_dir)
     assert "prosecution" in str(exc.value)
+    assert "3 defence" in str(exc.value)
+    assert "1 prosecution" in str(exc.value)
 
 
 def test_roles_wrong_judge_count_is_refused(tmp_path: Path) -> None:

@@ -210,6 +210,57 @@ def test_in_4_20_list_items_pass(field: str, sheet_data: dict[str, Any]) -> None
     assert isinstance(sheet, ChargeSheet)
 
 
+@pytest.mark.parametrize("depth", (10_000, 100_000))
+def test_in_1_deeply_nested_sheet_brackets_are_refused(depth: int) -> None:
+    """IN-1: deeply nested brackets are refused as SheetError, not a crash."""
+    raw = "[" * depth + "]" * depth
+    with pytest.raises(SheetError):
+        parse_charge_sheet(raw)
+
+
+def test_in_1_lone_surrogate_in_sheet_text_is_refused(
+    sheet_data: dict[str, Any],
+) -> None:
+    """IN-1: a sheet text holding half a character pair is refused."""
+    sheet_data["source"] = chr(0xD800)
+    raw = json.dumps(sheet_data, ensure_ascii=False)
+    with pytest.raises(SheetError) as exc:
+        parse_charge_sheet(raw)
+    assert "UTF-8" in str(exc.value) or "Unicode" in str(exc.value)
+
+
+def test_in_1_escaped_lone_surrogate_in_sheet_field_is_refused(
+    sheet_data: dict[str, Any],
+) -> None:
+    """IN-1: a JSON-escaped lone surrogate in a sheet field is refused."""
+    sheet_data["source"] = chr(0xD800)
+    raw = json.dumps(sheet_data)
+    with pytest.raises(SheetError) as exc:
+        parse_charge_sheet(raw)
+    assert "source" in str(exc.value)
+
+
+@pytest.mark.parametrize("field", ("what_happened", "source"))
+def test_d28_nul_character_in_sheet_text_is_refused(
+    field: str, sheet_data: dict[str, Any]
+) -> None:
+    """D28: U+0000 in any text of a sheet is refused and named."""
+    sheet_data[field] = "before\x00after"
+    with pytest.raises(SheetError) as exc:
+        parse_charge_sheet(sheet_json(sheet_data))
+    assert field in str(exc.value)
+
+
+def test_d28_nul_character_in_sheet_list_item_is_refused(
+    sheet_data: dict[str, Any],
+) -> None:
+    """D28: U+0000 in a text item of a sheet list is refused and named."""
+    sheet_data["agreed_facts"][0] = "Fact\x00one"
+    with pytest.raises(SheetError) as exc:
+        parse_charge_sheet(sheet_json(sheet_data))
+    assert "agreed_facts" in str(exc.value)
+
+
 # OUT-1: an advocate's answer
 
 
@@ -527,6 +578,70 @@ def test_out_4_wrong_field_types_are_malformed(
     with pytest.raises(MalformedAnswer) as exc:
         parse_advocate(json.dumps(advocate_data), evidence_numbers)
     assert "evidence" in str(exc.value)
+
+
+def test_out_4_missing_assumption_in_point_is_malformed(
+    advocate_data: dict[str, Any], evidence_numbers: tuple[str, ...]
+) -> None:
+    """OUT-4: a point without the assumption field is malformed."""
+    del advocate_data["points"][0]["assumption"]
+    with pytest.raises(MalformedAnswer) as exc:
+        parse_advocate(json.dumps(advocate_data), evidence_numbers)
+    assert "assumption" in str(exc.value)
+
+
+def test_out_4_missing_assumption_in_reason_is_malformed(
+    judge_data: dict[str, Any], evidence_numbers: tuple[str, ...]
+) -> None:
+    """OUT-4: a reason without the assumption field is malformed."""
+    del judge_data["reasons"][0]["assumption"]
+    with pytest.raises(MalformedAnswer) as exc:
+        parse_judge(json.dumps(judge_data), evidence_numbers)
+    assert "assumption" in str(exc.value)
+
+
+def test_out_4_deeply_nested_answer_brackets_are_malformed(
+    evidence_numbers: tuple[str, ...],
+) -> None:
+    """OUT-4: 100,000 nested brackets are malformed, not a crash."""
+    raw = "[" * 100_000 + "]" * 100_000
+    with pytest.raises(MalformedAnswer):
+        parse_judge(raw, evidence_numbers)
+
+
+def test_d28_nul_character_in_answer_text_is_refused(
+    advocate_data: dict[str, Any], evidence_numbers: tuple[str, ...]
+) -> None:
+    """D28: U+0000 in any text of an advocate's answer is refused."""
+    advocate_data["points"][0]["claim"] = "claim\x00text"
+    with pytest.raises(MalformedAnswer) as exc:
+        parse_advocate(json.dumps(advocate_data), evidence_numbers)
+    assert "claim" in str(exc.value)
+
+
+def test_d28_nul_character_in_judge_answer_text_is_refused(
+    judge_data: dict[str, Any], evidence_numbers: tuple[str, ...]
+) -> None:
+    """D28: U+0000 in any text of a judge's answer is refused."""
+    judge_data["reasons"][0]["reason"] = "reason\x00text"
+    with pytest.raises(MalformedAnswer) as exc:
+        parse_judge(json.dumps(judge_data), evidence_numbers)
+    assert "reason" in str(exc.value)
+
+
+def test_d29_answer_text_over_4000_characters_passes(
+    advocate_data: dict[str, Any],
+    judge_data: dict[str, Any],
+    evidence_numbers: tuple[str, ...],
+) -> None:
+    """D29: the 4,000-character limit belongs to the sheet, not to answers."""
+    long_text = "a" * (MAX_TEXT_CHARS + 1)
+    advocate_data["position"] = long_text
+    advocate_data["points"][0]["assumption"] = long_text
+    judge_data["main_principle"] = long_text
+    judge_data["reasons"][0]["reason"] = long_text
+    assert parse_advocate(json.dumps(advocate_data), evidence_numbers)
+    assert parse_judge(json.dumps(judge_data), evidence_numbers)
 
 
 # OUT-5: evidence numbers must exist in the input

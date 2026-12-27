@@ -129,14 +129,14 @@ def load_roles(config_path: Path, case_dir: Path) -> Roles:
 
     defence_count = sum(1 for a in advocates if a.side == "defence")
     prosecution_count = sum(1 for a in advocates if a.side == "prosecution")
-    if defence_count != DEFENCE_ADVOCATES:
+    if (
+        defence_count != DEFENCE_ADVOCATES
+        or prosecution_count != PROSECUTION_ADVOCATES
+    ):
         raise RolesError(
-            f"need exactly {DEFENCE_ADVOCATES} defence advocates, found {defence_count}"
-        )
-    if prosecution_count != PROSECUTION_ADVOCATES:
-        raise RolesError(
-            "need exactly "
-            f"{PROSECUTION_ADVOCATES} prosecution advocates, found {prosecution_count}"
+            f"need exactly {DEFENCE_ADVOCATES} defence and "
+            f"{PROSECUTION_ADVOCATES} prosecution advocates, found "
+            f"{defence_count} defence and {prosecution_count} prosecution"
         )
     if len(judges) != JUDGE_COUNT:
         raise RolesError(f"need exactly {JUDGE_COUNT} judges, found {len(judges)}")

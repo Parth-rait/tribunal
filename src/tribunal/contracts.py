@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated, Any, Collection, Literal, NoReturn
+from collections.abc import Collection
+from typing import Annotated, Any, Literal, NoReturn
 
 from pydantic import (
     AfterValidator,
@@ -41,14 +42,26 @@ class MalformedAnswer(ContractError):
     """A model's answer is not in the exact required form."""
 
 
-def _not_blank(value: str) -> str:
+def _clean_text(value: str) -> str:
     if not value.strip():
         raise ValueError("must not be blank")
+    if "\x00" in value:
+        raise ValueError("must not contain U+0000")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("must be valid Unicode text") from exc
     return value
 
 
-Text = Annotated[str, Field(max_length=MAX_TEXT_CHARS), AfterValidator(_not_blank)]
+Text = Annotated[str, AfterValidator(_clean_text)]
+SheetText = Annotated[
+    str, Field(max_length=MAX_TEXT_CHARS), AfterValidator(_clean_text)
+]
 TextList = Annotated[list[Text], Field(min_length=1, max_length=MAX_LIST_ITEMS)]
+SheetTextList = Annotated[
+    list[SheetText], Field(min_length=1, max_length=MAX_LIST_ITEMS)
+]
 
 
 class _DuplicateField(Exception):
@@ -85,6 +98,8 @@ def _decode_json_object(
         )
     except _DuplicateField as exc:
         raise error_cls(f"repeated field: {exc.field}") from exc
+    except RecursionError as exc:
+        raise error_cls(f"{subject} is nested too deeply") from exc
     except json.JSONDecodeError as exc:
         raise error_cls(f"{subject} is not one valid JSON value: {exc.msg}") from exc
     except ValueError as exc:
@@ -114,19 +129,19 @@ class ChargeSheet(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    case_id: Text
-    source: Text
-    defendant: Text
-    deceased: Text
-    what_happened: Text
-    question: Text
-    allowed_verdicts: TextList
-    type_of_judgment: Text
-    agreed_facts: TextList
-    open_questions: TextList
-    note_to_judges: Text
-    evidence_rules: TextList
-    excluded_evidence: Text
+    case_id: SheetText
+    source: SheetText
+    defendant: SheetText
+    deceased: SheetText
+    what_happened: SheetText
+    question: SheetText
+    allowed_verdicts: SheetTextList
+    type_of_judgment: SheetText
+    agreed_facts: SheetTextList
+    open_questions: SheetTextList
+    note_to_judges: SheetText
+    evidence_rules: SheetTextList
+    excluded_evidence: SheetText
 
     @field_validator("allowed_verdicts")
     @classmethod
@@ -148,7 +163,10 @@ def parse_charge_sheet(raw: str | bytes) -> ChargeSheet:
             raise SheetError("sheet is not valid UTF-8") from exc
     elif isinstance(raw, str):
         text = raw
-        data = raw.encode("utf-8")
+        try:
+            data = raw.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise SheetError("sheet text is not valid UTF-8") from exc
     else:
         raise SheetError("sheet must be text or bytes")
     if len(data) > MAX_SHEET_BYTES:
@@ -158,6 +176,8 @@ def parse_charge_sheet(raw: str | bytes) -> ChargeSheet:
     obj = _decode_json_object(text, SheetError, "sheet")
     try:
         return ChargeSheet.model_validate(obj)
+    except RecursionError as exc:
+        raise SheetError("sheet is nested too deeply") from exc
     except ValidationError as exc:
         raise SheetError(_format_validation_error(exc)) from exc
 
@@ -167,7 +187,7 @@ class _ClaimWithEvidence(BaseModel):
 
     evidence: list[Text] = Field(min_length=1)
     kind: Kind
-    assumption: Text | None = None
+    assumption: Text | None
 
     @field_validator("assumption")
     @classmethod
@@ -292,6 +312,8 @@ def parse_answer(
         else:
             answer = JudgeRuling.model_validate(obj)
             _check_evidence(answer.reasons, "reasons", allowed)
+    except RecursionError as exc:
+        raise MalformedAnswer("answer is nested too deeply") from exc
     except ValidationError as exc:
         raise MalformedAnswer(_format_validation_error(exc)) from exc
     return answer

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -30,9 +31,12 @@ def event_block(
         'jon_knew = "He was there."',
     ]
     if approved is not None:
-        value = (
-            "true" if approved is True else "false" if approved is False else approved
-        )
+        if approved is True:
+            value = "true"
+        elif approved is False:
+            value = "false"
+        else:
+            value = json.dumps(approved)
         lines.append(f"approved = {value}")
     return "\n".join(lines)
 
@@ -84,6 +88,27 @@ def test_evidence_empty_event_list_is_allowed(tmp_path: Path) -> None:
     path = tmp_path / "empty.toml"
     path.write_text("# no events yet\n", encoding="utf-8")
     assert load_events(path) == ()
+
+
+def test_evidence_unknown_section_is_an_error(tmp_path: Path) -> None:
+    """Evidence: an unknown section such as a misspelt [[events]] is refused."""
+    path = tmp_path / "events.toml"
+    path.write_text(
+        '[[events]]\nid = "S1"\napproved = true\n', encoding="utf-8"
+    )
+    with pytest.raises(EvidenceError) as exc:
+        load_events(path)
+    assert "events" in str(exc.value)
+
+
+def test_evidence_unknown_event_field_is_an_error(tmp_path: Path) -> None:
+    """Evidence: an unknown field of an event is refused and named."""
+    block = event_block("S1", approved=True) + '\nbelieved = "yes"'
+    path = write_events(tmp_path, block)
+    with pytest.raises(EvidenceError) as exc:
+        load_events(path)
+    assert "S1" in str(exc.value)
+    assert "believed" in str(exc.value)
 
 
 def test_evidence_event_without_approved_field_is_an_error(tmp_path: Path) -> None:

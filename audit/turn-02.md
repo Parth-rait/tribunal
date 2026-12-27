@@ -1,6 +1,6 @@
 # Turn 2: contracts, roles, versions, evidence and cases
 
-24 December 2026. **Not finished.** A second run follows.
+24 and 26 December 2026. Finished in two runs.
 
 **Intent.** The parts that decide what counts as a valid sheet, answer and setup, before anything calls a model.
 
@@ -26,5 +26,21 @@ them. It gave no report and did not reach the pre-commit hook and the GitHub che
 
 **Decisions.** D28 to D30.
 
-**Not verified.** The hook and the GitHub checks do not exist yet. Text made only of invisible
-characters counts as text.
+## Run 2
+
+**Prompt.** [turn-02-fix.md](prompts/turn-02-fix.md), started with: "Read audit/prompts/turn-02-fix.md
+and carry it out exactly. Do not run git commands that change anything."
+
+**Execution.** The same tool, model and limits, on 26 December, 22:33 to 22:42, from commit `eaef37b`.
+The sandbox now also hid `.env`. It used 485 MB at most.
+
+**Verification.** Done by Claude Code. No code was corrected by hand.
+- 219 tests pass, `ruff` is clean. The changes to old tests were read: none was weakened.
+- All 56 bad answers are refused without a crash, and both good ones are accepted. All 9 faults in the code are gone.
+- The secret scanner was tried in a throwaway copy: it stops a made-up key and an `.env` file, and lets clean files pass.
+
+**Assumptions of the agent, accepted.** The temperature may be exactly 0 or 2. `.env.example` may be
+committed. `pyproject.toml` tells pytest to ignore `.env`, because the sandbox hides that file.
+
+**Not verified.** The checks have not run on GitHub yet, and the hook is not switched on. Text made
+only of invisible characters counts as text.
