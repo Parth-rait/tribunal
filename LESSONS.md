@@ -15,3 +15,5 @@ Every correction becomes a rule here. Read before starting a turn.
 - **A free coding agent has a limit too.** Run 1 of turn 2 stopped before its first test. Give it small tasks, and do not trust code it has not run (turn 2).
 - **A test can pass or fail for the wrong reason.** All 3 failing tests of run 1 were wrong themselves, and one checked nothing. Read the test before changing the code (turn 2).
 - **A setting with a typing mistake must stop the app.** A misspelt section name was read as "no events" (turn 2).
+- **Passing tests do not show that a page works.** All 395 passed, and the first real hearing in a browser still showed a fact closing under the reader (turn 4).
+- **One run is one answer.** The same judge, model and sheet gave both verdicts on the same evening (turn 4).

@@ -357,7 +357,7 @@ def test_ver_5_no_model_name_is_in_code() -> None:
         path
         for root in (REPO_ROOT / "src", REPO_ROOT / "tests")
         for path in root.rglob("*")
-        if path.is_file()
+        if path.is_file() and "__pycache__" not in path.parts
     ]
     for path in code_files:
         text = path.read_text(encoding="utf-8")

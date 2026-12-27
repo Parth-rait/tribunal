@@ -1,9 +1,22 @@
 {% import "_macros.html" as ui %}
 
+<section class="seals" aria-label="The seven roles">
+  <ol class="seals-list">
+    {% for seal in page.seals %}
+      <li class="seal seal-{{ seal.state|replace(' ', '-') }}" data-role-id="seal-{{ seal.id }}" data-role-state="{{ seal.state }}">
+        <span class="seal-mark" aria-hidden="true">{{ seal.initials }}</span>
+        <span class="seal-name">{{ seal.name }}</span>
+        <span class="seal-state">State: <span class="state-label">{{ seal.state }}</span></span>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
 {% if page.is_working %}
 <section class="working" aria-labelledby="working-title">
   <h2 id="working-title">The hearing is working</h2>
-  <p class="run-state" data-run-state="{{ page.run.state }}">Run state: {{ page.run.state }}</p>
+  <p class="run-state" data-live="run-state">Run state: {{ page.run.state }}</p>
+  <p class="speaking-now" data-live="speaking">{{ page.speaking_sentence }}</p>
   <p class="note">This page asks for the run's state every 3 seconds. Closing or reopening it neither stops nor repeats the work.</p>
 
   <h2>Advocates</h2>
@@ -29,7 +42,7 @@
 </section>
 {% else %}
 <section class="finished" aria-labelledby="judges-title">
-  <p class="run-state" data-run-state="{{ page.run.state }}">Run state: {{ page.run.state }}</p>
+  <p class="run-state">Run state: {{ page.run.state }}</p>
   {% if page.run.state == "incomplete" %}
     <p class="notice">This run is incomplete. Some roles did not finish; each role below says what happened.</p>
   {% elif page.run.state == "failed" %}
@@ -62,11 +75,14 @@
 </section>
 
 <section aria-labelledby="record-title">
-  <h2 id="record-title">The record</h2>
-  {{ ui.record(page.record) }}
-  {% if page.download_url %}
-    <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
-  {% endif %}
+  <h2 id="record-title" class="visually-hidden">The record</h2>
+  <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
+    <summary>The record</summary>
+    {{ ui.record(page.record) }}
+    {% if page.download_url %}
+      <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+    {% endif %}
+  </details>
 </section>
 
 {% if not page.is_example and page.run.state in ("complete", "incomplete") %}
@@ -80,16 +96,7 @@
 </section>
 {% endif %}
 
-<section aria-labelledby="story-title">
-  {% if page.is_course_sheet %}
-    <h2 id="story-title">The story</h2>
-    {% if story %}
-      {{ ui.story(story) }}
-    {% else %}
-      <p class="note">The story is not available in this copy of the app.</p>
-    {% endif %}
-  {% else %}
-    <p class="edited-note">This run used an edited charge sheet, not the course sheet. The story belongs to the course sheet and is not shown as its own.</p>
-  {% endif %}
-</section>
+{% if not page.is_course_sheet %}
+<p class="edited-note">This run used an edited charge sheet, not the course sheet. The story belongs to the course sheet and is not shown as its own.</p>
+{% endif %}
 {% endif %}

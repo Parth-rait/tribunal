@@ -7,6 +7,15 @@
 <h1>The saved example</h1>
 <p class="note">These are the saved files in this repository. They are read without calling a model.</p>
 
+{% if story %}
+<details class="example-story">
+  <summary>The story</summary>
+  {{ ui.story(story) }}
+</details>
+{% else %}
+<p class="note">The story is not available in this copy of the app.</p>
+{% endif %}
+
 {% for example in examples %}
   <section class="example">
     {% if example.missing %}
@@ -16,7 +25,7 @@
       {% set page = example.page %}
       <h2>Version {{ page.version }} — {{ page.version_label }}</h2>
       <p class="lede question">{{ page.question }}</p>
-      <p class="note">Run date: {{ page.record.started }}</p>
+      <p class="note">Run date: {{ ui.time_tag(page.record.started_iso, page.record.started) }}</p>
       {% include "_changing.html" %}
     {% endif %}
   </section>

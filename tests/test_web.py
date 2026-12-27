@@ -82,7 +82,8 @@ def test_start_page_shows_question_story_numbered_sheet_versions_and_start(
     assert "The Throne Room" in text
     assert "Daenerys Targaryen had broken chains." in text
     order = [
-        html.index(sheet.question),
+        html.index("Was Jon Snow justified in killing Daenerys Targaryen on purpose?"),
+        html.index("Judge this by what he knew at that moment"),
         html.index("The Throne Room"),
         html.index("Open the charge sheet"),
         html.index('id="sheet"'),
@@ -515,8 +516,11 @@ def test_ui_8_edited_sheet_run_says_so_and_does_not_show_course_story(
     assert "The Throne Room" not in edited_html
     assert "Daenerys Targaryen had broken chains" not in edited_html
     assert "An edited question for this run?" in edited_text
-    assert "The Throne Room" in original_html
-    assert "Daenerys Targaryen had broken chains" in visible_text(original_html)
+    # Turn 4b, fault 5: a finished run page no longer repeats the story.
+    assert "The Throne Room" not in original_html
+    assert "Daenerys Targaryen had broken chains" not in visible_text(
+        original_html
+    )
 
 
 def test_ver_4_both_versions_run_in_one_app_and_each_result_names_it(

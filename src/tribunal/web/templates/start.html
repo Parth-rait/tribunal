@@ -4,65 +4,149 @@
 {% block title %}The Tribunal{% endblock %}
 
 {% block content %}
-<h1 class="lede question">{{ sheet.question }}</h1>
-
-{% if message %}
-  <div class="refusal" role="alert">
-    <p>{{ message }}</p>
-    {% if "05:30 India time" not in message %}
-      <p class="note">Free calls return at 05:30 India time.</p>
-    {% endif %}
-    <p><a href="/example">Read the saved example</a></p>
+<section class="opening" aria-labelledby="opening-title">
+  <div class="room" aria-hidden="true">
+    {% for _ in range(10) %}<span class="ember"></span>{% endfor %}
   </div>
-{% endif %}
+  <div class="opening-content">
+    <p class="opening-case">The Tribunal, case {{ sheet.case_id }}</p>
+    <h1 id="opening-title" class="opening-question">
+      <span class="question-first">{{ question_first }}</span>
+      {% if question_rest %}<span class="question-rest">{{ question_rest }}</span>{% endif %}
+    </h1>
+    <p class="opening-actions">
+      <a class="button" href="#begin-a-hearing">Begin a hearing</a>
+      <a class="button button-secondary" href="/example">Read a finished hearing</a>
+    </p>
+  </div>
+</section>
 
-{% if story is not none %}
-  {{ ui.story(story) }}
-{% else %}
-  <p class="note">The story is not available in this copy of the app.</p>
-{% endif %}
+<section class="steps" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="section-title">How a hearing works</h2>
+  <ol class="steps-list">
+    <li>
+      <h3>Four argue</h3>
+      <p>Four advocates speak for two sides, each with a profile and the same evidence.</p>
+    </li>
+    <li>
+      <h3>Three judge alone</h3>
+      <p>Three judges rule separately, and none sees another judge's ruling.</p>
+    </li>
+    <li>
+      <h3>You decide</h3>
+      <p>The app never combines the rulings; the last judgment is yours.</p>
+    </li>
+  </ol>
+</section>
 
-<section aria-labelledby="sheet-title">
-  <h2 id="sheet-title">The charge sheet</h2>
-  <details class="sheet">
-    <summary>Open the charge sheet</summary>
-    <h3>Agreed facts</h3>
-    <ul class="facts">
-      {% for fact in facts %}
-        <li><span class="fact-number">{{ fact.number }}</span><span>{{ fact.text }}</span></li>
-      {% endfor %}
-    </ul>
-    <dl class="sheet-fields">
-      <div class="sheet-field"><dt>Source</dt><dd>{{ sheet.source }}</dd></div>
-      <div class="sheet-field"><dt>Defendant</dt><dd>{{ sheet.defendant }}</dd></div>
-      <div class="sheet-field"><dt>Deceased</dt><dd>{{ sheet.deceased }}</dd></div>
-      <div class="sheet-field"><dt>What happened</dt><dd>{{ sheet.what_happened }}</dd></div>
-      <div class="sheet-field"><dt>Question</dt><dd>{{ sheet.question }}</dd></div>
-      <div class="sheet-field"><dt>Allowed verdicts</dt><dd>{{ sheet.allowed_verdicts | join(", ") }}</dd></div>
-      <div class="sheet-field"><dt>Type of judgment</dt><dd>{{ sheet.type_of_judgment }}</dd></div>
-      <div class="sheet-field"><dt>Open questions</dt><dd>{% for item in sheet.open_questions %}<p>{{ item }}</p>{% endfor %}</dd></div>
-      <div class="sheet-field"><dt>Note to judges</dt><dd>{{ sheet.note_to_judges }}</dd></div>
-      <div class="sheet-field"><dt>Evidence rules</dt><dd>{% for item in sheet.evidence_rules %}<p>{{ item }}</p>{% endfor %}</dd></div>
-      <div class="sheet-field"><dt>Excluded evidence</dt><dd>{{ sheet.excluded_evidence }}</dd></div>
-    </dl>
-  </details>
+<section class="story-section" aria-labelledby="story-title">
+  <h2 id="story-title" class="section-title">The story</h2>
+  {% if story is not none %}
+    {{ ui.story(story) }}
+  {% else %}
+    <p class="note">The story is not available in this copy of the app.</p>
+  {% endif %}
+</section>
+
+<section class="people-section" aria-labelledby="people-title">
+  <h2 id="people-title" class="section-title">The people</h2>
+  <div class="people">
+    <div class="people-group">
+      <h3>Advocates</h3>
+      <div class="people-sides">
+        <div class="people-side">
+          <h4>Defence</h4>
+          <ul class="seal-list">
+            {% for advocate in defence %}
+              <li class="person">
+                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
+                <span class="person-name">{{ advocate.name }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="people-side">
+          <h4>Prosecution</h4>
+          <ul class="seal-list">
+            {% for advocate in prosecution %}
+              <li class="person">
+                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
+                <span class="person-name">{{ advocate.name }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="people-group">
+      <h3>Judges</h3>
+      <ul class="seal-list judges-seal-list">
+        {% for judge in judges %}
+          <li class="person">
+            <span class="seal-person" aria-hidden="true">{{ judge.initials }}</span>
+            <span class="person-name">{{ judge.name }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="begin-a-hearing" class="hearing-form" aria-labelledby="begin-title">
+  <h2 id="begin-title">Begin a hearing</h2>
+
+  {% if message %}
+    <div class="refusal" role="alert">
+      <p>{{ message }}</p>
+      <p><a href="/example">Read the saved example</a></p>
+    </div>
+  {% endif %}
 
   <form method="post" action="/runs">
     <input type="hidden" name="start_token" value="{{ start_token }}">
-    <label class="label" for="sheet">Edit the charge sheet as JSON</label>
-    <textarea id="sheet" name="sheet" spellcheck="false" required>{{ sheet_text }}</textarea>
 
-    <fieldset>
+    <details class="sheet">
+      <summary>Open the charge sheet</summary>
+      <h3>Agreed facts</h3>
+      <ul class="facts">
+        {% for fact in facts %}
+          <li><span id="fact-{{ fact.number }}" class="fact-anchor"></span><span class="fact-number">{{ fact.number }}</span><span>{{ fact.text }}</span></li>
+        {% endfor %}
+      </ul>
+      <dl class="sheet-fields">
+        <div class="sheet-field"><dt>Source</dt><dd>{{ sheet.source }}</dd></div>
+        <div class="sheet-field"><dt>Defendant</dt><dd>{{ sheet.defendant }}</dd></div>
+        <div class="sheet-field"><dt>Deceased</dt><dd>{{ sheet.deceased }}</dd></div>
+        <div class="sheet-field"><dt>What happened</dt><dd>{{ sheet.what_happened }}</dd></div>
+        <div class="sheet-field"><dt>Question</dt><dd>{{ sheet.question }}</dd></div>
+        <div class="sheet-field"><dt>Allowed verdicts</dt><dd>{{ sheet.allowed_verdicts | join(", ") }}</dd></div>
+        <div class="sheet-field"><dt>Type of judgment</dt><dd>{{ sheet.type_of_judgment }}</dd></div>
+        <div class="sheet-field"><dt>Open questions</dt><dd>{% for item in sheet.open_questions %}<p>{{ item }}</p>{% endfor %}</dd></div>
+        <div class="sheet-field"><dt>Note to judges</dt><dd>{{ sheet.note_to_judges }}</dd></div>
+        <div class="sheet-field"><dt>Evidence rules</dt><dd>{% for item in sheet.evidence_rules %}<p>{{ item }}</p>{% endfor %}</dd></div>
+        <div class="sheet-field"><dt>Excluded evidence</dt><dd>{{ sheet.excluded_evidence }}</dd></div>
+      </dl>
+    </details>
+
+    <details class="sheet-json"{% if message %} open{% endif %}>
+      <summary>Change the charge sheet</summary>
+      <label class="label" for="sheet">Edit the charge sheet as JSON</label>
+      <textarea id="sheet" name="sheet" spellcheck="false" required>{{ sheet_text }}</textarea>
+    </details>
+
+    <fieldset class="versions">
       <legend>Choose a version</legend>
-      {% for version in versions %}
-        <div class="choice">
-          <input type="radio" id="version-{{ version.number }}" name="version" value="{{ version.number }}"{% if version.checked %} checked{% endif %} required>
-          <label for="version-{{ version.number }}">
+      <div class="version-cards">
+        {% for version in versions %}
+          <label class="version-card{% if version.checked %} chosen{% endif %}" for="version-{{ version.number }}">
+            <input type="radio" id="version-{{ version.number }}" name="version" value="{{ version.number }}"{% if version.checked %} checked{% endif %} required>
+            <span class="version-number">Version {{ version.number }}</span>
             <span class="choice-title">{{ version.label }}</span>
             <span class="choice-sentence">{{ version.sentence }}</span>
+            <span class="chosen-mark">Chosen</span>
           </label>
-        </div>
-      {% endfor %}
+        {% endfor %}
+      </div>
     </fieldset>
 
     <button type="submit">Start the hearing</button>

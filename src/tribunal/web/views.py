@@ -15,7 +15,10 @@ from ..runs import Run
 from ..settings import Settings
 
 SIDE_LABELS = {"defence": "Defence", "prosecution": "Prosecution"}
-_INLINE = re.compile(r"(\*\*.+?\*\*|\*[^*\n]+?\*)", re.DOTALL)
+_INLINE = re.compile(
+    r"(\*\*.+?\*\*|\*[^*\n]+?\*|\[F\d+\])",
+    re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -23,6 +26,7 @@ class StoryPart:
     text: str
     strong: bool = False
     em: bool = False
+    fact: str | None = None
 
 
 @dataclass(frozen=True)
@@ -38,7 +42,9 @@ def _inline_parts(text: str) -> tuple[StoryPart, ...]:
         if match.start() > position:
             parts.append(StoryPart(text[position : match.start()]))
         token = match.group(0)
-        if token.startswith("**"):
+        if token.startswith("[F"):
+            parts.append(StoryPart(token[1:-1], fact=token[1:-1]))
+        elif token.startswith("**"):
             parts.append(StoryPart(token[2:-2], strong=True))
         else:
             parts.append(StoryPart(token[1:-1], em=True))
@@ -81,6 +87,25 @@ def load_story(root: Any) -> tuple[StoryBlock, ...] | None:
         return parse_story(path.read_text(encoding="utf-8"))
     except OSError:
         return None
+
+
+def split_question(question: str) -> tuple[str, str]:
+    """Split a question into its first sentence and the rest."""
+    text = question.strip()
+    match = re.search(r"[.!?](?=\s|$)", text)
+    if match is None:
+        return text, ""
+    end = match.end()
+    return text[:end].strip(), text[end:].strip()
+
+
+def initials(name: str) -> str:
+    """Two letters for a seal, taken from the first words of a name."""
+    words = [re.sub(r"[^A-Za-z0-9]", "", word) for word in name.split()]
+    letters = [word[0] for word in words if word]
+    if not letters:
+        return "?"
+    return "".join(letters[:2]).upper()
 
 
 def format_time(timestamp: float | None) -> str:
@@ -327,6 +352,8 @@ def _record_view(run: Run) -> dict[str, Any]:
         "cost": format_amount(run.cost),
         "started": format_time(run.started_at) if run.started_at else "unknown",
         "finished": format_time(run.finished_at) if run.finished_at else "unknown",
+        "started_iso": _iso_time(run.started_at) if run.started_at else None,
+        "finished_iso": _iso_time(run.finished_at) if run.finished_at else None,
     }
 
 
@@ -383,18 +410,75 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
     prosecution = [item for item in advocates if item["side"] == "prosecution"]
     sheet = run.snapshot.get("sheet")
     question = sheet.get("question") if isinstance(sheet, Mapping) else None
+    question_text = question if isinstance(question, str) else ""
+    question_first, question_rest = split_question(question_text)
+    seals = tuple(
+        {
+            "id": item["id"],
+            "name": item["name"],
+            "initials": initials(item["name"]),
+            "state": item["state"],
+            "state_label": item["state_label"],
+        }
+        for item in (*advocates, *judges)
+    )
+    is_working = run.state in ("arguing", "judging")
+    speaking = [
+        item["name"]
+        for item in (*advocates, *judges)
+        if item["state"] == "working"
+    ]
+    if speaking:
+        who = (
+            f"{speaking[0]} is speaking now"
+            if len(speaking) == 1
+            else f"{', '.join(speaking[:-1])} and {speaking[-1]} are speaking now"
+        )
+    else:
+        who = "The next speaker is about to begin"
+    speaking_sentence = (
+        f"{who}, and a hearing usually takes about 3 minutes, at most 10."
+    )
     return {
         "run": run,
-        "is_working": run.state in ("arguing", "judging"),
+        "is_working": is_working,
         "version": run.version,
         "version_label": _version_label(run.version, settings),
-        "question": question if isinstance(question, str) else "",
+        "question": question_text,
+        "question_first": question_first,
+        "question_rest": question_rest,
         "advocates": tuple(advocates),
         "defence": tuple(defence),
         "prosecution": tuple(prosecution),
         "judges": tuple(judges),
+        "seals": seals,
+        "speaking_sentence": speaking_sentence,
         "record": _record_view(run),
         "is_course_sheet": _is_course_sheet(run, settings),
+    }
+
+
+def _people_view(roles: Roles) -> dict[str, Any]:
+    advocates: list[dict[str, Any]] = []
+    for advocate in roles.advocates:
+        advocates.append(
+            {
+                "id": advocate.id,
+                "name": advocate.name,
+                "side": advocate.side,
+                "side_label": SIDE_LABELS.get(advocate.side, advocate.side),
+                "initials": initials(advocate.name),
+            }
+        )
+    return {
+        "defence": tuple(a for a in advocates if a["side"] == "defence"),
+        "prosecution": tuple(
+            a for a in advocates if a["side"] == "prosecution"
+        ),
+        "judges": tuple(
+            {"id": judge.id, "name": judge.name, "initials": initials(judge.name)}
+            for judge in roles.judges
+        ),
     }
 
 
@@ -412,6 +496,11 @@ def build_start_page(
         sheet_text = json.dumps(
             sheet.model_dump(mode="json"), ensure_ascii=False, indent=2
         )
+    selected = (
+        selected_version
+        if str(selected_version) in ("1", "2")
+        else 1
+    )
     versions: list[dict[str, Any]] = []
     for number in (1, 2):
         resolved = settings.versions.resolve(number)
@@ -425,20 +514,29 @@ def build_start_page(
                 "number": number,
                 "label": resolved.label,
                 "sentence": sentence,
-                "checked": str(number) == str(selected_version),
+                "checked": str(number) == str(selected),
             }
         )
     facts = [
         {"number": f"F{index}", "text": fact}
         for index, fact in enumerate(sheet.agreed_facts, start=1)
     ]
+    question_text = sheet.question
+    question_first, question_rest = split_question(question_text)
+    people = _people_view(settings.roles)
     return {
         "sheet": sheet,
         "facts": facts,
         "sheet_text": sheet_text,
         "versions": versions,
-        "selected_version": selected_version,
+        "selected_version": selected,
         "message": message,
         "start_token": start_token,
         "story": load_story(settings.root),
+        "question_text": question_text,
+        "question_first": question_first,
+        "question_rest": question_rest,
+        "defence": people["defence"],
+        "prosecution": people["prosecution"],
+        "judges": people["judges"],
     }

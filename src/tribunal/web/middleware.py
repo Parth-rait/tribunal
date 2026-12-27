@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from typing import Any
+from urllib.parse import urlsplit
 
 MAX_REQUEST_BODY_BYTES = 100 * 1024
+CROSS_SITE_MESSAGE = (
+    "This request was refused because it did not come from this site."
+)
 
 SCOPE = dict[str, Any]
 Receive = Callable[[], Awaitable[dict[str, Any]]]
@@ -57,6 +61,65 @@ async def _refuse_body(send: Send) -> None:
         }
     )
     await send({"type": "http.response.body", "body": body, "more_body": False})
+
+
+async def _refuse_cross_site(send: Send) -> None:
+    body = (CROSS_SITE_MESSAGE + "\n").encode("utf-8")
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 403,
+            "headers": [
+                (b"content-type", b"text/plain; charset=utf-8"),
+                (b"content-length", str(len(body)).encode("ascii")),
+            ],
+        }
+    )
+    await send({"type": "http.response.body", "body": body, "more_body": False})
+
+
+def _origin_host(origin: str) -> str | None:
+    try:
+        parsed = urlsplit(origin.strip())
+    except ValueError:
+        return None
+    if not parsed.scheme or not parsed.netloc:
+        return None
+    return parsed.netloc.lower()
+
+
+def _same_origin_post(scope: SCOPE) -> bool:
+    """Refuse a POST that another site could have started (CSRF protection)."""
+    site = _header(scope, "sec-fetch-site")
+    if site is not None:
+        return site.strip().lower() in ("same-origin", "none")
+    origin = _header(scope, "origin")
+    if origin is None:
+        return True
+    host = _header(scope, "host")
+    if host is None or not host.strip():
+        return False
+    origin_host = _origin_host(origin)
+    if origin_host is None:
+        return False
+    return origin_host == host.strip().lower()
+
+
+class CrossSitePostMiddleware:
+    """Refuse cross-site POST requests with 403 and a plain sentence."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: SCOPE, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        method = str(scope.get("method", "GET")).upper()
+        if method == "POST" and not _same_origin_post(scope):
+            await _refuse_cross_site(send)
+            return
+        await self.app(scope, receive, send)
 
 
 class BodyLimitMiddleware:

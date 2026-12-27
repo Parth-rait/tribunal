@@ -300,7 +300,8 @@ class Workflow:
             if remaining is None:
                 raise FreeCallsNotKnownRefused(
                     "The app could not check how many free calls are left, so no "
-                    "run was started. Please try again later."
+                    "run was started. Please try again later. Free calls return "
+                    "at 05:30 India time; please come back then."
                 )
             if remaining < self.min_free_calls:
                 raise NotEnoughFreeCallsRefused(

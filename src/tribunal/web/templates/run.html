@@ -8,7 +8,14 @@
 
 {% block content %}
 <header class="run-head">
-  <h1>{{ page.question or "The Tribunal" }}</h1>
+  <h1 class="question">
+    {% if page.question %}
+      <span class="question-first">{{ page.question_first }}</span>
+      {% if page.question_rest %}<span class="question-rest">{{ page.question_rest }}</span>{% endif %}
+    {% else %}
+      The Tribunal
+    {% endif %}
+  </h1>
   <p>
     <span class="run-state">Version {{ page.version }}</span>
     <span class="version-name">{{ page.version_label }}</span>

@@ -6,7 +6,8 @@ their reasons, and you decide.
 
 First case: was Jon Snow justified in killing Daenerys Targaryen?
 
-**Status, 24 December 2026:** specified and designed. No code yet; turn 2 is the first build.
+**Status, 26 December 2026:** the app works on a laptop, and version 1 has held real hearings.
+Still to come: dependable models for version 2, and the deployment.
 
 ## Two versions, one app
 
@@ -32,4 +33,15 @@ Everything else is the same. The models are listed in
 | [cases/](cases/) | The charge sheet and 7 profiles |
 | [evidence/](evidence/TRB-JS-001.toml) | Events from the series that may be used, once approved |
 | [prompts/](prompts/) | What every advocate and judge is told |
+| [src/tribunal/](src/tribunal/) and [tests/](tests/) | The app and its tests |
 | [content/story.md](content/story.md) | The story a visitor reads first |
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/) and an OpenRouter key. Copy `.env.example` to `.env`, put the key in it, then:
+
+```bash
+uv run --env-file .env uvicorn tribunal.web.app:create_app --factory
+```
+
+Open http://localhost:8000. The tests need no key: `uv run pytest`.

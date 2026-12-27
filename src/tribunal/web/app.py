@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import secrets
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -22,13 +24,29 @@ from ..model_client import ModelClient
 from ..runs import Run
 from ..settings import Settings, load_settings
 from ..workflow import StartRefused, Workflow
-from .middleware import BodyLimitMiddleware, SecurityHeadersMiddleware
+from .middleware import (
+    BodyLimitMiddleware,
+    CrossSitePostMiddleware,
+    SecurityHeadersMiddleware,
+)
 from .views import build_run_page, build_start_page, load_story
 
 WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
 EXAMPLE_VERSIONS = (1, 2)
+APP_LOGGER_NAME = "tribunal"
+
+
+def _configure_app_logger() -> None:
+    """Give the app logger one stderr handler at INFO, only if it has none."""
+    logger = logging.getLogger(APP_LOGGER_NAME)
+    if logger.handlers:
+        return
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setLevel(logging.INFO)
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
 
 
 def _render(
@@ -136,6 +154,7 @@ def create_app(
     client: ModelClient | None = None,
 ) -> FastAPI:
     """Build the app from settings and a model client, with fakes allowed."""
+    _configure_app_logger()
     resolved_settings = load_settings() if settings is None else settings
     resolved_client = (
         ModelClient(resolved_settings.api_key) if client is None else client
@@ -150,6 +169,7 @@ def create_app(
     app.state.templates = templates
 
     app.add_middleware(BodyLimitMiddleware)
+    app.add_middleware(CrossSitePostMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -207,9 +227,6 @@ def create_app(
         if run is None:
             return _not_found(templates, request)
         page = _run_context(run, resolved_settings)
-        story = (
-            load_story(resolved_settings.root) if page["is_course_sheet"] else None
-        )
         return _render(
             templates,
             request,
@@ -217,7 +234,6 @@ def create_app(
             {
                 "page": page,
                 "status_url": f"/runs/{run.id}/status",
-                "story": story,
             },
         )
 
@@ -254,9 +270,6 @@ def create_app(
         if run is None:
             return _not_found(templates, request)
         page = _run_context(run, resolved_settings)
-        story = (
-            load_story(resolved_settings.root) if page["is_course_sheet"] else None
-        )
         return _render(
             templates,
             request,
@@ -264,7 +277,6 @@ def create_app(
             {
                 "page": page,
                 "status_url": f"/runs/{run.id}/status",
-                "story": story,
             },
         )
 

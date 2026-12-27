@@ -2,6 +2,8 @@
   "use strict";
 
   var REFRESH_MS = 3000;
+  var timer = null;
+  var reloading = false;
 
   function liveRegion() {
     return document.getElementById("changing");
@@ -11,8 +13,6 @@
     return state === "arguing" || state === "judging";
   }
 
-  var timer = null;
-
   function stopPolling() {
     if (timer !== null) {
       window.clearInterval(timer);
@@ -20,15 +20,99 @@
     }
   }
 
-  function adoptFragment(region, incoming) {
-    var replacement = region.ownerDocument.createDocumentFragment();
-    Array.prototype.slice.call(incoming.childNodes).forEach(function (node) {
-      replacement.appendChild(document.importNode(node, true));
+  function localTimeText(moment) {
+    return moment.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
     });
-    region.replaceChildren(replacement);
-    if (incoming.dataset.runState) {
-      region.dataset.runState = incoming.dataset.runState;
+  }
+
+  function fullDateText(moment) {
+    return moment.toLocaleDateString([], {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }
+
+  function localiseTimes(root) {
+    if (!root || !root.querySelectorAll) {
+      return;
     }
+    var times = root.querySelectorAll("time[datetime]");
+    Array.prototype.forEach.call(times, function (element) {
+      var raw = element.getAttribute("datetime");
+      if (!raw) {
+        return;
+      }
+      var moment = new Date(raw);
+      if (isNaN(moment.getTime())) {
+        return;
+      }
+      var shortText = localTimeText(moment);
+      element.textContent = shortText;
+      element.title = fullDateText(moment) + ", " + shortText;
+    });
+  }
+
+  function openLinkedSheet(link) {
+    var href = link.getAttribute("href") || "";
+    if (href.charAt(0) !== "#") {
+      return;
+    }
+    var target = document.getElementById(href.slice(1));
+    if (!target) {
+      return;
+    }
+    var details = target.closest("details");
+    if (details && !details.open) {
+      details.open = true;
+    }
+  }
+
+  function updateStatedElements(region, incoming) {
+    var incomingNodes = incoming.querySelectorAll(
+      "[data-role-id][data-role-state]"
+    );
+    Array.prototype.forEach.call(incomingNodes, function (node) {
+      var id = node.getAttribute("data-role-id");
+      var state = node.getAttribute("data-role-state");
+      var current = region.querySelector(
+        '[data-role-id="' + id + '"]'
+      );
+      if (!current) {
+        return;
+      }
+      if (current.getAttribute("data-role-state") === state) {
+        return;
+      }
+      var replacement = document.importNode(node, true);
+      if (current.parentNode) {
+        current.parentNode.replaceChild(replacement, current);
+      }
+      localiseTimes(replacement);
+    });
+  }
+
+  function updateLiveText(region, incoming) {
+    var incomingNodes = incoming.querySelectorAll("[data-live]");
+    Array.prototype.forEach.call(incomingNodes, function (node) {
+      var key = node.getAttribute("data-live");
+      var current = region.querySelector('[data-live="' + key + '"]');
+      if (current && current.textContent !== node.textContent) {
+        current.textContent = node.textContent;
+      }
+    });
+  }
+
+  function reloadFinishedOnce() {
+    if (reloading) {
+      return;
+    }
+    reloading = true;
+    stopPolling();
+    window.location.reload();
   }
 
   async function pollOnce() {
@@ -56,10 +140,17 @@
       if (!incoming) {
         return;
       }
-      adoptFragment(region, incoming);
-      if (!runIsWorking(region.dataset.runState)) {
-        stopPolling();
+      var nextState = incoming.dataset.runState || "";
+      if (!nextState) {
+        return;
       }
+      if (!runIsWorking(nextState)) {
+        reloadFinishedOnce();
+        return;
+      }
+      region.dataset.runState = nextState;
+      updateStatedElements(region, incoming);
+      updateLiveText(region, incoming);
     } catch (error) {
       // Keep asking while the page is open; a reload also works.
     }
@@ -79,5 +170,18 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", startPolling);
+  function onDocumentClick(event) {
+    var link = event.target && event.target.closest
+      ? event.target.closest("a.fact-link")
+      : null;
+    if (link) {
+      openLinkedSheet(link);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    localiseTimes(document);
+    document.addEventListener("click", onDocumentClick);
+    startPolling();
+  });
 })();

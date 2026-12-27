@@ -1,6 +1,7 @@
 {% macro inline_parts(parts) -%}
 {%- for part in parts -%}
-{%- if part.strong -%}<strong>{{ part.text }}</strong>
+{%- if part.fact -%}<a class="fact-link" href="#fact-{{ part.fact }}" data-fact-link="{{ part.fact }}">{{ part.fact }}</a>
+{%- elif part.strong -%}<strong>{{ part.text }}</strong>
 {%- elif part.em -%}<em>{{ part.text }}</em>
 {%- else -%}{{ part.text }}
 {%- endif -%}
@@ -21,6 +22,12 @@
 </div>
 {% endmacro %}
 
+{% macro time_tag(iso, text) -%}
+{%- if iso -%}<time datetime="{{ iso }}">{{ text }}</time>
+{%- else -%}<span class="unknown-time">{{ text }}</span>
+{%- endif -%}
+{%- endmacro %}
+
 {% macro claim(item) %}
 <li>
   <span class="claim-text">{{ item.text }}</span>
@@ -36,12 +43,14 @@
     <p class="assumption">Assumption: {{ item.assumption }}</p>
   {% endif %}
   {% if item.evidence %}
-    {% for ev in item.evidence %}
-      <details class="evidence">
-        <summary>{{ ev.number }}</summary>
-        <p>{{ ev.text }}</p>
-      </details>
-    {% endfor %}
+    <div class="evidence-row">
+      {% for ev in item.evidence %}
+        <details class="evidence">
+          <summary>{{ ev.number }}</summary>
+          <p>{{ ev.text }}</p>
+        </details>
+      {% endfor %}
+    </div>
   {% endif %}
 </li>
 {% endmacro %}
@@ -49,7 +58,7 @@
 {% macro state_line(state, changed_iso, changed_text) %}
 <p class="role-state">
   State: <span class="state-label" data-role-state="{{ state }}">{{ state }}</span>.
-  Last changed: <time datetime="{{ changed_iso or '' }}">{{ changed_text }}</time>.
+  Last changed: {{ time_tag(changed_iso, changed_text) }}.
 </p>
 {% endmacro %}
 
@@ -105,21 +114,17 @@
 {% macro judge_card(judge) %}
 <article class="role role-judge" data-role-id="{{ judge.id }}" data-role-state="{{ judge.state }}">
   <h3>{{ judge.name }}</h3>
-  {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
   {% if judge.state == "done" and judge.answer is not none %}
     <div class="voice">
       {% if judge.answer.verdict %}
-        <p class="verdict">
-          <span class="label">Verdict</span>
-          <span class="verdict-value">{{ judge.answer.verdict }}</span>
-        </p>
+        <p class="verdict"><span class="verdict-value">{{ judge.answer.verdict }}</span></p>
       {% else %}
         <p class="note">No verdict is recorded in this answer.</p>
       {% endif %}
       {% if judge.answer.main_principle %}
-        <h4>Main principle</h4>
-        <p>{{ judge.answer.main_principle }}</p>
+        <p class="principle"><em>{{ judge.answer.main_principle }}</em></p>
       {% endif %}
+      {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
       {% if judge.answer.reasons %}
         <h4>Reasons</h4>
         <ol class="claims">
@@ -141,13 +146,16 @@
       {% endif %}
     </div>
   {% elif judge.state == "failed" or judge.state == "not run" %}
+    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
     <div class="failure">
       <strong>No ruling was given.</strong>
       <span>{{ judge.failure_reason or "The role did not finish." }}</span>
     </div>
   {% elif judge.state == "waiting" or judge.state == "working" %}
+    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
     <p class="note">No ruling yet.</p>
   {% else %}
+    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
     <div class="failure">
       <strong>No ruling is stored.</strong>
     </div>
@@ -157,8 +165,8 @@
 
 {% macro record(record) %}
 <dl class="totals">
-  <div><dt>Started</dt><dd>{{ record.started }}</dd></div>
-  <div><dt>Finished</dt><dd>{{ record.finished }}</dd></div>
+  <div><dt>Started</dt><dd>{{ time_tag(record.started_iso, record.started) }}</dd></div>
+  <div><dt>Finished</dt><dd>{{ time_tag(record.finished_iso, record.finished) }}</dd></div>
   <div><dt>Seconds</dt><dd>{{ record.seconds }}</dd></div>
   <div><dt>Tokens in</dt><dd>{{ record.tokens_in }}</dd></div>
   <div><dt>Tokens out</dt><dd>{{ record.tokens_out }}</dd></div>
