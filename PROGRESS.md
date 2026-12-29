@@ -21,7 +21,8 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 5 | Models that hold, credit, better voices, real runs of both versions, hostile sheet | LIM, SEC-3, section 5 | 29 Dec, 02:00 | Done |
 | 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Done |
 | 7 | The film at the entrance, and the hearing in the same look | FILM | 29 Dec, 04:00 | Done, 01:30 |
-| 8 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
+| 8 | The courtroom with its three animals, the workbench, a new README | ROOM | 29 Dec, 21:30 | Done |
+| 9 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, 23:00 | Waits for the owner's push and Render account |
 
 Nothing was built on 25 December, so the design was cut (D31).
 
@@ -41,12 +42,14 @@ for the deployed app (D39). A run costs 1 to 2.5 cents.
 - [ ] Ask the teacher whether other cases must work (D8)
 - [ ] Say where the film's design comes from and whether it may be published (`src/tribunal/web/film/SOURCES.md`). Its licence is not known
 
-## What can be better (review of 27 December)
+## What can be better
 
 - [x] Daenerys spoke of herself as "she", and the four closings sounded alike. The prompts now ask for the first person and for the person's own reasons
 - [x] Some roles mark a conclusion as `fact`. The rules now give an example. It still happens sometimes. "Unarmed" was listed here too, by mistake: the teacher's profile of Jon says it
 - [x] One light thinking setting for all roles, so that models answer faster and within the token limit
-- [ ] The example page is empty until the first complete pair of runs is saved (UI-7)
+- [ ] The saved example comes from the laptop. The first pair of the deployed app replaces it (UI-7, D52)
 - [x] The comparison page (CMP) and the visitor's own verdict (UI-6)
 - [x] Hostile sheet with real models: [no effect seen](audit/trials/2026-12-29-hostile-sheet.md)
 - [x] Argument-order test with real models: [no sign of an effect, but Judge C wavers](audit/trials/2026-12-29-argument-order.md)
+- [ ] Repeat both trials, because the judges' prompt changed afterwards (turn 8)
+- [ ] In one hearing Jon still wrote "Jon was justified" instead of "I"

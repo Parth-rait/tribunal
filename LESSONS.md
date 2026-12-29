@@ -21,3 +21,6 @@ Every correction becomes a rule here. Read before starting a turn.
 - **A model that is free is not dependable.** The same model gave 4 valid answers of 4 on one evening and 1 of 4 on the next (turn 5).
 - **Repeat before you explain.** One changed verdict looked like a successful trick. Ten repeats showed that the judge simply wavers (turn 5).
 - **A style that is right for one place can be wrong for the next.** The rule that long words may break anywhere, made for typed text, set the name in the header one letter per line (turn 7).
+- **"Everything up-to-date" does not mean that a push worked.** It can stand right under an error. Ask the server: `git ls-remote origin` (turn 8).
+- **A large push can fail over HTTPS.** 79 MB of film ran into error 400 and then 408. Keep large files small or push them in parts (turn 8).
+- **Give the agent one page per run, not three.** Two runs with a large task both ended at the time limit (turn 8).
