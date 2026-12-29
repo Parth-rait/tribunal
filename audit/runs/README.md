@@ -42,3 +42,18 @@ Each row stands for itself. All 8 runs are complete; one empty answer was repeat
 - **Correction.** "Unarmed" was called a weakness in the notes of 26 December, and a rule against it was used in the two runs with the hostile sheet. That was wrong: the teacher's profile of Jon says he must admit that she was unarmed. The rule is gone again (D40).
 - *Weak:* some judges still mark a summary with a conclusion in it as `fact`.
 - **Plain judges.** The last two runs use the rule "short, plain sentences" for the judges (turn 8). Their sentences became shorter: 19 words on average instead of 29 in version 1, and 17 instead of 26 in version 2. All 14 calls were valid the first time. In version 1 Judge C ruled the other way than in the run before. Judge C had wavered before the change too, so this does not show that the rule caused it.
+
+## 29 December 2026, 22:00, on the live app
+
+The first hearing of each version that we started on the deployed app. The same two files are the saved example (UI-7, D53).
+
+| File | Version | Seconds | Cost in cents | Judge A | Judge B | Judge C |
+|---|---|---|---|---|---|---|
+| [live](2026-12-29-version-1-live.json) | 1 | 27 | 1.96 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| [live](2026-12-29-version-2-live.json) | 2 | 27 | 1.31 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+
+Both are complete, all 14 calls were valid the first time, and every model that was asked is the one that answered. Read by Claude Code, not yet by the owner:
+- No judge rests a ruling on an invented fact, and every prediction states its assumption.
+- *Weak:* in version 2 Jon's position says "available to Jon" instead of "to me", and so do two of his points.
+- *Weak:* in version 2 Grey Worm says that Jon acted "for his own gain". F7 names a claim to the throne, but it also says that he did not want to use it.
+- *Weak:* in version 1 Judge A marks "from personal loyalty and rivalry" as `fact`. It is an inference.
