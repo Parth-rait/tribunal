@@ -1,3 +1,7 @@
+{% macro sound_button(extra_class="") -%}
+<button class="sound caps{% if extra_class %} {{ extra_class }}{% endif %}" type="button" data-sound-toggle aria-pressed="true"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-sound-label>Sound [on]</span></button>
+{%- endmacro %}
+
 {% macro inline_parts(parts) -%}
 {%- for part in parts -%}
 {%- if part.fact -%}<a class="fact-link" href="#fact-{{ part.fact }}" data-fact-link="{{ part.fact }}">{{ part.fact }}</a>

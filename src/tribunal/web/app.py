@@ -32,6 +32,7 @@ from .middleware import (
 )
 from .views import (
     build_comparison_page,
+    build_film_page,
     build_run_page,
     build_start_page,
     load_story,
@@ -40,6 +41,7 @@ from .views import (
 WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
+FILM_DIR = WEB_DIR / "film"
 EXAMPLE_VERSIONS = (1, 2)
 APP_LOGGER_NAME = "tribunal"
 REFUSAL_HEADING = "The hearing could not start"
@@ -263,12 +265,22 @@ def create_app(
     app.add_middleware(CrossSitePostMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.mount(
+        "/assets", StaticFiles(directory=str(FILM_DIR / "assets")), name="assets"
+    )
+    app.mount("/css", StaticFiles(directory=str(FILM_DIR / "css")), name="css")
+    app.mount("/js", StaticFiles(directory=str(FILM_DIR / "js")), name="js")
 
     @app.get("/health")
     async def health() -> JSONResponse:
         return JSONResponse({"status": "ok"})
 
     @app.get("/", response_class=HTMLResponse)
+    async def film_page(request: Request) -> HTMLResponse:
+        context = build_film_page(resolved_settings)
+        return _render(templates, request, "film.html", context)
+
+    @app.get("/hearing", response_class=HTMLResponse)
     async def start_page(request: Request) -> HTMLResponse:
         context = build_start_page(
             resolved_settings,

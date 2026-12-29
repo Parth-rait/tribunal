@@ -70,8 +70,8 @@ def test_start_page_shows_question_story_numbered_sheet_versions_and_start(
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:
-            first = await client.get("/")
-            second = await client.get("/")
+            first = await client.get("/hearing")
+            second = await client.get("/hearing")
             assert first.status_code == 200
             assert second.status_code == 200
             return first.text, second.text, provider
@@ -683,7 +683,7 @@ def test_sec_4_start_page_says_anyone_with_address_can_read_and_ids_are_random(
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:
-            start = await client.get("/")
+            start = await client.get("/hearing")
             first_id, _ = await start_and_wait(
                 app, client, app_settings, token="sec-4-first"
             )
@@ -732,7 +732,7 @@ def test_safety_csp_and_over_100kb_body_refused_before_starting_a_run(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:
             health = await client.get("/health")
-            start = await client.get("/")
+            start = await client.get("/hearing")
             css = await client.get("/static/style.css")
             refused = await client.post(
                 "/runs",

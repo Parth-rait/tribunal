@@ -352,7 +352,7 @@ def test_turn04b_look_start_page_opening_steps_story_people_form(
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:
-            page = await client.get("/")
+            page = await client.get("/hearing")
             assert page.status_code == 200
             data = sheet_dict(app_settings)
             data.pop("question")

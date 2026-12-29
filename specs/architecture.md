@@ -89,7 +89,9 @@ src/tribunal/
   runs.py               a run and its record, in memory; one run at a time
   workflow.py           order, retries, time limits, states
   settings.py           checks the environment and all config when the app starts
+  compare.py            whether two runs may be compared
   web/                  pages, templates, styles
+  web/film/             the film at the entrance: a ready-made engine and our words (SOURCES.md)
 tools/                  for the owner: model trial, argument-order test, export of a run
 tests/                  one file per module, plus whole-run tests
 ```
@@ -123,12 +125,34 @@ The app keeps the last 20 runs.
 
 | Address | Purpose |
 |---|---|
-| `GET /` | Story, sheet, version, start |
+| `GET /` | The film at the entrance. Its files come from `/assets`, `/css` and `/js` |
+| `GET /hearing` | Sheet, version, start, story |
 | `POST /runs` | Gate 1, then to the run's page |
 | `GET /runs/{id}` | Progress, then the protocol |
 | `GET /runs/{id}/status` | The changing part, fetched every 3 seconds while a run works |
 | `GET /runs/{id}.json` | The whole run as a file |
 | `POST /runs/{id}/other` | The same saved sheet in the other version |
 | `GET /compare/{id}/{id}` | Two runs side by side, if they may be compared |
-| `GET /example` | The saved example, from files |
+| `GET /example`, `GET /example/compare` | The saved example, from files |
 | `GET /health` | For the host |
+
+### The film, scene by scene
+
+One page that is scrolled through. The left side is the design's, the right side is our case. "Fact" means an agreed
+fact of the charge sheet, and the label on screen names it (FILM-5).
+
+| On screen | What it tells | Fact |
+|---|---|---|
+| Counter and frame | The case number. A link past the film | |
+| The hall, *The Consummation of Empire* on the wall | "The Tribunal": a queen is dead | |
+| The marble harbour at noon | She had freed people | 8 |
+| The conqueror in red | Her claim, her armies, her dragon | 1 |
+| The sky turns dark | The bells ring to signal surrender | 2 |
+| *Destruction*: the same city burns | She kept attacking | 2 |
+| The defender without a head | What Jon saw | 3 |
+| Under water, then mist | She called it a liberation | 4 |
+| *Desolation*: one column under the moon | He asked for mercy | 5 |
+| The whole of the last painting | The throne room | 6, 7 |
+| The hall in ruins | "Was Jon Snow justified?" and "Begin a hearing" | |
+
+The card and the 3 small pictures open the painting together with the facts of that chapter, word for word.

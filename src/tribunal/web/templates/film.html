@@ -1,0 +1,131 @@
+{% import "_macros.html" as ui -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>The Tribunal</title>
+  <meta name="description" content="A film through Thomas Cole's The Course of Empire, and a hearing on whether Jon Snow was justified in killing Daenerys Targaryen.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0b08">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/cormorant-unicase-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/film.css">
+  <link rel="stylesheet" href="/css/film-responsive.css">
+  <link rel="stylesheet" href="/static/film-page.css">
+</head>
+<body class="is-loading">
+  <div class="preloader" id="preloader" role="status" aria-live="polite">
+    <p class="preloader__top caps">Case {{ case_number }}</p>
+    <a class="preloader__skip caps" href="/hearing">Go straight to the hearing</a>
+    <div class="preloader__frame" id="preFrame">
+      <p class="preloader__title display">The<br>Tribunal</p>
+    </div>
+    <div class="preloader__enter" id="preEnter" hidden>
+      <button class="btn-frame display" id="enterBtn" type="button">Enter</button>
+      {{ ui.sound_button() }}
+    </div>
+    <p class="preloader__count caps" id="preCount">000</p>
+    <p class="preloader__status caps" id="preStatus">Rising</p>
+    <p class="preloader__hint caps" id="preHint" hidden>Best on a large screen. Scroll slowly.</p>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas class="stage__canvas" id="gl" aria-hidden="true"></canvas>
+    <div class="fade fade--top" aria-hidden="true"></div>
+    <div class="fade fade--bottom" aria-hidden="true"></div>
+
+    <header class="header">
+      <a class="header__about caps" href="/hearing">To the hearing</a>
+      <a class="header__logo display" id="logo" href="#top" aria-label="The Tribunal, back to the start">The<br>Tribunal</a>
+      {{ ui.sound_button() }}
+    </header>
+
+    <button class="card" id="card" type="button" aria-label="Read the agreed facts of this chapter">
+      <span class="card__img"><img id="cardImg" src="/assets/paintings/consummation-thumb.webp" alt=""></span>
+      <span class="card__cap" id="cardCap">I, The queen: facts 1 and 8</span>
+    </button>
+
+    <div class="titles" id="titles"></div>
+    <div class="bodies" id="bodies"></div>
+    <div class="centers" id="centers"></div>
+
+    <button class="btn-frame btn-frame--center display" id="againBtn" type="button">Watch again</button>
+    <a class="btn-frame btn-frame--center display film-begin" href="/hearing#begin-a-hearing">Begin a hearing</a>
+
+    <nav class="rail" id="rail" aria-label="Chapters">
+      <button class="rail__item" data-chapter="0" type="button">
+        <span class="rail__line"><i></i></span>
+        <span class="rail__row">
+          <img class="rail__thumb" src="/assets/paintings/consummation-thumb.webp" alt="">
+          <span class="rail__view">Click to read</span>
+          <span class="rail__text">
+            <span class="rail__meta">I/III — Noon</span>
+            <span class="rail__name">The queen</span>
+          </span>
+        </span>
+      </button>
+      <button class="rail__item" data-chapter="1" type="button">
+        <span class="rail__line"><i></i></span>
+        <span class="rail__row">
+          <img class="rail__thumb" src="/assets/paintings/destruction-thumb.webp" alt="">
+          <span class="rail__view">Click to read</span>
+          <span class="rail__text">
+            <span class="rail__meta">II/III — Storm</span>
+            <span class="rail__name">The burning</span>
+          </span>
+        </span>
+      </button>
+      <button class="rail__item" data-chapter="2" type="button">
+        <span class="rail__line"><i></i></span>
+        <span class="rail__row">
+          <img class="rail__thumb" src="/assets/paintings/desolation-thumb.webp" alt="">
+          <span class="rail__view">Click to read</span>
+          <span class="rail__text">
+            <span class="rail__meta">III/III — Moonrise</span>
+            <span class="rail__name">The killing</span>
+          </span>
+        </span>
+      </button>
+    </nav>
+
+    <p class="hint caps" id="hint">Scroll to<br><span id="hintWord">step inside</span></p>
+  </main>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle" hidden>
+    <button class="overlay__close caps" id="ovClose" type="button">Close <span>(Esc)</span></button>
+    <div class="overlay__left">
+      <p class="overlay__year" id="ovYear"></p>
+      <h2 class="overlay__title display" id="ovTitle"></h2>
+      <p class="overlay__label" id="ovLabel"></p>
+    </div>
+    <figure class="overlay__figure">
+      <img id="ovImg" src="/assets/paintings/consummation.webp" alt="">
+    </figure>
+    <div class="overlay__right" id="ovText"></div>
+    <p class="overlay__note" id="ovNote">The facts are the agreed facts of the charge sheet. The painting is not a scene from the series.</p>
+    {{ ui.sound_button("sound--overlay") }}
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle class="cursor__ring" cx="8" cy="8" r="7.75" stroke="#FBF8EE" stroke-opacity="0.25" stroke-width="0.5"></circle>
+      <circle class="cursor__dot" cx="8" cy="8" r="2" fill="#FBF8EE"></circle>
+    </svg>
+    <span class="cursor__touch">
+      <img src="/assets/ui/cursor-cross.svg" width="9" height="9" alt="">
+      <span>Please do not touch!</span>
+    </span>
+  </div>
+
+  <div class="scroll" id="top" aria-hidden="true"></div>
+
+  <div class="no-gl caps" id="noGl">This film needs WebGL 2. <a href="/hearing">Go to the hearing</a></div>
+
+  <noscript>
+    <p>This film needs JavaScript; <a href="/hearing">go straight to the hearing</a>.</p>
+  </noscript>
+
+  <script type="module" src="/js/hero3d.js"></script>
+</body>
+</html>

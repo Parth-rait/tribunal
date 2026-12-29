@@ -605,6 +605,11 @@ def _people_view(roles: Roles) -> dict[str, Any]:
     }
 
 
+def build_film_page(settings: Settings) -> dict[str, Any]:
+    """The words the film page takes from the charge sheet."""
+    return {"case_number": settings.cases[0].sheet.case_id}
+
+
 def build_start_page(
     settings: Settings,
     *,

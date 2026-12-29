@@ -2,7 +2,7 @@
 
 Submit a charge sheet about a hard decision. Four advocates argue it, two for each side.
 Three judges with different principles then rule alone. You see all three verdicts with
-their reasons, and you decide.
+their reasons, and you decide. You enter through a film that tells the case as you scroll.
 
 First case: was Jon Snow justified in killing Daenerys Targaryen?
 
@@ -36,7 +36,8 @@ The app checks the credit before each one and allows 30 a day.
 | [evidence/](evidence/TRB-JS-001.toml) | Events from the series that may be used, once approved |
 | [prompts/](prompts/) | What every advocate and judge is told |
 | [src/tribunal/](src/tribunal/) and [tests/](tests/) | The app and its tests |
-| [content/story.md](content/story.md) | The story a visitor reads first |
+| [content/story.md](content/story.md) | The story a visitor can read |
+| [src/tribunal/web/film/](src/tribunal/web/film/SOURCES.md) | The film at the entrance, and where its parts come from. [Scene by scene](specs/architecture.md#the-film-scene-by-scene) |
 
 ## Run it
 
@@ -49,4 +50,4 @@ uv run --env-file .env uvicorn tribunal.web.app:create_app --factory
 Open http://localhost:8000. The tests need no key: `uv run pytest`.
 
 **On the web.** [render.yaml](render.yaml) tells [Render](https://render.com) how to run the app: New, Blueprint, this repository. It asks for
-the key once. The key needs a spending limit, because the app refuses to start a hearing without one.
+the key once. A full visit to the film loads about 50 MB, and the free plan has 5 GB a month. The hearing at `/hearing` needs almost nothing. The key needs a spending limit, because the app refuses to start a hearing without one.

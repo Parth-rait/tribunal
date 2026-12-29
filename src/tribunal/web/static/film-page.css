@@ -1,0 +1,58 @@
+/* What the film page adds to the design in css/film.css and css/film-responsive.css. */
+
+.scroll { height: 1450vh; }
+
+.no-gl {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: none;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper-70);
+  padding: 24px;
+  text-align: center;
+}
+.no-gl.is-on { display: grid; }
+.no-gl a { text-decoration: underline; }
+
+.preloader__skip {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  color: var(--paper-70);
+}
+.preloader__skip:hover,
+.preloader__skip:focus { text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .preloader__skip {
+    top: calc(50% + min(101px, 26vh) + 24px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+.film-begin { opacity: 0; visibility: hidden; pointer-events: none; }
+#againBtn.is-on + .film-begin {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+#againBtn {
+  top: calc(50% + 76px);
+  border: 0;
+  padding: 12px 16px;
+  font-size: 16px;
+  color: var(--paper-70);
+}
+
+.header__about { cursor: pointer; transition: opacity 200ms; }
+.header__about:hover { opacity: 0.6; }
+
+.card__cap { white-space: normal; overflow-wrap: anywhere; }
+.rail__name { white-space: normal; overflow-wrap: anywhere; }

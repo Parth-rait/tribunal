@@ -21,6 +21,7 @@ Before any work, read `specs/specification.md`, `specs/architecture.md`, `LESSON
 7. Never edit the text in `cases/`. It is the teacher's. Never approve an event in `evidence/`. The owner does that. Never send `content/story.md` to a model.
 8. Never delete or change anything outside this repository, and never touch system paths such as `/dev` or `/etc`.
 9. Never write code that behaves differently for version 1 and version 2, and never replace a failed model with another one.
+10. Never change the engine in `src/tribunal/web/film/js/` (`hero3d.js`, `hall.js`, `vendor/`). It is a ready-made design. Words live in `content3d.js`.
 
 ## How we work
 

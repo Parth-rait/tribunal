@@ -20,7 +20,8 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | Done, 26 Dec |
 | 5 | Models that hold, credit, better voices, real runs of both versions, hostile sheet | LIM, SEC-3, section 5 | 29 Dec, 02:00 | Done |
 | 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Done |
-| 7 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
+| 7 | The film at the entrance, and the hearing in the same look | FILM | 29 Dec, 04:00 | In work |
+| 8 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
 
 Nothing was built on 25 December, so the design was cut (D31).
 
@@ -38,6 +39,7 @@ for the deployed app (D39). A run costs 1 to 2.5 cents.
 - [ ] Free Render account. **Everything that is left waits for this**
 - [ ] Record who allowed coding tools other than OpenCode, and when (D1). The program page still names OpenCode
 - [ ] Ask the teacher whether other cases must work (D8)
+- [ ] Say where the film's design comes from and whether it may be published (`src/tribunal/web/film/SOURCES.md`). Its licence is not known
 
 ## What can be better (review of 27 December)
 

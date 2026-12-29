@@ -401,6 +401,9 @@ def test_ver_5_no_model_name_is_in_code() -> None:
         if path.is_file() and "__pycache__" not in path.parts
     ]
     for path in code_files:
-        text = path.read_text(encoding="utf-8")
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
         for model_name in model_names:
             assert model_name not in text, f"{model_name} appears in {path}"

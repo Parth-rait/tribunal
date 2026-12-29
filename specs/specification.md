@@ -115,6 +115,15 @@ Section 4 has the exact form.
 - **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date.
 - **UI-8** The story belongs to the course sheet. A run of an edited sheet says so and does not show the story as its own.
 
+### The film at the entrance
+- **FILM-1** The first page is a film that the visitor scrolls through: a hall, three paintings by Thomas Cole that come alive, and the hall in ruins. It tells the case and ends with "Begin a hearing".
+- **FILM-2** The engine of the design is used unchanged. Only words and links are ours.
+- **FILM-3** From the first second, and at any later moment, one click leads straight to the hearing. This also holds without WebGL 2 or JavaScript.
+- **FILM-4** The hearing does not depend on the film. If the film cannot be loaded, everything else works.
+- **FILM-5** Every sentence about the case rests on an agreed fact. Where a scene has a label, the label names the fact. The facts that a visitor can open are the charge sheet's, word for word. The film takes no side.
+- **FILM-6** The page loads nothing from another site and uses no picture, sound or text of the television series. It says that the paintings are not scenes from the series.
+- **FILM-7** No word of the film is sent to a model.
+
 ### Safety
 - **SEC-1** Text from users and models is always shown as plain text, never as HTML or Markdown.
 - **SEC-2** Roles have no tools. The sheet and the arguments are sent as JSON between markers, apart from the instructions, so that text inside them cannot imitate a marker and pose as instructions.
