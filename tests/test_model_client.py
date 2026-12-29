@@ -33,6 +33,7 @@ def call_settings(**overrides: Any) -> CallSettings:
         "timeout_seconds": 1.0,
         "attempts": 2,
         "response_format": "json_object",
+        "reasoning_effort": "low",
         "require_parameters": True,
     }
     values.update(overrides)
@@ -128,6 +129,7 @@ def test_model_client_call_sends_one_model_shared_settings_and_returns_ok() -> N
         "temperature",
         "max_tokens",
         "response_format",
+        "reasoning",
         "provider",
         "usage",
     }
@@ -136,10 +138,29 @@ def test_model_client_call_sends_one_model_shared_settings_and_returns_ok() -> N
     assert payload["temperature"] == settings.temperature
     assert payload["max_tokens"] == settings.max_output_tokens
     assert payload["response_format"] == {"type": settings.response_format}
+    assert payload["reasoning"] == {"effort": settings.reasoning_effort}
     assert payload["provider"] == {
         "require_parameters": settings.require_parameters
     }
     assert payload["usage"] == {"include": True}
+
+
+@pytest.mark.parametrize("effort", ("low", "medium", "high"))
+def test_reasoning_effort_is_sent_as_reasoning_effort_object(
+    effort: str,
+) -> None:
+    """Every request sends reasoning_effort as reasoning.effort."""
+    seen: list[httpx.Request] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=completion())
+
+    client = make_client(handler)
+    settings = call_settings(reasoning_effort=effort)
+    asyncio.run(client.call(ASKED, MESSAGES, settings))
+    payload = json.loads(seen[0].content)
+    assert payload["reasoning"] == {"effort": effort}
 
 
 def test_log_2_missing_provider_values_are_none_never_zero() -> None:
@@ -460,46 +481,53 @@ def test_all_seven_failure_outcomes_and_ok_are_known() -> None:
     }
 
 
-def test_free_calls_left_reads_remaining_from_key_endpoint() -> None:
-    """LIM-1: free_calls_left reads free_model_daily_requests.remaining."""
+def test_lim_1_credit_left_reads_limit_remaining_from_key_endpoint() -> None:
+    """LIM-1: credit_left reads data.limit_remaining from GET /key as dollars."""
     seen: list[httpx.Request] = []
 
     async def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
         return httpx.Response(
             200,
-            json={
-                "data": {
-                    "free_model_daily_requests": {
-                        "limit": 1000,
-                        "remaining": 14,
-                    }
-                }
-            },
+            json={"data": {"limit": 5, "limit_remaining": 4.6, "usage": 0.4}},
         )
 
     client = make_client(handler)
-    assert asyncio.run(client.free_calls_left()) == 14
+    remaining = asyncio.run(client.credit_left())
+    assert remaining == 4.6
+    assert isinstance(remaining, float)
     assert len(seen) == 1
     assert seen[0].method == "GET"
     assert seen[0].url.path == "/api/v1/key"
     assert seen[0].headers["authorization"] == f"Bearer {KEY}"
 
 
-def test_free_calls_left_zero_is_zero_not_none() -> None:
-    """LIM-1: a remaining value of 0 is returned as 0."""
+def test_lim_1_credit_left_zero_is_zero_not_none() -> None:
+    """LIM-1: a limit_remaining value of 0 is returned as 0.0."""
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
-            json={
-                "data": {
-                    "free_model_daily_requests": {"remaining": 0}
-                }
-            },
+            json={"data": {"limit": 5, "limit_remaining": 0, "usage": 5}},
         )
 
     client = make_client(handler)
-    assert asyncio.run(client.free_calls_left()) == 0
+    remaining = asyncio.run(client.credit_left())
+    assert remaining == 0.0
+    assert isinstance(remaining, float)
+
+
+def test_lim_1_credit_left_negative_is_zero() -> None:
+    """LIM-1: a negative limit_remaining is returned as 0.0."""
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"data": {"limit": 5, "limit_remaining": -0.25, "usage": 5.25}},
+        )
+
+    client = make_client(handler)
+    remaining = asyncio.run(client.credit_left())
+    assert remaining == 0.0
+    assert isinstance(remaining, float)
 
 
 @pytest.mark.parametrize(
@@ -507,44 +535,74 @@ def test_free_calls_left_zero_is_zero_not_none() -> None:
     [
         (200, {}),
         (200, {"data": {}}),
-        (200, {"data": {"free_model_daily_requests": {}}}),
-        (
-            200,
-            {"data": {"free_model_daily_requests": {"remaining": None}}},
-        ),
-        (
-            200,
-            {"data": {"free_model_daily_requests": {"remaining": "14"}}},
-        ),
+        (200, {"data": {"limit": 5, "usage": 0.4}}),
+        (200, {"limit_remaining": 4.6}),
+        (200, {"data": {"limit_remaining": None}}),
+        (200, {"data": {"limit_remaining": True}}),
+        (200, {"data": {"limit_remaining": False}}),
+        (200, {"data": {"limit_remaining": "4.6"}}),
+        (200, []),
         (500, {"error": {"code": 500}}),
         (429, {"error": {"code": 429}}),
+        (401, {"error": {"code": 401}}),
     ],
 )
-def test_free_calls_left_missing_or_failed_call_is_none(
-    status: int, body: dict[str, Any]
+def test_lim_1_credit_left_missing_or_failed_call_is_none(
+    status: int, body: Any
 ) -> None:
-    """LIM-1: a missing remaining value or failed call returns None."""
+    """LIM-1: missing, null, bool, text or failed key calls give None."""
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status, json=body)
 
     client = make_client(handler)
-    assert asyncio.run(client.free_calls_left()) is None
+    assert asyncio.run(client.credit_left()) is None
 
 
-def test_free_calls_left_network_and_timeout_failures_are_none() -> None:
-    """LIM-1: a key call that cannot answer returns None."""
+def test_lim_1_credit_left_non_finite_values_are_none() -> None:
+    """LIM-1: a limit_remaining that is not finite gives None."""
+    for raw in (
+        b'{"data": {"limit_remaining": NaN}}',
+        b'{"data": {"limit_remaining": Infinity}}',
+        b'{"data": {"limit_remaining": -Infinity}}',
+        b'{"data": {"limit_remaining": 1e999}}',
+    ):
+        response = httpx.Response(
+            200,
+            headers={"content-type": "application/json"},
+            content=raw,
+        )
+        client = make_client(lambda request, r=response: r)
+        assert asyncio.run(client.credit_left()) is None
+
+
+def test_lim_1_credit_left_network_timeout_and_any_error_are_none() -> None:
+    """LIM-1: a key call that cannot answer or raises any error returns None."""
     async def failing(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("offline", request=request)
 
     client = make_client(failing)
-    assert asyncio.run(client.free_calls_left()) is None
+    assert asyncio.run(client.credit_left()) is None
+
+    async def broken(request: httpx.Request) -> httpx.Response:
+        raise RuntimeError(f"unexpected error with {KEY}")
+
+    client = make_client(broken)
+    assert asyncio.run(client.credit_left()) is None
 
     async def slow(request: httpx.Request) -> httpx.Response:
         await asyncio.sleep(1)
-        return httpx.Response(200, json={"data": {}})
+        return httpx.Response(200, json={"data": {"limit_remaining": 4.6}})
 
     client = make_client(slow, key_timeout_seconds=0.05)
-    assert asyncio.run(client.free_calls_left()) is None
+    assert asyncio.run(client.credit_left()) is None
+
+    invalid = httpx.Response(
+        200,
+        headers={"content-type": "application/json"},
+        content=b"not json",
+    )
+    client = make_client(lambda request: invalid)
+    assert asyncio.run(client.credit_left()) is None
 
 
 def test_log_3_key_never_appears_in_record_repr_or_provider_error() -> None:

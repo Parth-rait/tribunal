@@ -1,6 +1,6 @@
 # Architecture
 
-26 December 2026. Serves [specification.md](specification.md) version 0.5.
+29 December 2026. Serves [specification.md](specification.md) version 0.6.
 
 ## 1. The main idea
 
@@ -20,7 +20,7 @@ which role. The workflow receives that list and does not know which version it i
 ```
  user: charge sheet + version
           |
-   GATE 1  sheet valid? case known? no other run working? 49 calls left?
+   GATE 1  sheet valid? case known? no other run working? enough credit?
           |     create the run with its snapshot, in memory
           |
     +-----+----------+-----------+-----------+
@@ -51,19 +51,19 @@ No single part is trusted alone.
 | A judge follows another judge | Its input function cannot accept a ruling | A test inspects every request |
 | The versions differ in more than models | One workflow | A test compares complete requests |
 | Another model answers | One model per request | The reported name is compared |
-| The free quota runs out | OpenRouter is asked before each run | The saved example needs no call |
+| The credit runs out | OpenRouter is asked before each run | At most 30 runs a day; the saved example needs no call |
 | A run hangs | Time limit per call | Time limit per run |
 
-## 4. System, all on free plans
+## 4. System
 
 ```
- browser <-> FastAPI on Render, one copy, runs in memory <-> OpenRouter (free models)
+ browser <-> FastAPI on Render, one copy, runs in memory <-> OpenRouter
 ```
 
 | Part | Free plan, read 24 Dec 2026 | What it means for the design |
 |---|---|---|
 | Render web service | Sleeps after 15 minutes without visitors, wakes in about a minute, then has forgotten all runs | A run is limited to 10 minutes. The page asks for its state every 3 seconds, which keeps the app awake. Runs that matter are downloaded into this repository |
-| OpenRouter free models | 50 calls a day and 20 a minute below 10 credits bought | About 6 runs a day, 3 at worst. One run at a time. A saved example |
+| OpenRouter, the only part that costs money | A course key with a limit of 5 dollars that does not renew | Cheap models, a few cents a run. The credit is checked before each run, and 30 runs a day are the most |
 | GitHub Actions | Free for public repositories | The same checks run on every push |
 
 There is no database (D31).
@@ -85,7 +85,7 @@ src/tribunal/
   cases.py              the list of cases; checks a sheet
   prompts.py            builds the input for one advocate or one judge
   evidence.py           loads approved events; numbers all evidence
-  model_client.py       all calls to OpenRouter; one attempt; asks how many calls are left
+  model_client.py       all calls to OpenRouter; one attempt; asks how much credit is left
   runs.py               a run and its record, in memory; one run at a time
   workflow.py           order, retries, time limits, states
   settings.py           checks the environment and all config when the app starts
@@ -129,6 +129,6 @@ The app keeps the last 20 runs.
 | `GET /runs/{id}/status` | The changing part, fetched every 3 seconds while a run works |
 | `GET /runs/{id}.json` | The whole run as a file |
 | `POST /runs/{id}/other` | The same saved sheet in the other version |
-| `GET /compare/{id}/{id}` | *(later)* Two runs, if they may be compared |
+| `GET /compare/{id}/{id}` | Two runs side by side, if they may be compared |
 | `GET /example` | The saved example, from files |
 | `GET /health` | For the host |

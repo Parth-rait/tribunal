@@ -1,8 +1,8 @@
 # Specification
 
-Version 0.5, 26 December 2026. **Status: 0.4 was approved in direction by the owner on 24
+Version 0.6, 29 December 2026. **Status: 0.4 was approved in direction by the owner on 24
 December, with 7 conditions ([review](../audit/reviews/specification-0.4.md)). 0.5 makes it smaller, because 3 days are
-left (D31), and waits for the owner.** Criteria marked *(later)* are built only when all others work.
+left (D31). 0.6 pays for dependable models and protects the credit (D39), and builds what was marked "later" (D41).**
 Problem and scope: [framing.md](framing.md). Structure: [architecture.md](architecture.md).
 Reasons: [decisions.md](decisions.md). What changed and why: reviews of
 [0.2](../audit/reviews/specification-0.2.md) and [0.3](../audit/reviews/specification-0.3.md).
@@ -61,7 +61,7 @@ Tests, commits and turn records refer to these IDs.
 - **VER-7** OpenRouter may pass a request to another company serving the *same* model. This is allowed, and the company is recorded for every attempt.
 
 ### Comparison
-- **CMP-1** *(later)* A comparison takes one version 1 run and one version 2 run.
+- **CMP-1** A comparison takes one version 1 run and one version 2 run.
 - **CMP-2** Both must have the same sheet, approved events, profiles, prompts and call settings, judged by what was saved with each run and not by today's files.
 - **CMP-3** Otherwise the app refuses and says what differs.
 - **CMP-4** A failed or incomplete run may be shown in a comparison, clearly marked as such.
@@ -99,10 +99,11 @@ Section 4 has the exact form.
 - **LOG-4** Each run keeps, as they were at its start: version, sheet, approved events, profiles, prompts, call settings, role-to-model list, and the commit the app was built from. The reader can download the whole run as one JSON file.
 
 ### Limits
-- **LIM-1** Before a run, the app asks OpenRouter how many free calls are left today. Below 49, the worst case (7 roles, 2 attempts and 5 busy calls each), no run starts. If OpenRouter does not answer, no run starts either.
+- **LIM-1** Before a run, the app asks OpenRouter how much credit the key has left. Below 0.25 dollars, more than the worst case of one run, no run starts. If OpenRouter does not answer, or the key has no spending limit, no run starts either.
 - **LIM-3** One run at a time, and at most 4 calls at a time. A second visitor is told to wait.
 - **LIM-4** Pressing start twice starts one run.
-- **LIM-6** When no run can start, the page says why and when to come back (the free calls return at 05:30 India time), and offers the saved example.
+- **LIM-6** When no run can start, the page says why and what to do next, and offers the saved example.
+- **LIM-7** At most 30 runs start in 24 hours, so that one visitor cannot use up the credit in a day. The app counts in memory, so a restart sets the count back to 0.
 
 ### Interface
 - **UI-1** The 3 verdicts stand side by side with equal weight, and no line adds them up.
@@ -110,14 +111,14 @@ Section 4 has the exact form.
 - **UI-3** Within 20 seconds the page confirms that the run is working, and it shows when each role last changed.
 - **UI-4** A failed role says what happened in the place where its output would be, and does not look like a verdict.
 - **UI-5** Every point and reason shows the evidence it rests on, and opening one shows its text. Inferences, predictions with their assumption, and claims resting only on the series are labelled.
-- **UI-6** *(later)* After the rulings, the user can write down their own verdict and reason. It stays in their browser and is never compared with the judges'.
+- **UI-6** After the rulings, the user can write down their own verdict and reason. It stays in their browser and is never compared with the judges'.
 - **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date.
 - **UI-8** The story belongs to the course sheet. A run of an edited sheet says so and does not show the story as its own.
 
 ### Safety
 - **SEC-1** Text from users and models is always shown as plain text, never as HTML or Markdown.
 - **SEC-2** Roles have no tools. The sheet and the arguments are sent as JSON between markers, apart from the instructions, so that text inside them cannot imitate a marker and pose as instructions.
-- **SEC-3** The app has no accounts, because a visitor must be able to submit a sheet. Money is protected twice: the settings name only free models, and the key has a spending limit. A stranger can use up the free runs of a day (the saved example remains).
+- **SEC-3** The app has no accounts, because a visitor must be able to submit a sheet. Money is protected three times: the key has a spending limit, the app checks the credit before each run (LIM-1), and it limits the runs of a day (LIM-7). A stranger can still use up the runs of a day (the saved example remains).
 - **SEC-4** Run addresses are random and cannot be guessed. The start page says that anyone with the address can read the run.
 - **SEC-5** No text from a visitor becomes a file path.
 - **SEC-6** A key that was ever committed is replaced, not just deleted.
@@ -188,7 +189,6 @@ and what to do next.
 ## 7. Known pitfalls
 
 - Convincing reasoning with no verdict looks like success. It is a failure (OUT-4).
-- Free models can be withdrawn or become busy. Then a role fails visibly, and the owner changes the setting. The saved example keeps the app useful meanwhile.
+- Models can be withdrawn or become busy. Then a role fails visibly, and the owner changes the setting. The saved example keeps the app useful meanwhile.
 - The free host sleeps after 15 minutes without visitors and takes about a minute to wake.
-- Each chosen free model has only one company behind it (checked 24 December). If that company is down, the role fails.
-- Providers of free models may keep what they are sent. The start page says not to enter private information.
+- Providers may keep what they are sent. The start page says not to enter private information.

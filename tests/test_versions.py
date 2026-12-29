@@ -31,6 +31,7 @@ max_output_tokens = 6000
 timeout_seconds = 120
 attempts = 2
 response_format = "json_object"
+reasoning_effort = "low"
 require_parameters = true
 """
 
@@ -282,6 +283,7 @@ def test_versions_shared_call_settings_are_returned() -> None:
     assert one.call_settings.timeout_seconds == expected["timeout_seconds"]
     assert one.call_settings.attempts == expected["attempts"]
     assert one.call_settings.response_format == expected["response_format"]
+    assert one.call_settings.reasoning_effort == expected["reasoning_effort"]
     assert one.call_settings.require_parameters == expected["require_parameters"]
 
 
@@ -292,6 +294,45 @@ def test_versions_missing_call_setting_is_refused(tmp_path: Path) -> None:
     with pytest.raises(VersionsError) as exc:
         load_versions(path, ROLE_IDS)
     assert "attempts" in str(exc.value)
+
+
+def test_versions_missing_reasoning_effort_is_refused(tmp_path: Path) -> None:
+    """Versions: reasoning_effort is a required call setting."""
+    call_block = CALL_BLOCK.replace('reasoning_effort = "low"\n', "")
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "reasoning_effort" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    ('"none"', '"LOW"', '"max"', '""', '"medium "', "1", "true", "[]"),
+)
+def test_versions_reasoning_effort_must_be_low_medium_or_high(
+    value: str, tmp_path: Path
+) -> None:
+    """Versions: any reasoning_effort other than low, medium or high is refused."""
+    call_block = CALL_BLOCK.replace(
+        'reasoning_effort = "low"', f"reasoning_effort = {value}"
+    )
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    with pytest.raises(VersionsError) as exc:
+        load_versions(path, ROLE_IDS)
+    assert "reasoning_effort" in str(exc.value)
+
+
+@pytest.mark.parametrize("effort", ("low", "medium", "high"))
+def test_versions_reasoning_effort_accepts_low_medium_and_high(
+    effort: str, tmp_path: Path
+) -> None:
+    """Versions: reasoning_effort accepts low, medium and high."""
+    call_block = CALL_BLOCK.replace(
+        'reasoning_effort = "low"', f'reasoning_effort = "{effort}"'
+    )
+    path = write_versions(tmp_path, config_text(call_block=call_block))
+    versions = load_versions(path, ROLE_IDS)
+    assert versions.call_settings.reasoning_effort == effort
 
 
 @pytest.mark.parametrize("attempts", (0, 1, 3, 9))

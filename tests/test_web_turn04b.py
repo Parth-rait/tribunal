@@ -183,10 +183,10 @@ def test_turn04b_fault_3_attempt_line_reaches_stderr(app_settings, capsys) -> No
         logger.setLevel(old_level)
 
 
-def test_turn04b_fault_4_unrelated_refusals_have_no_free_calls_note(
+def test_turn04b_fault_4_unrelated_refusals_have_no_credit_note(
     app_settings,
 ) -> None:
-    """Fault 4: the 05:30 note is not added below unrelated refusals."""
+    """Fault 4: the credit note is not added below unrelated refusals."""
 
     async def scenario(sheet: str | None = None, version: Any = 1) -> str:
         provider = Provider(app_settings)
@@ -212,30 +212,31 @@ def test_turn04b_fault_4_unrelated_refusals_have_no_free_calls_note(
         asyncio.run(scenario(sheet=sheet_text(app_settings, case_id="TRB-JS-999"))),
         asyncio.run(scenario(version=3)),
     ):
+        assert "credit" not in text.lower()
         assert "05:30" not in text
-        assert "Free calls return" not in text
 
     missing = asyncio.run(
-        scenario_without_free_calls(app_settings)
+        scenario_without_credit(app_settings)
     )
-    assert "05:30 India time" in missing
+    assert "The app could not check how much credit is left" in missing
+    assert "05:30" not in missing
 
 
-async def scenario_without_free_calls(app_settings) -> str:
-    provider = Provider(app_settings, free_calls=None)
+async def scenario_without_credit(app_settings) -> str:
+    provider = Provider(app_settings, credit=None)
     app = make_app(app_settings, provider)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
         response = await post_start(
-            client, app_settings, token="fault-4-free-unknown"
+            client, app_settings, token="fault-4-credit-unknown"
         )
         assert response.status_code == 400
         return visible_text(response.text)
 
 
-def test_turn04b_fault_4_busy_refusal_has_no_free_calls_note(app_settings) -> None:
-    """Fault 4: another working run refusal has no 05:30 note."""
+def test_turn04b_fault_4_busy_refusal_has_no_credit_note(app_settings) -> None:
+    """Fault 4: another working run refusal has no credit note."""
 
     async def scenario() -> str:
         started = asyncio.Event()
@@ -269,6 +270,7 @@ def test_turn04b_fault_4_busy_refusal_has_no_free_calls_note(app_settings) -> No
 
     text = asyncio.run(scenario())
     assert "Another run is working now." in text
+    assert "credit" not in text.lower()
     assert "05:30" not in text
 
 

@@ -16,8 +16,11 @@ CALL_FIELDS = (
     "timeout_seconds",
     "attempts",
     "response_format",
+    "reasoning_effort",
     "require_parameters",
 )
+
+REASONING_EFFORTS = ("low", "medium", "high")
 
 _VARIANT_SUFFIX = re.compile(r":.*$")
 _DATE_SUFFIXES = (
@@ -37,6 +40,7 @@ class CallSettings:
     timeout_seconds: int
     attempts: int
     response_format: str
+    reasoning_effort: str
     require_parameters: bool
 
 
@@ -113,6 +117,11 @@ def _parse_call_settings(data: dict[str, Any]) -> CallSettings:
     response_format = call["response_format"]
     if not isinstance(response_format, str) or not response_format.strip():
         raise VersionsError("call setting response_format must be non-blank text")
+    reasoning_effort = call["reasoning_effort"]
+    if not isinstance(reasoning_effort, str) or reasoning_effort not in REASONING_EFFORTS:
+        raise VersionsError(
+            "call setting reasoning_effort must be low, medium or high"
+        )
     require_parameters = call["require_parameters"]
     if type(require_parameters) is not bool:
         raise VersionsError("call setting require_parameters must be true or false")
@@ -123,6 +132,7 @@ def _parse_call_settings(data: dict[str, Any]) -> CallSettings:
         timeout_seconds=call["timeout_seconds"],
         attempts=call["attempts"],
         response_format=response_format,
+        reasoning_effort=reasoning_effort,
         require_parameters=require_parameters,
     )
 

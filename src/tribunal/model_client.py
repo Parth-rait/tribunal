@@ -234,6 +234,7 @@ def _build_payload(
         "temperature": settings.temperature,
         "max_tokens": settings.max_output_tokens,
         "response_format": {"type": settings.response_format},
+        "reasoning": {"effort": settings.reasoning_effort},
         "provider": {"require_parameters": settings.require_parameters},
         "usage": {"include": True},
     }
@@ -444,8 +445,8 @@ class ModelClient:
             retry_after_seconds=retry_after,
         )
 
-    async def free_calls_left(self) -> int | None:
-        """Ask OpenRouter how many free calls remain today; None if not known."""
+    async def credit_left(self) -> float | None:
+        """Ask OpenRouter how many dollars are left on the key; None if not known."""
         limit = self._key_timeout_seconds
         try:
             async with asyncio.timeout(limit):
@@ -464,16 +465,15 @@ class ModelClient:
             return None
         if not isinstance(body, Mapping):
             return None
-
-        containers: list[Mapping[str, Any]] = []
         data = body.get("data")
-        if isinstance(data, Mapping):
-            containers.append(data)
-        containers.append(body)
-        for container in containers:
-            daily = container.get("free_model_daily_requests")
-            if isinstance(daily, Mapping):
-                remaining = daily.get("remaining")
-                if type(remaining) is int and remaining >= 0:
-                    return remaining
-        return None
+        if not isinstance(data, Mapping):
+            return None
+        remaining = data.get("limit_remaining")
+        if type(remaining) not in (int, float):
+            return None
+        value = float(remaining)
+        if not math.isfinite(value):
+            return None
+        if value < 0:
+            return 0.0
+        return value

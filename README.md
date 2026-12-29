@@ -6,8 +6,8 @@ their reasons, and you decide.
 
 First case: was Jon Snow justified in killing Daenerys Targaryen?
 
-**Status, 26 December 2026:** the app works on a laptop, and version 1 has held real hearings.
-Still to come: dependable models for version 2, and the deployment.
+**Status, 29 December 2026:** both versions work and have held real hearings
+([examples](audit/runs/README.md)). Still to come: the deployment.
 
 ## Two versions, one app
 
@@ -16,7 +16,8 @@ Still to come: dependable models for version 2, and the deployment.
 
 Everything else is the same. The models are listed in
 [config/versions.toml](config/versions.toml) and reached through
-[OpenRouter](https://openrouter.ai). All of them are free, so the app allows only a few runs a day.
+[OpenRouter](https://openrouter.ai). A hearing takes about a minute and costs 1 to 2.5 cents.
+The app checks the credit before each one and allows 30 a day.
 
 ## Find your way
 
@@ -45,3 +46,4 @@ uv run --env-file .env uvicorn tribunal.web.app:create_app --factory
 ```
 
 Open http://localhost:8000. The tests need no key: `uv run pytest`.
+

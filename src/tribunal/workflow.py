@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import random
 import subprocess
 import time
+from collections import deque
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -30,7 +32,9 @@ from .runs import MAX_MALFORMED_CHARS, AttemptEntry, Run, RunRegister
 from .settings import Settings, SettingsError
 from .versions import CallSettings, ResolvedVersion, VersionsError
 
-MIN_FREE_CALLS = 49
+MIN_CREDIT_DOLLARS = 0.25
+MAX_RUNS_PER_DAY = 30
+RUN_WINDOW_SECONDS = 24 * 60 * 60
 BUSY_DELAYS: tuple[float, ...] = (5.0, 10.0, 20.0, 30.0, 45.0)
 MAX_BUSY_RETRIES = 5
 MAX_BUSY_WAIT_SECONDS = 60.0
@@ -77,12 +81,16 @@ class RunWorkingRefused(StartRefused):
     """Another run is already working."""
 
 
-class NotEnoughFreeCallsRefused(StartRefused):
-    """Fewer than 49 free calls are left today."""
+class NotEnoughCreditRefused(StartRefused):
+    """The credit left on the key is below the minimum for a run."""
 
 
-class FreeCallsNotKnownRefused(StartRefused):
-    """The app could not find out how many free calls are left."""
+class CreditNotKnownRefused(StartRefused):
+    """The app could not find out how much credit is left."""
+
+
+class TooManyRunsRefused(StartRefused):
+    """The runs of the last 24 hours are used up."""
 
 
 def detect_commit(root: Path) -> str | None:
@@ -172,7 +180,8 @@ class Workflow:
         max_busy_wait_seconds: float = MAX_BUSY_WAIT_SECONDS,
         jitter_seconds: float = MAX_JITTER_SECONDS,
         run_time_limit_seconds: float = RUN_TIME_LIMIT_SECONDS,
-        min_free_calls: int = MIN_FREE_CALLS,
+        min_credit_dollars: float = MIN_CREDIT_DOLLARS,
+        max_runs_per_day: int = MAX_RUNS_PER_DAY,
         clock: Callable[[], float] = time.time,
         sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep,
         uniform: Callable[[float, float], float] = random.uniform,
@@ -186,8 +195,16 @@ class Workflow:
             raise TypeError("client must be a ModelClient")
         if run_time_limit_seconds <= 0:
             raise ValueError("run_time_limit_seconds must be above 0")
-        if min_free_calls < 0:
-            raise ValueError("min_free_calls must not be negative")
+        if (
+            type(min_credit_dollars) not in (int, float)
+            or not math.isfinite(min_credit_dollars)
+            or min_credit_dollars < 0
+        ):
+            raise ValueError(
+                "min_credit_dollars must be a finite number that is not negative"
+            )
+        if type(max_runs_per_day) is not int or max_runs_per_day < 0:
+            raise ValueError("max_runs_per_day must not be negative")
         if max_busy_retries < 0:
             raise ValueError("max_busy_retries must not be negative")
         if max_busy_retries and not busy_delays:
@@ -202,7 +219,9 @@ class Workflow:
         self.max_busy_wait_seconds = float(max_busy_wait_seconds)
         self.jitter_seconds = float(jitter_seconds)
         self.run_time_limit_seconds = float(run_time_limit_seconds)
-        self.min_free_calls = min_free_calls
+        self.min_credit_dollars = float(min_credit_dollars)
+        self.max_runs_per_day = max_runs_per_day
+        self._recent_starts: deque[float] = deque()
         self._clock = clock
         self._sleep = sleep
         self._uniform = uniform
@@ -266,14 +285,24 @@ class Workflow:
                 "run was started."
             ) from exc
 
-    async def _free_calls_left(self) -> int | None:
+    async def _credit_left(self) -> float | None:
         try:
-            value = await self.client.free_calls_left()
+            value = await self.client.credit_left()
         except Exception:
             return None
-        if type(value) is not int or value < 0:
+        if type(value) not in (int, float):
             return None
-        return value
+        number = float(value)
+        if not math.isfinite(number):
+            return None
+        if number < 0:
+            return 0.0
+        return number
+
+    def _prune_starts(self, now: float) -> None:
+        cutoff = now - RUN_WINDOW_SECONDS
+        while self._recent_starts and self._recent_starts[0] <= cutoff:
+            self._recent_starts.popleft()
 
     async def start(
         self,
@@ -296,18 +325,25 @@ class Workflow:
                     "Another run is working now. Please wait for it to finish, "
                     "then try again."
                 )
-            remaining = await self._free_calls_left()
-            if remaining is None:
-                raise FreeCallsNotKnownRefused(
-                    "The app could not check how many free calls are left, so no "
-                    "run was started. Please try again later. Free calls return "
-                    "at 05:30 India time; please come back then."
+            now = self._now()
+            self._prune_starts(now)
+            if len(self._recent_starts) >= self.max_runs_per_day:
+                raise TooManyRunsRefused(
+                    f"The {self.max_runs_per_day} hearings of the last 24 hours "
+                    "are used up. Please come back later, or read the saved "
+                    "example."
                 )
-            if remaining < self.min_free_calls:
-                raise NotEnoughFreeCallsRefused(
-                    f"Only {remaining} free calls are left today, and a run may "
-                    f"need {self.min_free_calls}. No run was started. Free calls "
-                    "return at 05:30 India time; please come back then."
+            remaining = await self._credit_left()
+            if remaining is None:
+                raise CreditNotKnownRefused(
+                    "The app could not check how much credit is left, so no run "
+                    "was started. Please try again in a few minutes, or read the "
+                    "saved example."
+                )
+            if remaining < self.min_credit_dollars:
+                raise NotEnoughCreditRefused(
+                    "The credit for new hearings is used up, so no run was "
+                    "started. You can still read the saved example."
                 )
             snapshot = build_snapshot(
                 version=resolved,
@@ -322,9 +358,10 @@ class Workflow:
                 version=resolved.number,
                 snapshot=snapshot,
                 role_ids=self.settings.roles.role_ids,
-                now=self._now(),
+                now=now,
             )
             self.register.add(run, start_token)
+            self._recent_starts.append(now)
             task = asyncio.create_task(self._run(run))
             self._tasks[run.id] = task
             task.add_done_callback(

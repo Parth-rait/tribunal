@@ -1,32 +1,35 @@
 # The two versions of the Tribunal. This is the only file that assigns a model to a role,
 # and the only difference between the versions.
-# Checked against OpenRouter's public list on 24 December 2026: every model below is free
-# and accepts both settings the calls need (response_format and temperature).
+# Chosen on 29 December 2026 by one rule: the 7 models, each from a different maker, with the
+# most valid answers in audit/trials/2026-12-29-paid-models.md. Verdicts played no part.
+# They cost money: a run costs about 2 cents. Prices: https://openrouter.ai/models
 
 # Used by both versions, for every role.
 [call]
 temperature = 0.7
 max_output_tokens = 12000
-timeout_seconds = 180
+timeout_seconds = 90              # normal calls take under 40; a stuck one is given up and tried again
 attempts = 2                      # in total: the first try and one retry, same model
 response_format = "json_object"
+reasoning_effort = "low"          # think a little: enough for the case, fast enough for a visitor
 require_parameters = true         # only use a provider that honours these settings
 
 # Version 1: one model plays all 7 roles. There is one setting, so roles cannot differ.
 [versions.1]
 label = "Version 1: one model"
-all_roles = "nvidia/nemotron-3.5-super-vl:free"
+all_roles = "nvidia/nemotron-3.5-super-vl"
 
-# Version 2: 7 roles, 7 models. Each side has one Gemma, so neither side gets both.
-# Judge A has version 1's model, so the two versions share one fixed point.
+# Version 2: 7 roles, 7 models from 7 makers. The 4 that never or hardly ever failed as an
+# advocate play the advocates, because one failed advocate ends a run. The other 3 never
+# failed as a judge. Daenerys has version 1's model, so the two versions share one fixed point.
 [versions.2]
 label = "Version 2: seven models"
 
 [versions.2.models]
-jon-snow = "google/gemma-4-31b-it:free"
-tyrion-lannister = "recursive/flint-v1.1:free"
-daenerys-targaryen = "google/gemma-4-26b-a4b-it:free"
-grey-worm = "particle-ai/particle-1:free"
-judge-a = "nvidia/nemotron-3.5-super-vl:free"
-judge-b = "z-ai/glm-5.3:free"
-judge-c = "prime-intellect/intellect-4:free"
+jon-snow = "reflection/beam-1.0-501b-a23b"
+tyrion-lannister = "thinkingmachines/inkling-2-small"
+daenerys-targaryen = "nvidia/nemotron-3.5-super-vl"
+grey-worm = "google/gemini-3.1-flash-lite"
+judge-a = "deepseek/deepseek-v4.1-flash"
+judge-b = "moonshotai/kimi-k3.2-flash"
+judge-c = "qwen/qwen4-35b-a3b"

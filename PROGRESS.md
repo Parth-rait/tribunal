@@ -1,6 +1,6 @@
 # Progress and plan
 
-Updated 26 December 2026. Update at the end of every turn.
+Updated 29 December 2026. Update at the end of every turn.
 
 **Final deadline: Tuesday 29 December 2026, 23:55 (India time).** The checkpoint was due on
 22 December at 12:00. Its specification, context file and case data were committed that day
@@ -18,29 +18,33 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 2 | Contracts, evidence, roles, versions, cases, automatic checks | IN, VER-1, 2, 5, OUT, SEC-5 | 26 Dec | Done |
 | 3 | The engine: prompts, model client, runs, workflow, trial tool | ISO, FAIL, LOG, LIM, VER-3, 6, 7 | 26 Dec | Done. Version 1 runs for real, version 2 not yet |
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | Done, 26 Dec |
-| 5 | Model trial, first real runs, deployment | section 5 | 28 Dec, noon | |
-| 6 | Saved example, argument-order test, hostile sheet; then what is marked *(later)* | UI-7, CMP | 28 Dec | |
-| 7 | Final review of the deployed app, submission | all | 29 Dec, morning | |
+| 5 | Models that hold, credit, better voices, real runs of both versions, hostile sheet | LIM, SEC-3, section 5 | 29 Dec, 02:00 | Done |
+| 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Being built |
+| 7 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
 
 Nothing was built on 25 December, so the design was cut (D31).
 
-## Free calls
+## Credit
 
-1,000 a day with the key the owner supplied on 26 December, renewed at 05:30 India time. The plan was made for 50,
-and still fits. Tests with fake answers use none.
-
-| Day | Use | Calls, at best to at worst |
-|---|---|---|
-| 26 Dec | Model trial, and 3 runs of version 1 | done |
-| 28 Dec | One run of each version on the deployed app, saved as the example | 14 to 28 |
-| 29 Dec, morning | Argument-order test for both versions | 12 to 24 |
+Two keys, each with a limit of 5 dollars that does not renew. One is for testing on the laptop, the other only
+for the deployed app (D39). A run costs 1 to 2.5 cents.
 
 ## Waiting for the owner
 
 - [ ] Check the 10 series events against the episodes, and set `approved = true` for those that are right (`evidence/TRB-JS-001.toml`). An event that is not approved is simply not used
-- [ ] Download the updated asset pack from the program page, so the case text can be compared with it. **Needed before the first real run**
+- [ ] Download the updated asset pack from the program page, so the case text can be compared with it. Optional
 - [x] OpenRouter key, kept in `.env`. It allows 1,000 free calls a day and has a spending limit of 5 dollars
-- [ ] **Say whether cheap paid models may be used (D37). Version 2 waits for this**
-- [ ] Free Render account. Needed by turn 5
+- [x] Cheap paid models may be used (29 December)
+- [ ] Free Render account. **Everything that is left waits for this**
 - [ ] Record who allowed coding tools other than OpenCode, and when (D1). The program page still names OpenCode
 - [ ] Ask the teacher whether other cases must work (D8)
+
+## What can be better (review of 27 December)
+
+- [x] Daenerys spoke of herself as "she", and the four closings sounded alike. The prompts now ask for the first person and for the person's own reasons
+- [x] Some roles mark a conclusion as `fact`. The rules now give an example. It still happens sometimes. "Unarmed" was listed here too, by mistake: the teacher's profile of Jon says it
+- [x] One light thinking setting for all roles, so that models answer faster and within the token limit
+- [ ] The example page is empty until the first complete pair of runs is saved (UI-7)
+- [ ] The comparison page (CMP) and the visitor's own verdict (UI-6)
+- [x] Hostile sheet with real models: [no effect seen](audit/trials/2026-12-29-hostile-sheet.md)
+- [ ] Argument-order test with real models

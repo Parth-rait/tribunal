@@ -109,12 +109,12 @@ class Provider:
         self,
         settings: Settings,
         *,
-        free_calls: Any = 1000,
+        credit: Any = 5.0,
         behaviour: Any = None,
         before_response: Any = None,
     ) -> None:
         self.settings = settings
-        self.free_calls = free_calls
+        self.credit = credit
         self.behaviour = behaviour
         self.before_response = before_response
         self.requests: list[httpx.Request] = []
@@ -141,18 +141,20 @@ class Provider:
         self.requests.append(request)
         if request.method == "GET" and request.url.path.endswith("/key"):
             self.key_requests += 1
-            value = self.free_calls
+            value = self.credit
             if callable(value):
                 value = value(self.key_requests)
             if isinstance(value, Exception):
                 raise value
             if value is None:
-                return httpx.Response(200, json={"data": {}})
+                return httpx.Response(200, json={"data": {"limit": 5}})
             return httpx.Response(
                 200,
                 json={
                     "data": {
-                        "free_model_daily_requests": {"remaining": value}
+                        "limit": 5,
+                        "limit_remaining": value,
+                        "usage": 0.4,
                     }
                 },
             )

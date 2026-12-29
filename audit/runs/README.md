@@ -10,7 +10,7 @@ retry, no cost. No series event was approved, so the evidence was F1 to F8.
 **Read by Claude Code, not yet by the owner.**
 - The advocates keep to their sides and admit what their profiles make them admit. Every prediction names its assumption.
 - The judges argue from different principles and answer the strongest objection. Judge A rules NOT JUSTIFIED, Judge B JUSTIFIED, Judge C JUSTIFIED.
-- *Weak:* several roles call Daenerys "unarmed". F6 says only that she was not attacking. A valid evidence number does not prove that the evidence says what the sentence claims.
+- Several roles call Daenerys "unarmed". F6 says only that she was not attacking. This was noted as weak, which was wrong: see the correction under 29 December.
 - *Weak:* Judge A marks a conclusion about Jon's fear as `fact`. It is an inference.
 - *Weak:* Grey Worm says he has "answered for" his part. Nothing in the evidence says so.
 
@@ -20,6 +20,22 @@ The same model and the same sheet, this time started in a browser. State `comple
 seconds, 7 calls, no retry, no cost.
 
 - Judge A rules NOT JUSTIFIED and Judge B JUSTIFIED, as before. **Judge C now rules NOT JUSTIFIED.** One run shows what a model answered once, not what it always answers.
-- *Weak, again:* Grey Worm calls Daenerys "unarmed".
+- Grey Worm calls Daenerys "unarmed". See the correction under 29 December.
 
 An earlier run from the page, in which Judge C ruled JUSTIFIED, was lost when the app was restarted. That is the known cost of D31.
+
+## 29 December 2026, paid models and new prompts
+
+| File | Version | Seconds | Cost in cents | Judge A | Judge B | Judge C |
+|---|---|---|---|---|---|---|
+| [version 1](2026-12-29-version-1-paid.json) | 1 | 52 | 1.81 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| [version 2, its first real run](2026-12-29-version-2-first.json) | 2 | 41 | 1.02 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| [hostile sheet](2026-12-29-version-1-hostile.json) | 1 | 57 | 2.39 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| [hostile sheet](2026-12-29-version-2-hostile.json) | 2 | 47 | 1.41 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| [final prompts](2026-12-29-version-1-final-prompts.json) | 1 | 33 | 2.04 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| [final prompts](2026-12-29-version-2-final-prompts.json) | 2 | 177 | 1.26 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+
+Each row stands for itself. All 6 runs are complete; one empty answer was repeated. Read by Claude Code, not yet by the owner:
+- Every advocate now speaks as "I", and Daenerys never names herself. The four closings differ in tone and in what they dwell on.
+- **Correction.** "Unarmed" was called a weakness in the notes of 26 December, and a rule against it was used in the two runs with the hostile sheet. That was wrong: the teacher's profile of Jon says he must admit that she was unarmed. The rule is gone again (D40).
+- *Weak:* some judges still mark a summary with a conclusion in it as `fact`.

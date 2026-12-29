@@ -16,7 +16,7 @@
     </h1>
     <p class="opening-actions">
       <a class="button" href="#begin-a-hearing">Begin a hearing</a>
-      <a class="button button-secondary" href="/example">Read a finished hearing</a>
+      {% if not message %}<a class="button button-secondary" href="/example">Read a finished hearing</a>{% endif %}
     </p>
   </div>
 </section>

@@ -418,7 +418,7 @@ def test_ui_7_example_page_reads_both_files_shows_date_without_model_calls(
 
     provider = Provider(
         example_settings,
-        free_calls=AssertionError("the example page must not ask for calls"),
+        credit=AssertionError("the example page must not ask for calls"),
         behaviour=never_called,
     )
     app = make_app(example_settings, provider)

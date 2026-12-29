@@ -372,11 +372,11 @@ def test_lim_6_refusals_show_sentence_unchanged_with_example_link(
 
     async def scenario(
         *,
-        free_calls: Any = 1000,
+        credit: Any = 5.0,
         version: Any = 1,
         sheet: str | None = None,
     ) -> tuple[int, str, str, Provider, Any]:
-        provider = Provider(app_settings, free_calls=free_calls)
+        provider = Provider(app_settings, credit=credit)
         app = make_app(app_settings, provider)
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
@@ -397,29 +397,28 @@ def test_lim_6_refusals_show_sentence_unchanged_with_example_link(
             )
 
     status, raw, text, provider, app = asyncio.run(
-        scenario(free_calls=48)
+        scenario(credit=0.24)
     )
     assert status == 400
     assert (
-        "Only 48 free calls are left today, and a run may need 49. "
-        "No run was started. Free calls return at 05:30 India time; "
-        "please come back then."
+        "The credit for new hearings is used up, so no run was started. "
+        "You can still read the saved example."
     ) in text
-    assert "05:30 India time" in text
-    assert 'href="/example"' in raw
+    assert "0.24" not in text
+    assert raw.count('href="/example"') == 1
     assert provider.model_requests == []
     assert len(app.state.workflow.register) == 0
 
     status, raw, text, provider, app = asyncio.run(
-        scenario(free_calls=None)
+        scenario(credit=None)
     )
     assert status == 400
     assert (
-        "The app could not check how many free calls are left, so no run "
-        "was started. Please try again later."
+        "The app could not check how much credit is left, so no run was "
+        "started. Please try again in a few minutes, or read the saved "
+        "example."
     ) in text
-    assert "05:30 India time" in text
-    assert 'href="/example"' in raw
+    assert raw.count('href="/example"') == 1
     assert provider.requests != [] and provider.model_requests == []
 
     unknown_case = sheet_text(app_settings, case_id="TRB-JS-999")
@@ -431,7 +430,7 @@ def test_lim_6_refusals_show_sentence_unchanged_with_example_link(
         "The case 'TRB-JS-999' is not one of the cases this app holds "
         "(TRB-JS-001), so no run was started."
     ) in text
-    assert 'href="/example"' in raw
+    assert raw.count('href="/example"') == 1
     assert provider.requests == []
 
     status, raw, text, provider, app = asyncio.run(scenario(version=3))
@@ -439,7 +438,7 @@ def test_lim_6_refusals_show_sentence_unchanged_with_example_link(
     assert (
         "Version '3' is not a version this app offers, so no run was started."
     ) in text
-    assert 'href="/example"' in raw
+    assert raw.count('href="/example"') == 1
     assert provider.requests == []
 
 
@@ -473,7 +472,7 @@ def test_lim_6_bad_sheet_refusal_echoes_what_the_visitor_typed(
     status, raw, text = asyncio.run(scenario())
     assert status == 400
     assert "The charge sheet was refused: missing field: question." in text
-    assert 'href="/example"' in raw
+    assert raw.count('href="/example"') == 1
     match = re.search(r"<textarea[^>]*>(.*?)</textarea>", raw, re.DOTALL)
     assert match is not None
     assert html_lib.unescape(match.group(1)) == typed
@@ -529,22 +528,24 @@ def test_lim_6_working_run_and_other_route_refusals_show_sentence_and_example(
             assert provider.key_requests == 1
             gate.set()
             await app.state.workflow.wait(first_id)
-            provider.free_calls = 0
+            provider.credit = 0.0
             other = await client.post(
                 f"/runs/{first_id}/other", data={"start_token": "other-refused"}
             )
             assert other.status_code == 400
             other_text = visible_text(other.text)
-            assert "Only 0 free calls are left today" in other_text
-            assert "05:30 India time" in other_text
-            assert 'href="/example"' in other.text
+            assert (
+                "The credit for new hearings is used up, so no run was started. "
+                "You can still read the saved example."
+            ) in other_text
+            assert other.text.count('href="/example"') == 1
             assert len(app.state.workflow.register) == 1
             return refused.text, other.text, provider, app, first_id
 
     busy_raw, other_raw, provider, app, first_id = asyncio.run(scenario())
-    assert 'href="/example"' in busy_raw
+    assert busy_raw.count('href="/example"') == 1
     assert "Another run is working now." in visible_text(busy_raw)
-    assert "Only 0 free calls are left today" in visible_text(other_raw)
+    assert "The credit for new hearings is used up" in visible_text(other_raw)
     assert len(app.state.workflow.register) == 1
     run = app.state.workflow.register.get(first_id)
     assert run is not None and run.state == "complete"

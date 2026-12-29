@@ -31,11 +31,14 @@ from tribunal.runs import Run, RunRegister
 from tribunal.settings import Settings, load_settings
 from tribunal.workflow import (
     BUSY_DELAYS,
-    FreeCallsNotKnownRefused,
-    NotEnoughFreeCallsRefused,
+    MAX_RUNS_PER_DAY,
+    MIN_CREDIT_DOLLARS,
+    CreditNotKnownRefused,
+    NotEnoughCreditRefused,
     RunWorkingRefused,
     SheetRefused,
     StartRefused,
+    TooManyRunsRefused,
     UnknownCaseRefused,
     UnknownVersionRefused,
     Workflow,
@@ -136,12 +139,12 @@ class Provider:
         self,
         settings: Settings,
         *,
-        free_calls: Any = 1000,
+        credit: Any = 5.0,
         behaviour: Any = None,
         before_response: Any = None,
     ) -> None:
         self.settings = settings
-        self.free_calls = free_calls
+        self.credit = credit
         self.behaviour = behaviour
         self.before_response = before_response
         self.requests: list[httpx.Request] = []
@@ -168,18 +171,20 @@ class Provider:
         self.requests.append(request)
         if request.method == "GET" and request.url.path.endswith("/key"):
             self.key_requests += 1
-            value = self.free_calls
+            value = self.credit
             if callable(value):
                 value = value(self.key_requests)
             if isinstance(value, Exception):
                 raise value
             if value is None:
-                return httpx.Response(200, json={"data": {}})
+                return httpx.Response(200, json={"data": {"limit": 5}})
             return httpx.Response(
                 200,
                 json={
                     "data": {
-                        "free_model_daily_requests": {"remaining": value}
+                        "limit": 5,
+                        "limit_remaining": value,
+                        "usage": 0.4,
                     }
                 },
             )
@@ -361,6 +366,9 @@ def test_ver_3_version_1_and_version_2_requests_differ_only_in_model_name(
 
     bodies_one = [json.loads(r.content) for r in raw_requests[1]]
     bodies_two = [json.loads(r.content) for r in raw_requests[2]]
+    effort = app_settings.versions.resolve(1).call_settings.reasoning_effort
+    for body in (*bodies_one, *bodies_two):
+        assert body["reasoning"] == {"effort": effort}
     assert len({body["model"] for body in bodies_one}) == 1
     assert len({body["model"] for body in bodies_two}) == 7
     v2_models = set(app_settings.versions.resolve(2).role_models.values())
@@ -1286,6 +1294,7 @@ def test_log_4_snapshot_holds_the_start_state_and_whole_run_roundtrips(
     }
     resolved = app_settings.versions.resolve(1)
     assert snapshot["call_settings"] == asdict(resolved.call_settings)
+    assert snapshot["call_settings"]["reasoning_effort"] == "low"
     assert snapshot["role_models"] == resolved.role_models
     assert snapshot["commit"] == "commit-for-tests"
 
@@ -1299,72 +1308,236 @@ def test_log_4_snapshot_holds_the_start_state_and_whole_run_roundtrips(
     assert KEY not in run.to_json()
 
 
-def test_lim_1_below_49_free_calls_does_not_start_a_run(
+def test_lim_1_below_minimum_credit_does_not_start_a_run(
     app_settings: Settings,
 ) -> None:
-    """LIM-1: fewer than 49 free calls left refuses, with a sentence."""
+    """LIM-1: less than 0.25 dollars left refuses, and never shows the amount."""
+    assert MIN_CREDIT_DOLLARS == 0.25
+    expected = (
+        "The credit for new hearings is used up, so no run was started. "
+        "You can still read the saved example."
+    )
 
-    async def scenario(remaining: int) -> tuple[Any, Provider, RunRegister]:
-        provider = Provider(app_settings, free_calls=remaining)
+    async def scenario(remaining: float) -> tuple[Any, Provider, RunRegister]:
+        provider = Provider(app_settings, credit=remaining)
         workflow, register, _ = make_workflow(app_settings, provider)
-        with pytest.raises(NotEnoughFreeCallsRefused) as exc:
+        with pytest.raises(NotEnoughCreditRefused) as exc:
             await workflow.start(
                 app_settings.cases[0].sheet, 1, f"token-{remaining}"
             )
         return exc.value, provider, register
 
-    for remaining in (0, 1, 48):
+    for remaining in (0, 0.0, 0.24, -1):
         error, provider, register = asyncio.run(scenario(remaining))
         message = str(error)
         assert message == error.message
-        assert message.strip()
-        assert str(remaining) in message
-        assert "49" in message
-        assert "05:30" in message
+        assert message == expected
+        assert "0.24" not in message
+        assert "-1" not in message
         assert provider.key_requests == 1
         assert provider.model_requests == []
         assert len(register) == 0
         assert register.working() is None
 
 
-def test_lim_1_49_free_calls_is_enough_to_start(
+def test_lim_1_exactly_minimum_credit_is_enough_to_start(
     app_settings: Settings,
 ) -> None:
-    """LIM-1: at 49 free calls the worst case fits, so the run starts."""
-    provider = Provider(app_settings, free_calls=49)
+    """LIM-1: at the 0.25 dollar minimum the run starts."""
+    provider = Provider(app_settings, credit=MIN_CREDIT_DOLLARS)
     workflow, register, _ = make_workflow(app_settings, provider)
-    run = run_once_sync(workflow, app_settings, token="token-49")
+    run = run_once_sync(workflow, app_settings, token="token-minimum")
     assert run.state == "complete"
     assert provider.key_requests == 1
     assert len(provider.model_requests) == 7
     assert len(register) == 1
 
 
+def test_lim_1_minimum_credit_can_be_passed_for_tests(
+    app_settings: Settings,
+) -> None:
+    """LIM-1: the minimum credit can be passed to Workflow."""
+    provider = Provider(app_settings, credit=0.2)
+    workflow, _, _ = make_workflow(
+        app_settings, provider, min_credit_dollars=0.1
+    )
+    run = run_once_sync(workflow, app_settings, token="token-custom-min")
+    assert run.state == "complete"
+
+
 @pytest.mark.parametrize("kind", ["missing", "transport"])
-def test_lim_1_unknown_free_calls_refuses_and_sends_no_model_call(
+def test_lim_1_unknown_credit_refuses_and_sends_no_model_call(
     app_settings: Settings, kind: str
 ) -> None:
-    """LIM-1: if OpenRouter does not answer the free-call check, no run starts."""
+    """LIM-1: if OpenRouter does not answer the credit check, no run starts."""
+    expected = (
+        "The app could not check how much credit is left, so no run was "
+        "started. Please try again in a few minutes, or read the saved example."
+    )
 
     async def scenario() -> tuple[Any, Provider, RunRegister]:
         if kind == "missing":
-            free_calls: Any = None
+            credit: Any = None
         else:
 
-            def free_calls(_count: int) -> Exception:
+            def credit(_count: int) -> Exception:
                 return httpx.ConnectError("offline")
-        provider = Provider(app_settings, free_calls=free_calls)
+        provider = Provider(app_settings, credit=credit)
         workflow, register, _ = make_workflow(app_settings, provider)
-        with pytest.raises(FreeCallsNotKnownRefused) as exc:
+        with pytest.raises(CreditNotKnownRefused) as exc:
             await workflow.start(app_settings.cases[0].sheet, 1, "token-unknown")
         return exc.value, provider, register
 
     error, provider, register = asyncio.run(scenario())
     assert str(error).strip()
     assert error.message == str(error)
+    assert error.message == expected
     assert provider.key_requests == 1
     assert provider.model_requests == []
     assert len(register) == 0
+
+
+def test_lim_7_at_most_30_runs_start_in_24_hours(
+    app_settings: Settings,
+) -> None:
+    """LIM-7: at most 30 runs start in 24 hours; the 31st is refused."""
+    assert MAX_RUNS_PER_DAY == 30
+    provider = Provider(app_settings)
+    workflow, register, _ = make_workflow(app_settings, provider)
+
+    async def scenario() -> tuple[Run, Any]:
+        for index in range(MAX_RUNS_PER_DAY):
+            run = await workflow.start(
+                app_settings.cases[0].sheet, 1, f"token-day-{index}"
+            )
+            await workflow.wait(run.id)
+            assert run.state == "complete"
+        with pytest.raises(TooManyRunsRefused) as exc:
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-day-over"
+            )
+        return run, exc.value
+
+    _, error = asyncio.run(scenario())
+    assert str(error) == error.message
+    assert error.message == (
+        "The 30 hearings of the last 24 hours are used up. Please come back "
+        "later, or read the saved example."
+    )
+    assert provider.key_requests == MAX_RUNS_PER_DAY
+    assert len(provider.model_requests) == 7 * MAX_RUNS_PER_DAY
+    assert len(register) == 20
+    assert register.find_by_token("token-day-over") is None
+
+
+def test_lim_7_limit_can_be_passed_and_message_uses_it(
+    app_settings: Settings,
+) -> None:
+    """LIM-7: the daily limit can be passed to Workflow; the message uses it."""
+    provider = Provider(app_settings)
+    workflow, register, _ = make_workflow(
+        app_settings, provider, max_runs_per_day=2
+    )
+
+    async def scenario() -> Any:
+        for index in range(2):
+            run = await workflow.start(
+                app_settings.cases[0].sheet, 1, f"token-limit-{index}"
+            )
+            await workflow.wait(run.id)
+        with pytest.raises(TooManyRunsRefused) as exc:
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-limit-over"
+            )
+        return exc.value
+
+    error = asyncio.run(scenario())
+    assert error.message == (
+        "The 2 hearings of the last 24 hours are used up. Please come back "
+        "later, or read the saved example."
+    )
+    assert provider.key_requests == 2
+    assert len(register) == 2
+
+
+def test_lim_7_runs_age_out_after_24_hours_using_the_workflow_clock(
+    app_settings: Settings,
+) -> None:
+    """LIM-7: the count is a rolling 24 hours based on the workflow clock."""
+    now = [0.0]
+    provider = Provider(app_settings)
+    workflow, _, _ = make_workflow(
+        app_settings,
+        provider,
+        max_runs_per_day=1,
+        clock=lambda: now[0],
+    )
+
+    async def scenario() -> None:
+        first = await workflow.start(
+            app_settings.cases[0].sheet, 1, "token-clock-1"
+        )
+        await workflow.wait(first.id)
+        now[0] = 86399.0
+        with pytest.raises(TooManyRunsRefused):
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-clock-2"
+            )
+        now[0] = 86400.0
+        second = await workflow.start(
+            app_settings.cases[0].sheet, 1, "token-clock-3"
+        )
+        await workflow.wait(second.id)
+        assert second.state == "complete"
+        now[0] = 86401.0
+        with pytest.raises(TooManyRunsRefused):
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-clock-4"
+            )
+
+    asyncio.run(scenario())
+    assert provider.key_requests == 2
+    assert len(provider.model_requests) == 14
+
+
+def test_lim_7_only_started_runs_count_and_repeated_token_does_not_count(
+    app_settings: Settings,
+) -> None:
+    """LIM-7: refused starts and repeated tokens do not use up the daily limit."""
+    provider = Provider(app_settings, credit=0.0)
+    workflow, register, _ = make_workflow(
+        app_settings, provider, max_runs_per_day=1
+    )
+
+    async def scenario() -> tuple[Run, Any]:
+        with pytest.raises(NotEnoughCreditRefused):
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-not-started"
+            )
+        provider.credit = 5.0
+        first = await workflow.start(
+            app_settings.cases[0].sheet, 1, "token-repeated"
+        )
+        await workflow.wait(first.id)
+        assert first.state == "complete"
+        assert provider.key_requests == 2
+        again = await workflow.start(
+            app_settings.cases[0].sheet, 1, "token-repeated"
+        )
+        assert again is first
+        assert provider.key_requests == 2
+        with pytest.raises(TooManyRunsRefused) as exc:
+            await workflow.start(
+                app_settings.cases[0].sheet, 1, "token-another"
+            )
+        return first, exc.value
+
+    first, error = asyncio.run(scenario())
+    assert first.state == "complete"
+    assert "The 1 hearings" in error.message
+    assert provider.key_requests == 2
+    assert len(provider.model_requests) == 7
+    assert len(register) == 1
 
 
 def test_every_start_refusal_has_its_own_type_and_reader_sentence(
@@ -1383,22 +1556,23 @@ def test_every_start_refusal_has_its_own_type_and_reader_sentence(
         UnknownCaseRefused,
         UnknownVersionRefused,
         RunWorkingRefused,
-        NotEnoughFreeCallsRefused,
-        FreeCallsNotKnownRefused,
+        NotEnoughCreditRefused,
+        CreditNotKnownRefused,
+        TooManyRunsRefused,
     ]
-    assert len(set(refusal_types)) == 6
+    assert len(set(refusal_types)) == 7
 
     # Bad sheet, unknown case and unknown version send nothing at all.
-    cases: list[tuple[Any, Any, int, type[Exception]]] = [
-        (json.dumps(bad_sheet), 1, 49, SheetRefused),
-        ("not json", 1, 49, SheetRefused),
-        (json.dumps(unknown_case), 1, 49, UnknownCaseRefused),
-        (json.dumps(base), 3, 49, UnknownVersionRefused),
-        (json.dumps(base), 0, 49, UnknownVersionRefused),
-        (json.dumps(base), "1", 49, UnknownVersionRefused),
+    cases: list[tuple[Any, Any, float, type[Exception]]] = [
+        (json.dumps(bad_sheet), 1, 5.0, SheetRefused),
+        ("not json", 1, 5.0, SheetRefused),
+        (json.dumps(unknown_case), 1, 5.0, UnknownCaseRefused),
+        (json.dumps(base), 3, 5.0, UnknownVersionRefused),
+        (json.dumps(base), 0, 5.0, UnknownVersionRefused),
+        (json.dumps(base), "1", 5.0, UnknownVersionRefused),
     ]
-    for index, (sheet, version, calls, expected) in enumerate(cases):
-        provider = Provider(app_settings, free_calls=calls)
+    for index, (sheet, version, credit, expected) in enumerate(cases):
+        provider = Provider(app_settings, credit=credit)
         workflow, register, _ = make_workflow(app_settings, provider)
         with pytest.raises(expected) as exc:
             asyncio.run(workflow.start(sheet, version, f"bad-{index}"))
@@ -1418,7 +1592,7 @@ def test_every_start_refusal_has_its_own_type_and_reader_sentence(
         run_id="working-run",
     )
     register.add(working, "old-token")
-    provider = Provider(app_settings, free_calls=49)
+    provider = Provider(app_settings, credit=5.0)
     workflow, _, _ = make_workflow(app_settings, provider, register=register)
     with pytest.raises(RunWorkingRefused) as exc:
         asyncio.run(workflow.start(json.dumps(base), 1, "new-token"))
@@ -1793,7 +1967,7 @@ def test_run_once_tool_refusal_prints_reason_and_returns_nonzero(
 ) -> None:
     """tools/run_once.py: a refused start prints its sentence and writes no file."""
     tool = _load_run_once_tool()
-    provider = Provider(app_settings, free_calls=3)
+    provider = Provider(app_settings, credit=0.1)
     client = ModelClient(KEY, transport=httpx.MockTransport(provider))
     out_file = tmp_path / "refused.json"
     args = tool.build_parser().parse_args(
@@ -1812,9 +1986,11 @@ def test_run_once_tool_refusal_prints_reason_and_returns_nonzero(
     )
     assert code == 1
     assert not out_file.exists()
-    assert "3" in stderr.getvalue()
-    assert "49" in stderr.getvalue()
-    assert "05:30" in stderr.getvalue()
+    assert (
+        "The credit for new hearings is used up, so no run was started. "
+        "You can still read the saved example."
+    ) in stderr.getvalue()
+    assert "0.1" not in stderr.getvalue()
     assert KEY not in stderr.getvalue()
     assert KEY not in stdout.getvalue()
     assert provider.model_requests == []

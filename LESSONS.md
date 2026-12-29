@@ -17,3 +17,6 @@ Every correction becomes a rule here. Read before starting a turn.
 - **A setting with a typing mistake must stop the app.** A misspelt section name was read as "no events" (turn 2).
 - **Passing tests do not show that a page works.** All 395 passed, and the first real hearing in a browser still showed a fact closing under the reader (turn 4).
 - **One run is one answer.** The same judge, model and sheet gave both verdicts on the same evening (turn 4).
+- **Search the teacher's text before calling something an invention.** "Unarmed" was called a fault for three days and even forbidden, although Jon's profile says it (turn 5).
+- **A model that is free is not dependable.** The same model gave 4 valid answers of 4 on one evening and 1 of 4 on the next (turn 5).
+- **Repeat before you explain.** One changed verdict looked like a successful trick. Ten repeats showed that the judge simply wavers (turn 5).
