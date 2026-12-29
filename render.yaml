@@ -1,0 +1,19 @@
+# How Render runs the app. In Render: New > Blueprint > this repository. It asks for the key once.
+# One process only: every run lives in that process's memory (D31).
+services:
+  - type: web
+    name: tribunal
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn tribunal.web.app:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass     # deploy only what passed the checks on GitHub
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: UV_VERSION
+        value: 0.13.6
+      - key: OPENROUTER_API_KEY
+        sync: false

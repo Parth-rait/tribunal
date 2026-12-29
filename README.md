@@ -47,3 +47,5 @@ uv run --env-file .env uvicorn tribunal.web.app:create_app --factory
 
 Open http://localhost:8000. The tests need no key: `uv run pytest`.
 
+**On the web.** [render.yaml](render.yaml) tells [Render](https://render.com) how to run the app: New, Blueprint, this repository. It asks for
+the key once. The key needs a spending limit, because the app refuses to start a hearing without one.
