@@ -6,6 +6,9 @@
 <h1>The hearing could not start</h1>
 <div class="refusal" role="alert">
   <p>{{ message }}</p>
+  {% if link_url %}
+    <p><a href="{{ link_url }}">{{ link_text or "Open the hearing" }}</a></p>
+  {% endif %}
 </div>
 <p><a href="/example">Read the saved example</a></p>
 <p><a href="/">Go back to the start page</a></p>

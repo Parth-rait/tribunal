@@ -1,15 +1,22 @@
 {% import "_macros.html" as ui %}
 
 <section class="seals" aria-label="The seven roles">
-  <ol class="seals-list">
-    {% for seal in page.seals %}
-      <li class="seal seal-{{ seal.state|replace(' ', '-') }}" data-role-id="seal-{{ seal.id }}" data-role-state="{{ seal.state }}">
-        <span class="seal-mark" aria-hidden="true">{{ seal.initials }}</span>
-        <span class="seal-name">{{ seal.name }}</span>
-        <span class="seal-state">State: <span class="state-label">{{ seal.state }}</span></span>
-      </li>
+  <div class="seal-groups">
+    {% for group in page.seal_groups %}
+      <div class="seal-group">
+        <h3 class="seal-group-label">{{ group.label }}</h3>
+        <ol class="seals-list">
+          {% for seal in group.seals %}
+            <li class="seal seal-{{ seal.state|replace(' ', '-') }}" data-role-id="seal-{{ seal.id }}" data-role-state="{{ seal.state }}">
+              <span class="seal-mark" aria-hidden="true">{{ seal.initials }}</span>
+              <span class="seal-name">{{ seal.name }}</span>
+              <span class="seal-state">State: <span class="state-label">{{ seal.state }}</span></span>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
     {% endfor %}
-  </ol>
+  </div>
 </section>
 
 {% if page.is_working %}
@@ -74,16 +81,9 @@
   </div>
 </section>
 
-<section aria-labelledby="record-title">
-  <h2 id="record-title" class="visually-hidden">The record</h2>
-  <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
-    <summary>The record</summary>
-    {{ ui.record(page.record) }}
-    {% if page.download_url %}
-      <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
-    {% endif %}
-  </details>
-</section>
+{% if page.show_your_verdict %}
+{{ ui.your_verdict() }}
+{% endif %}
 
 {% if not page.is_example and page.run.state in ("complete", "incomplete") %}
 <section class="actions" aria-labelledby="other-title">
@@ -93,6 +93,26 @@
     <input type="hidden" name="start_token" value="{{ page.other_token }}">
     <button type="submit">Run the same sheet in version {{ 2 if page.version == 1 else 1 }}</button>
   </form>
+</section>
+{% endif %}
+
+{% if not page.is_example and page.compare_url %}
+<section class="compare-link" aria-labelledby="compare-title">
+  <h2 id="compare-title">The two hearings</h2>
+  <p><a class="button button-secondary" href="{{ page.compare_url }}">Compare the two hearings</a></p>
+</section>
+{% endif %}
+
+{% if page.show_record %}
+<section aria-labelledby="record-title">
+  <h2 id="record-title" class="visually-hidden">The record</h2>
+  <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
+    <summary>The record</summary>
+    {{ ui.record(page.record) }}
+    {% if page.download_url %}
+      <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+    {% endif %}
+  </details>
 </section>
 {% endif %}
 

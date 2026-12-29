@@ -230,7 +230,7 @@ def run_id_from(response: httpx.Response) -> str:
     assert location is not None
     prefix = "/runs/"
     assert location.startswith(prefix)
-    return location[len(prefix) :]
+    return location[len(prefix) :].split("?")[0]
 
 
 async def start_and_wait(

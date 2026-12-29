@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Compare the two hearings - The Tribunal{% endblock %}
+
+{% block content %}
+<header class="compare-head">
+  <h1>Compare the two hearings</h1>
+  <p class="compare-sentence">{{ fixed_sentence }}</p>
+</header>
+
+<div class="comparison-heads">
+  {% for column in columns %}
+    <div class="comparison-head" data-version="{{ column.version }}">
+      <h2>Version {{ column.version }}</h2>
+      <p class="version-name">{{ column.version_label }}</p>
+      <p class="run-state">Run state: {{ column.state }}</p>
+      <p class="notice">{{ column.state_note }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<h2>The judges</h2>
+<div class="compare-rows">
+  {% for row in judge_rows %}
+    <div class="compare-row" data-compare-row="{{ row.id }}">
+      <h3>{{ row.name }}</h3>
+      <div class="compare-cells">
+        {% for cell in row.cells %}
+          <div class="compare-cell" data-compare-version="{{ cell.version }}" data-compare-role="{{ cell.id }}">
+            <p class="compare-cell-head">
+              <span class="compare-version">Version {{ cell.version }}</span>
+              <span class="compare-model">Model: {{ cell.model }}</span>
+            </p>
+            {% if cell.state == "done" and cell.answer is not none %}
+              {% if cell.answer.verdict %}
+                <p class="verdict"><span class="verdict-value">{{ cell.answer.verdict }}</span></p>
+              {% else %}
+                <p class="note">No verdict is recorded in this answer.</p>
+              {% endif %}
+              {% if cell.answer.main_principle %}
+                <p class="principle"><em>{{ cell.answer.main_principle }}</em></p>
+              {% endif %}
+              {% if cell.answer.reasons %}
+                <h4>Reasons</h4>
+                <ol class="claims">
+                  {% for reason in cell.answer.reasons %}
+                    {{ ui.compare_claim(reason) }}
+                  {% endfor %}
+                </ol>
+              {% endif %}
+            {% else %}
+              <p class="failure"><strong>{{ cell.failure_title }}</strong> <span>{{ cell.failure_reason or "The role did not finish." }}</span></p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<h2>The advocates</h2>
+<div class="compare-rows">
+  {% for row in advocate_rows %}
+    <div class="compare-row" data-compare-row="{{ row.id }}">
+      <h3>{{ row.name }} <span class="side-label">{{ row.side_label }}</span></h3>
+      <div class="compare-cells">
+        {% for cell in row.cells %}
+          <div class="compare-cell" data-compare-version="{{ cell.version }}" data-compare-role="{{ cell.id }}">
+            <p class="compare-cell-head">
+              <span class="compare-version">Version {{ cell.version }}</span>
+              <span class="compare-model">Model: {{ cell.model }}</span>
+            </p>
+            {% if cell.state == "done" and cell.answer is not none %}
+              {% if cell.answer.position %}
+                <p class="position">{{ cell.answer.position }}</p>
+              {% endif %}
+              {% if cell.answer.points %}
+                <h4>Points</h4>
+                <ol class="claims">
+                  {% for point in cell.answer.points %}
+                    {{ ui.compare_claim(point) }}
+                  {% endfor %}
+                </ol>
+              {% endif %}
+              {% if cell.answer.strongest_point_against.point or cell.answer.strongest_point_against.answer %}
+                <h4>Strongest point against</h4>
+                <section class="exchange">
+                  <p>{{ cell.answer.strongest_point_against.point }}</p>
+                  <p><span class="label">Answer:</span> {{ cell.answer.strongest_point_against.answer }}</p>
+                </section>
+              {% endif %}
+              {% if cell.answer.doubt %}
+                <h4>Doubt</h4>
+                <p>{{ cell.answer.doubt }}</p>
+              {% endif %}
+              {% if cell.answer.closing %}
+                <h4>Closing</h4>
+                <p>{{ cell.answer.closing }}</p>
+              {% endif %}
+            {% else %}
+              <p class="failure"><strong>{{ cell.failure_title }}</strong> <span>{{ cell.failure_reason or "The role did not finish." }}</span></p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{{ ui.your_verdict() }}
+{% endblock %}

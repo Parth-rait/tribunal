@@ -20,8 +20,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import FormData
 
+from ..compare import join_words, snapshot_differences
 from ..model_client import ModelClient
-from ..runs import Run
+from ..runs import WORKING_RUN_STATES, Run
 from ..settings import Settings, load_settings
 from ..workflow import StartRefused, Workflow
 from .middleware import (
@@ -29,7 +30,12 @@ from .middleware import (
     CrossSitePostMiddleware,
     SecurityHeadersMiddleware,
 )
-from .views import build_run_page, build_start_page, load_story
+from .views import (
+    build_comparison_page,
+    build_run_page,
+    build_start_page,
+    load_story,
+)
 
 WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
@@ -86,17 +92,33 @@ def _start_token(form: Mapping[str, Any]) -> str:
     return secrets.token_urlsafe(24)
 
 
+def _may_compare(first: Run, second: Run) -> bool:
+    if {first.version, second.version} != {1, 2}:
+        return False
+    if first.state in WORKING_RUN_STATES or second.state in WORKING_RUN_STATES:
+        return False
+    return not snapshot_differences(first.snapshot, second.snapshot)
+
+
 def _run_context(
     run: Run,
     settings: Settings,
     *,
     is_example: bool = False,
     download_url: str | None = None,
+    partner: Run | None = None,
 ) -> dict[str, Any]:
     page = build_run_page(run, settings)
     page["is_example"] = is_example
     page["download_url"] = download_url or f"/runs/{run.id}.json"
     page["other_token"] = secrets.token_urlsafe(24)
+    page["show_your_verdict"] = (
+        not is_example and run.state not in WORKING_RUN_STATES
+    )
+    page["show_record"] = not is_example
+    page["compare_url"] = None
+    if not is_example and partner is not None and _may_compare(run, partner):
+        page["compare_url"] = f"/compare/{run.id}/{partner.id}"
     return page
 
 
@@ -123,14 +145,67 @@ def _refused(
     templates: Jinja2Templates,
     request: Request,
     message: str,
+    *,
+    link_url: str | None = None,
+    link_text: str | None = None,
 ) -> HTMLResponse:
     return _render(
         templates,
         request,
         "refused.html",
-        {"message": message},
+        {
+            "message": message,
+            "link_url": link_url,
+            "link_text": link_text,
+        },
         status_code=400,
     )
+
+
+def _compare_runs(
+    templates: Jinja2Templates,
+    request: Request,
+    first: Run,
+    second: Run,
+    settings: Settings,
+) -> HTMLResponse:
+    for run in (first, second):
+        if run.state in WORKING_RUN_STATES:
+            return _refused(
+                templates,
+                request,
+                f"The hearing for version {run.version} is still working. "
+                "Wait until it finishes, then try the comparison again.",
+                link_url=f"/runs/{run.id}",
+                link_text="Open the hearing that is still working",
+            )
+    if first.version == second.version:
+        if first.version in (1, 2):
+            message = (
+                f"These are both version {first.version} hearings. A comparison "
+                "needs one version 1 hearing and one version 2 hearing."
+            )
+        else:
+            message = (
+                f"Both hearings have version {first.version!r}. A comparison "
+                "needs one version 1 hearing and one version 2 hearing."
+            )
+        return _refused(templates, request, message)
+    if {first.version, second.version} != {1, 2}:
+        return _refused(
+            templates,
+            request,
+            "A comparison needs one version 1 hearing and one version 2 hearing.",
+        )
+    differences = snapshot_differences(first.snapshot, second.snapshot)
+    if differences:
+        message = (
+            "These two hearings cannot be compared because these saved inputs "
+            f"differ: {join_words(differences)}."
+        )
+        return _refused(templates, request, message)
+    context = build_comparison_page(first, second, settings)
+    return _render(templates, request, "compare.html", context)
 
 
 def _load_example(
@@ -262,14 +337,34 @@ def create_app(
             new_run = await workflow.start(sheet_text, target, token)
         except StartRefused as exc:
             return _refused(templates, request, exc.message)
-        return RedirectResponse(f"/runs/{new_run.id}", status_code=303)
+        return RedirectResponse(
+            f"/runs/{new_run.id}?with={run.id}", status_code=303
+        )
+
+    @app.get("/compare/{first_id}/{second_id}", response_class=HTMLResponse)
+    async def compare_page(
+        first_id: str, second_id: str, request: Request
+    ) -> Response:
+        first = workflow.register.get(first_id)
+        second = workflow.register.get(second_id)
+        if first is None or second is None:
+            return _not_found(templates, request)
+        return _compare_runs(
+            templates, request, first, second, resolved_settings
+        )
 
     @app.get("/runs/{run_id}", response_class=HTMLResponse)
     async def run_page(run_id: str, request: Request) -> Response:
         run = workflow.register.get(run_id)
         if run is None:
             return _not_found(templates, request)
-        page = _run_context(run, resolved_settings)
+        with_id = request.query_params.get("with")
+        partner = (
+            workflow.register.get(with_id)
+            if isinstance(with_id, str) and with_id.strip()
+            else None
+        )
+        page = _run_context(run, resolved_settings, partner=partner)
         return _render(
             templates,
             request,
@@ -295,6 +390,13 @@ def create_app(
                 download_url=f"/example/version-{number}.json",
             )
             examples.append({"number": number, "missing": None, "page": page})
+        loaded_count = sum(
+            1 for entry in examples if entry["page"] is not None
+        )
+        has_finished = any(
+            entry["page"] is not None and not entry["page"]["is_working"]
+            for entry in examples
+        )
         return _render(
             templates,
             request,
@@ -302,7 +404,27 @@ def create_app(
             {
                 "examples": examples,
                 "story": load_story(resolved_settings.root),
+                "example_compare_url": (
+                    "/example/compare"
+                    if loaded_count == len(EXAMPLE_VERSIONS)
+                    else None
+                ),
+                "has_finished": has_finished,
             },
+        )
+
+    @app.get("/example/compare", response_class=HTMLResponse)
+    async def example_compare(request: Request) -> Response:
+        first, first_missing = _load_example(resolved_settings, 1)
+        second, second_missing = _load_example(resolved_settings, 2)
+        if first is None or second is None:
+            return _not_found(
+                templates,
+                request,
+                message=first_missing or second_missing,
+            )
+        return _compare_runs(
+            templates, request, first, second, resolved_settings
         )
 
     @app.get("/example/version-{version}.json")

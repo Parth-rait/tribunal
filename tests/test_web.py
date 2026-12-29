@@ -268,7 +268,7 @@ def test_ui_3_working_page_confirms_run_shows_all_roles_and_changed_times(
         assert f'data-role-id="{role_id}"' in status_html
     assert final_state == "complete"
     assert "This run is complete." in finished_html
-    assert "<noscript>" not in finished_html
+    assert 'http-equiv="refresh"' not in finished_html
     script = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     assert "3000" in script
     assert "setInterval" in script

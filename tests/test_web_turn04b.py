@@ -447,7 +447,7 @@ def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
     working_html, status_html = asyncio.run(working_scenario())
     for html in (working_html, status_html):
         assert "Jon Snow is speaking now" in html
-        assert "about 3 minutes, at most 10" in html
+        assert "usually about a minute, at most 10" in html
         assert html.count('class="seal ') == 7
         assert 'data-role-state="working"' in html
     assert "seal-working" in status_html

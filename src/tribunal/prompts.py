@@ -101,8 +101,27 @@ def _evidence_payload(evidence: Sequence[EvidenceItem]) -> list[dict[str, str]]:
     return [{"number": item.number, "text": item.text} for item in evidence]
 
 
+def _ordered_advocates(
+    roles: Roles, order: Sequence[str] | None
+) -> tuple[Advocate, ...]:
+    if order is None:
+        return roles.advocates
+    if isinstance(order, (str, bytes)) or not isinstance(order, Sequence):
+        raise TypeError("order must be a sequence of advocate ids")
+    expected = [advocate.id for advocate in roles.advocates]
+    chosen = list(order)
+    if len(chosen) != len(expected) or sorted(chosen) != sorted(expected):
+        raise PromptsError(
+            "argument order must name each advocate exactly once"
+        )
+    by_id = {advocate.id: advocate for advocate in roles.advocates}
+    return tuple(by_id[role_id] for role_id in chosen)
+
+
 def _arguments_payload(
-    roles: Roles, arguments: Mapping[str, AdvocateArgument]
+    roles: Roles,
+    arguments: Mapping[str, AdvocateArgument],
+    order: Sequence[str] | None = None,
 ) -> list[dict[str, Any]]:
     expected = [advocate.id for advocate in roles.advocates]
     if not isinstance(arguments, Mapping):
@@ -117,12 +136,13 @@ def _arguments_payload(
             details.append(f"unknown: {', '.join(str(item) for item in extra)}")
         raise PromptsError("arguments do not match the advocates: " + "; ".join(details))
 
-    sides = [advocate.side for advocate in roles.advocates]
+    ordered = _ordered_advocates(roles, order)
+    sides = [advocate.side for advocate in ordered]
     if any(left == right for left, right in pairwise(sides)):
         raise PromptsError("advocate sides must alternate for a judge's input")
 
     payload: list[dict[str, Any]] = []
-    for advocate in roles.advocates:
+    for advocate in ordered:
         argument = arguments[advocate.id]
         if not isinstance(argument, AdvocateArgument):
             raise TypeError(
@@ -186,6 +206,7 @@ def judge_messages(
     evidence: Sequence[EvidenceItem],
     arguments: Mapping[str, AdvocateArgument],
     prompts: Prompts,
+    order: Sequence[str] | None = None,
 ) -> list[dict[str, str]]:
     """Return the system and user messages for one judge call."""
     if not isinstance(role, Judge):
@@ -210,7 +231,7 @@ def judge_messages(
                 "ARGUMENTS",
                 ARGUMENTS_START,
                 ARGUMENTS_END,
-                _arguments_payload(roles, arguments),
+                _arguments_payload(roles, arguments, order),
             ),
         )
     )

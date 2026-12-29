@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from ..compare import COMPARISON_SENTENCE
 from ..roles import Roles
 from ..runs import Run
 from ..settings import Settings
@@ -128,8 +129,8 @@ def _iso_time(timestamp: float | None) -> str | None:
     return moment.isoformat()
 
 
-def format_amount(value: float | None) -> str:
-    """Show a known number, or the word unknown, never a guessed zero."""
+def format_cost(value: float | None) -> str:
+    """Show dollars with four decimals, or unknown, never a guessed zero."""
     if value is None:
         return "unknown"
     try:
@@ -138,7 +139,7 @@ def format_amount(value: float | None) -> str:
         return "unknown"
     if not math.isfinite(number):
         return "unknown"
-    return f"{number:.15g}"
+    return f"${number:.4f}"
 
 
 def format_int(value: int | None) -> str:
@@ -336,7 +337,7 @@ def _record_view(run: Run) -> dict[str, Any]:
                 "tokens_in": format_int(entry.tokens_in),
                 "tokens_out": format_int(entry.tokens_out),
                 "tokens_total": format_int(tokens_total),
-                "cost": format_amount(entry.cost),
+                "cost": format_cost(entry.cost),
             }
         )
     elapsed: float | None = None
@@ -349,7 +350,7 @@ def _record_view(run: Run) -> dict[str, Any]:
         "tokens_in": format_int(run.tokens_in),
         "tokens_out": format_int(run.tokens_out),
         "tokens": format_int(run.tokens),
-        "cost": format_amount(run.cost),
+        "cost": format_cost(run.cost),
         "started": format_time(run.started_at) if run.started_at else "unknown",
         "finished": format_time(run.finished_at) if run.finished_at else "unknown",
         "started_iso": _iso_time(run.started_at) if run.started_at else None,
@@ -412,15 +413,36 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
     question = sheet.get("question") if isinstance(sheet, Mapping) else None
     question_text = question if isinstance(question, str) else ""
     question_first, question_rest = split_question(question_text)
-    seals = tuple(
-        {
+    def seal_item(item: dict[str, Any]) -> dict[str, Any]:
+        return {
             "id": item["id"],
             "name": item["name"],
             "initials": initials(item["name"]),
             "state": item["state"],
             "state_label": item["state_label"],
         }
-        for item in (*advocates, *judges)
+
+    seal_groups = (
+        {
+            "key": "defence",
+            "label": SIDE_LABELS["defence"],
+            "seals": tuple(seal_item(item) for item in defence),
+        },
+        {
+            "key": "prosecution",
+            "label": SIDE_LABELS["prosecution"],
+            "seals": tuple(seal_item(item) for item in prosecution),
+        },
+        {
+            "key": "judges",
+            "label": "Judges",
+            "seals": tuple(seal_item(item) for item in judges),
+        },
+    )
+    seals = tuple(
+        seal
+        for group in seal_groups
+        for seal in group["seals"]
     )
     is_working = run.state in ("arguing", "judging")
     speaking = [
@@ -437,7 +459,7 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
     else:
         who = "The next speaker is about to begin"
     speaking_sentence = (
-        f"{who}, and a hearing usually takes about 3 minutes, at most 10."
+        f"{who}. A hearing is usually about a minute, at most 10."
     )
     return {
         "run": run,
@@ -452,9 +474,110 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
         "prosecution": tuple(prosecution),
         "judges": tuple(judges),
         "seals": seals,
+        "seal_groups": seal_groups,
         "speaking_sentence": speaking_sentence,
         "record": _record_view(run),
         "is_course_sheet": _is_course_sheet(run, settings),
+    }
+
+
+def _comparison_column(run: Run, settings: Settings) -> dict[str, Any]:
+    state = run.state if isinstance(run.state, str) else "unknown"
+    if state == "incomplete":
+        note = "This run is incomplete. Some roles did not finish."
+    elif state == "failed":
+        note = "This run failed. Some roles did not finish."
+    elif state == "complete":
+        note = "This run is complete."
+    else:
+        note = f"This run is {state}."
+    return {
+        "version": run.version,
+        "version_label": _version_label(run.version, settings),
+        "state": state,
+        "state_note": note,
+    }
+
+
+def _comparison_cell(
+    run: Run,
+    role: Any,
+    kind: str,
+    evidence_index: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    snapshot = run.snapshot if isinstance(run.snapshot, Mapping) else {}
+    role_models = snapshot.get("role_models")
+    raw_model = (
+        role_models.get(role.id) if isinstance(role_models, Mapping) else None
+    )
+    model = raw_model if isinstance(raw_model, str) and raw_model.strip() else "unknown"
+    view = _state_view(run.roles.get(role.id))
+    state = view["state"]
+    answer = None
+    if state == "done" and view["answer"] is not None:
+        if kind == "judge":
+            answer = _judge_answer(view["answer"], evidence_index)
+        else:
+            answer = _advocate_answer(view["answer"], evidence_index)
+    if state in ("failed", "not run"):
+        failure_title = (
+            "No ruling was given." if kind == "judge" else "No argument was given."
+        )
+    else:
+        failure_title = (
+            "No ruling is stored." if kind == "judge" else "No argument is stored."
+        )
+    return {
+        "id": role.id,
+        "name": role.name,
+        "kind": kind,
+        "version": run.version,
+        "model": model,
+        "state": state,
+        "answer": answer,
+        "failure_title": failure_title,
+        "failure_reason": view["failure_reason"],
+    }
+
+
+def build_comparison_page(
+    first: Run, second: Run, settings: Settings
+) -> dict[str, Any]:
+    """Build the comparison page content; version 1 always stands on the left."""
+    if first.version == 1:
+        ordered = (first, second)
+    else:
+        ordered = (second, first)
+    evidence_index = _evidence_index(ordered[0].snapshot)
+    columns = tuple(_comparison_column(run, settings) for run in ordered)
+    judge_rows = tuple(
+        {
+            "id": judge.id,
+            "name": judge.name,
+            "cells": tuple(
+                _comparison_cell(run, judge, "judge", evidence_index)
+                for run in ordered
+            ),
+        }
+        for judge in settings.roles.judges
+    )
+    advocate_rows = tuple(
+        {
+            "id": advocate.id,
+            "name": advocate.name,
+            "side_label": SIDE_LABELS.get(advocate.side, advocate.side),
+            "cells": tuple(
+                _comparison_cell(run, advocate, "advocate", evidence_index)
+                for run in ordered
+            ),
+        }
+        for advocate in settings.roles.advocates
+    )
+    return {
+        "fixed_sentence": COMPARISON_SENTENCE,
+        "columns": columns,
+        "judge_rows": judge_rows,
+        "advocate_rows": advocate_rows,
     }
 
 

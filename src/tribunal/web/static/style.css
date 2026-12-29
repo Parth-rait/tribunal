@@ -1068,12 +1068,161 @@ th {
   margin-bottom: 1.5rem;
 }
 
+.seal-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+}
+
+.seal-group {
+  min-width: 0;
+}
+
+.seal-group-label {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.compare-sentence {
+  max-width: 48rem;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--accent);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+
+.comparison-heads,
+.compare-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.comparison-heads {
+  margin: 1.2rem 0 1.8rem;
+}
+
+.comparison-head,
+.compare-row,
+.your-verdict {
+  padding: 0.85rem 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.35rem;
+}
+
+.comparison-head h2 {
+  margin-bottom: 0.3rem;
+  font-size: 1.25rem;
+}
+
+.compare-rows {
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.compare-row h3 {
+  margin-bottom: 0.6rem;
+}
+
+.compare-cell {
+  min-width: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+.compare-cell-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.45rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compare-version {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.compare-model {
+  overflow-wrap: anywhere;
+}
+
+.compare-cell .claims {
+  padding-left: 1.1rem;
+}
+
+.compare-cell .verdict {
+  margin-bottom: 0.4rem;
+}
+
+.your-verdict .note {
+  font-size: 0.92rem;
+}
+
+.your-verdict-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.8rem 0 0.4rem;
+}
+
+.your-verdict-choices legend {
+  width: 100%;
+  font-size: 1.05rem;
+}
+
+.your-verdict .choice {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.your-verdict .label {
+  display: block;
+  margin-top: 0.7rem;
+  color: var(--muted);
+}
+
+.your-verdict textarea {
+  min-height: 6.5rem;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+}
+
+.your-verdict-status {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.your-verdict-error {
+  padding: 0.5rem 0.65rem;
+  color: var(--accent-text);
+  background: var(--bg);
+  border: 1px solid var(--accent-strong);
+  border-radius: 0.25rem;
+}
+
 @media (max-width: 760px) {
   .judges,
   .sides,
   .steps-list,
   .version-cards,
-  .people-sides {
+  .people-sides,
+  .comparison-heads,
+  .compare-cells {
     grid-template-columns: 1fr;
   }
 

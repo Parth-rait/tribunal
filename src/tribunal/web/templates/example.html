@@ -7,6 +7,10 @@
 <h1>The saved example</h1>
 <p class="note">These are the saved files in this repository. They are read without calling a model.</p>
 
+{% if example_compare_url %}
+<p><a class="button button-secondary" href="{{ example_compare_url }}">Compare the two saved hearings</a></p>
+{% endif %}
+
 {% if story %}
 <details class="example-story">
   <summary>The story</summary>
@@ -30,4 +34,23 @@
     {% endif %}
   </section>
 {% endfor %}
+
+{% if has_finished %}
+{{ ui.your_verdict() }}
+<section aria-labelledby="example-records-title">
+  <h2 id="example-records-title">The records</h2>
+  {% for example in examples %}
+    {% if not example.missing %}
+      {% set page = example.page %}
+      <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
+        <summary>The record — Version {{ page.version }}</summary>
+        {{ ui.record(page.record) }}
+        {% if page.download_url %}
+          <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+        {% endif %}
+      </details>
+    {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
 {% endblock %}
