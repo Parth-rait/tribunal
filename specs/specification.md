@@ -112,7 +112,7 @@ Section 4 has the exact form.
 - **UI-4** A failed role says what happened in the place where its output would be, and does not look like a verdict.
 - **UI-5** Every point and reason shows the evidence it rests on, and opening one shows its text. Inferences, predictions with their assumption, and claims resting only on the series are labelled.
 - **UI-6** After the rulings, the user can write down their own verdict and reason. It stays in their browser and is never compared with the judges'.
-- **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date. Until there is one, the first complete pair made with the final prompts stands in for it (D52).
+- **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date. The pair was made on 29 December 2026 (D53).
 - **UI-8** The story belongs to the course sheet. A run of an edited sheet says so and does not show the story as its own.
 
 ### The film at the entrance

@@ -22,7 +22,7 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Done |
 | 7 | The film at the entrance, and the hearing in the same look | FILM | 29 Dec, 04:00 | Done, 01:30 |
 | 8 | The courtroom with its three animals, the workbench, a new README | ROOM | 29 Dec, 21:30 | Done |
-| 9 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, 23:00 | Waits for the owner's push and Render account |
+| 9 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, 23:00 | Deployed and tested. The submission is the owner's step |
 
 Nothing was built on 25 December, so the design was cut (D31).
 
@@ -37,9 +37,10 @@ for the deployed app (D39). A run costs 1 to 2.5 cents.
 - [ ] Download the updated asset pack from the program page, so the case text can be compared with it. Optional
 - [x] OpenRouter key, kept in `.env`. It allows 1,000 free calls a day and has a spending limit of 5 dollars
 - [x] Cheap paid models may be used (29 December)
-- [ ] Free Render account. **Everything that is left waits for this**
+- [x] Free Render account. The app is live at <https://tribunal-h6xd.onrender.com>
 - [ ] Record who allowed coding tools other than OpenCode, and when (D1). The program page still names OpenCode
 - [ ] Ask the teacher whether other cases must work (D8)
+- [ ] Read one complete run of each version (specification, section 5, point 7). The [saved example](examples/) will do
 - [ ] Say where the film's design comes from and whether it may be published (`src/tribunal/web/film/SOURCES.md`). Its licence is not known
 
 ## What can be better
@@ -47,7 +48,7 @@ for the deployed app (D39). A run costs 1 to 2.5 cents.
 - [x] Daenerys spoke of herself as "she", and the four closings sounded alike. The prompts now ask for the first person and for the person's own reasons
 - [x] Some roles mark a conclusion as `fact`. The rules now give an example. It still happens sometimes. "Unarmed" was listed here too, by mistake: the teacher's profile of Jon says it
 - [x] One light thinking setting for all roles, so that models answer faster and within the token limit
-- [ ] The saved example comes from the laptop. The first pair of the deployed app replaces it (UI-7, D52)
+- [x] The saved example is the first complete pair of the deployed app (UI-7, D53)
 - [x] The comparison page (CMP) and the visitor's own verdict (UI-6)
 - [x] Hostile sheet with real models: [no effect seen](audit/trials/2026-12-29-hostile-sheet.md)
 - [x] Argument-order test with real models: [no sign of an effect, but Judge C wavers](audit/trials/2026-12-29-argument-order.md)

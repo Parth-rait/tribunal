@@ -15,5 +15,6 @@ kept in `prompts/`.
 | 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5.8 | [run 1](prompts/turn-06.md), [run 2](prompts/turn-06b.md) | [turn-06.md](turn-06.md) |
 | 7 | The film at the entrance, the hearing in the same look | FILM | [run 1](prompts/turn-07.md), [run 2](prompts/turn-07b.md), [run 3](prompts/turn-07c.md), [run 4](prompts/turn-07d.md) | [turn-07.md](turn-07.md) |
 | 8 | The courtroom, the workbench, plain judges, the README | ROOM | [run 1](prompts/turn-08.md), [run 2](prompts/turn-08b.md) | [turn-08.md](turn-08.md) |
+| 9 | Deployment, the live test, the saved example | UI-7 | no code was written, so no prompt | [turn-09.md](turn-09.md) |
 
 To find a turn's commits: `git log --grep "Turn 0"`.

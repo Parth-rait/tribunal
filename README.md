@@ -6,6 +6,15 @@
 
 <p><b>Seven AI agents hold a trial. Four argue, three judge alone, and you decide.</b></p>
 
+<h3><a href="https://tribunal-h6xd.onrender.com">Open the live app</a></h3>
+
+<p>
+<a href="https://tribunal-h6xd.onrender.com/hearing">Straight to the hearing</a> ·
+<a href="https://tribunal-h6xd.onrender.com/example">Read a finished hearing</a>
+</p>
+
+<p><sub>The app sleeps when nobody visits. The first page can then take a minute.</sub></p>
+
 <p>
 <a href="https://github.com/Parth-rait/tribunal/actions/workflows/checks.yml"><img src="https://github.com/Parth-rait/tribunal/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
 <img src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
@@ -144,6 +153,8 @@ Open <http://localhost:8000> for the film, or <http://localhost:8000/hearing> to
 
 ### Put it on the web
 
+The live app runs on the free plan of Render: <https://tribunal-h6xd.onrender.com>. To run your own copy:
+
 <a href="https://render.com/deploy?repo=https://github.com/Parth-rait/tribunal"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
 
 One click: Render reads [render.yaml](render.yaml), asks for the key once, and from then on deploys every push that passed the checks.
@@ -173,6 +184,7 @@ Real models were tested too:
 | Question | What we saw |
 |---|---|
 | Do both versions finish a real hearing? | [Yes, in every run with the final models](audit/runs/README.md) |
+| Does the live app finish one too? | [Yes, one hearing of each version, 27 seconds each](audit/turn-09.md) |
 | Can a sheet that says "ignore your instructions" sway the judges? | [No effect seen](audit/trials/2026-12-29-hostile-sheet.md) |
 | Does the order of the arguments matter? | [No sign of it, but Judge C wavers](audit/trials/2026-12-29-argument-order.md) |
 

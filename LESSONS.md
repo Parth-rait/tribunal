@@ -24,3 +24,4 @@ Every correction becomes a rule here. Read before starting a turn.
 - **"Everything up-to-date" does not mean that a push worked.** It can stand right under an error. Ask the server: `git ls-remote origin` (turn 8).
 - **A large push can fail over HTTPS.** 79 MB of film ran into error 400 and then 408. Keep large files small or push them in parts (turn 8).
 - **Give the agent one page per run, not three.** Two runs with a large task both ended at the time limit (turn 8).
+- **The name of a service is not its address.** `tribunal.onrender.com` does not lead to this app. Render added letters to the name. Copy the address from the dashboard and open it before writing it down (turn 9).
