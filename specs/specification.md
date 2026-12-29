@@ -1,8 +1,8 @@
 # Specification
 
-Version 0.6, 29 December 2026. **Status: 0.4 was approved in direction by the owner on 24
+Version 0.7, 29 December 2026. **Status: 0.4 was approved in direction by the owner on 24
 December, with 7 conditions ([review](../audit/reviews/specification-0.4.md)). 0.5 makes it smaller, because 3 days are
-left (D31). 0.6 pays for dependable models and protects the credit (D39), and builds what was marked "later" (D41).**
+left (D31). 0.6 pays for dependable models and protects the credit (D39), and builds what was marked "later" (D41). 0.7 adds the film at the entrance (D43).**
 Problem and scope: [framing.md](framing.md). Structure: [architecture.md](architecture.md).
 Reasons: [decisions.md](decisions.md). What changed and why: reviews of
 [0.2](../audit/reviews/specification-0.2.md) and [0.3](../audit/reviews/specification-0.3.md).

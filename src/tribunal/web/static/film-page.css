@@ -7,20 +7,24 @@
   inset: 0;
   z-index: 31;
   display: none;
-  place-items: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   background: var(--ink);
   color: var(--paper-70);
   padding: 24px;
   text-align: center;
 }
-.no-gl.is-on { display: grid; }
+.no-gl.is-on { display: flex; }
 .no-gl a { text-decoration: underline; }
 
 .preloader__skip {
   position: absolute;
   top: var(--pad);
   right: var(--pad);
-  color: var(--paper-70);
+  color: var(--paper);
+  text-decoration: underline;
 }
 .preloader__skip:hover,
 .preloader__skip:focus { text-decoration: underline; }
@@ -35,7 +39,21 @@
   }
 }
 
-.film-begin { opacity: 0; visibility: hidden; pointer-events: none; }
+.film-begin {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+  padding: calc(var(--u) * 22) calc(var(--u) * 38);
+  font-size: calc(var(--u) * 28);
+}
+.film-begin:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--paper);
+}
 #againBtn.is-on + .film-begin {
   opacity: 1;
   visibility: visible;
@@ -48,7 +66,8 @@
   border: 0;
   padding: 12px 16px;
   font-size: 16px;
-  color: var(--paper-70);
+  background: rgb(15 11 8 / 0.72);
+  color: var(--paper);
 }
 
 .header__about { cursor: pointer; transition: opacity 200ms; }
@@ -56,3 +75,32 @@
 
 .card__cap { white-space: normal; overflow-wrap: anywhere; }
 .rail__name { white-space: normal; overflow-wrap: anywhere; }
+
+/* Small text and labels get a soft two-layer dark shadow, with no box behind them. */
+#bodies,
+#centers,
+#bodies .body,
+#centers .center,
+.title__label,
+.rail__text,
+.rail__meta,
+.caps {
+  font-weight: 400;
+  text-shadow:
+    0 1px 2px rgba(15, 11, 8, 0.95),
+    0 0 8px rgba(15, 11, 8, 0.85);
+}
+
+/* The white card's caption and every text in the overlay get no shadow. */
+.card__cap,
+.overlay__label,
+.overlay__year,
+.overlay__note {
+  font-weight: 400;
+}
+
+.card__cap,
+.overlay,
+.overlay * {
+  text-shadow: none;
+}

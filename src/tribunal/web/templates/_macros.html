@@ -126,7 +126,7 @@
         <p class="note">No verdict is recorded in this answer.</p>
       {% endif %}
       {% if judge.answer.main_principle %}
-        <p class="principle"><em>{{ judge.answer.main_principle }}</em></p>
+        <p class="principle">{{ judge.answer.main_principle }}</p>
       {% endif %}
       {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
       {% if judge.answer.reasons %}

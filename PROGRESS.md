@@ -20,7 +20,7 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | Done, 26 Dec |
 | 5 | Models that hold, credit, better voices, real runs of both versions, hostile sheet | LIM, SEC-3, section 5 | 29 Dec, 02:00 | Done |
 | 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Done |
-| 7 | The film at the entrance, and the hearing in the same look | FILM | 29 Dec, 04:00 | In work |
+| 7 | The film at the entrance, and the hearing in the same look | FILM | 29 Dec, 04:00 | Done, 01:30 |
 | 8 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
 
 Nothing was built on 25 December, so the design was cut (D31).

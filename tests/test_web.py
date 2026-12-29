@@ -84,11 +84,11 @@ def test_start_page_shows_question_story_numbered_sheet_versions_and_start(
     order = [
         html.index("Was Jon Snow justified in killing Daenerys Targaryen on purpose?"),
         html.index("Judge this by what he knew at that moment"),
-        html.index("The Throne Room"),
         html.index("Open the charge sheet"),
         html.index('id="sheet"'),
         html.index('id="version-1"'),
         html.index("Start the hearing"),
+        html.index("The Throne Room"),
     ]
     assert order == sorted(order)
     details = re.search(r"<details class=\"sheet\">(.*?)</details>", html, re.DOTALL)

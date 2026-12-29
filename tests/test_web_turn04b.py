@@ -406,7 +406,8 @@ def test_turn04b_look_start_page_opening_steps_story_people_form(
     assert "grid-template-columns: repeat(3, minmax(0, 1fr))" in css
     assert ".version-card:has(input:checked)" in css
     assert ".chosen-mark" in css
-    assert "border-style: double" in css
+    assert "border: 2px solid var(--text)" in css
+    assert "border-style: double" not in css
 
 
 def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
@@ -482,7 +483,11 @@ def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
     assert "@keyframes seal-glow" in css
     assert ".seal-done" in css
     assert "text-transform: uppercase" in css
-    assert ".principle" in css and "font-style: italic" in css
+    assert ".principle" in css
+    assert "font-style: normal" in css
+    assert "font-style: italic" not in css
+    assert "font-weight: 300" in css
+    assert "font-size: 1.15rem" in css
     assert ".evidence-row" in css and "display: flex" in css
     assert "max-width: 70ch" in css
     assert ".record-fold" in css

@@ -463,7 +463,7 @@ def test_addresses_film_hearing_assets_links_and_icon(app_settings) -> None:
     assert "#0f0b08" in icon and "#fbf8ee" in icon
     assert pages["film"].text.lstrip().lower().startswith("<!doctype html>")
     assert 'class="is-loading"' in pages["film"].text
-    assert 'The Tribunal</a>' in pages["hearing"].text
+    assert 'The<br>Tribunal</a>' in pages["hearing"].text
 
 
 def test_film_page_markup_head_and_required_parts(app_settings) -> None:

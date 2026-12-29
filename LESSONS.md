@@ -20,3 +20,4 @@ Every correction becomes a rule here. Read before starting a turn.
 - **Search the teacher's text before calling something an invention.** "Unarmed" was called a fault for three days and even forbidden, although Jon's profile says it (turn 5).
 - **A model that is free is not dependable.** The same model gave 4 valid answers of 4 on one evening and 1 of 4 on the next (turn 5).
 - **Repeat before you explain.** One changed verdict looked like a successful trick. Ten repeats showed that the judge simply wavers (turn 5).
+- **A style that is right for one place can be wrong for the next.** The rule that long words may break anywhere, made for typed text, set the name in the header one letter per line (turn 7).

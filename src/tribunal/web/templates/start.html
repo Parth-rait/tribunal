@@ -12,82 +12,13 @@
     <p class="opening-case">The Tribunal, case {{ sheet.case_id }}</p>
     <h1 id="opening-title" class="opening-question">
       <span class="question-first">{{ question_first }}</span>
-      {% if question_rest %}<span class="question-rest">{{ question_rest }}</span>{% endif %}
     </h1>
-    <p class="opening-actions">
-      <a class="button" href="#begin-a-hearing">Begin a hearing</a>
-      {% if not message %}<a class="button button-secondary" href="/example">Read a finished hearing</a>{% endif %}
-    </p>
-  </div>
-</section>
-
-<section class="steps" aria-labelledby="steps-title">
-  <h2 id="steps-title" class="section-title">How a hearing works</h2>
-  <ol class="steps-list">
-    <li>
-      <h3>Four argue</h3>
-      <p>Four advocates speak for two sides, each with a profile and the same evidence.</p>
-    </li>
-    <li>
-      <h3>Three judge alone</h3>
-      <p>Three judges rule separately, and none sees another judge's ruling.</p>
-    </li>
-    <li>
-      <h3>You decide</h3>
-      <p>The app never combines the rulings; the last judgment is yours.</p>
-    </li>
-  </ol>
-</section>
-
-<section class="story-section" aria-labelledby="story-title">
-  <h2 id="story-title" class="section-title">The story</h2>
-  {% if story is not none %}
-    {{ ui.story(story) }}
-  {% else %}
-    <p class="note">The story is not available in this copy of the app.</p>
-  {% endif %}
-</section>
-
-<section class="people-section" aria-labelledby="people-title">
-  <h2 id="people-title" class="section-title">The people</h2>
-  <div class="people">
-    <div class="people-group">
-      <h3>Advocates</h3>
-      <div class="people-sides">
-        <div class="people-side">
-          <h4>Defence</h4>
-          <ul class="seal-list">
-            {% for advocate in defence %}
-              <li class="person">
-                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
-                <span class="person-name">{{ advocate.name }}</span>
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div class="people-side">
-          <h4>Prosecution</h4>
-          <ul class="seal-list">
-            {% for advocate in prosecution %}
-              <li class="person">
-                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
-                <span class="person-name">{{ advocate.name }}</span>
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
-    </div>
-    <div class="people-group">
-      <h3>Judges</h3>
-      <ul class="seal-list judges-seal-list">
-        {% for judge in judges %}
-          <li class="person">
-            <span class="seal-person" aria-hidden="true">{{ judge.initials }}</span>
-            <span class="person-name">{{ judge.name }}</span>
-          </li>
-        {% endfor %}
-      </ul>
+    <div class="opening-aside">
+      {% if question_rest %}<p class="question-rest">{{ question_rest }}</p>{% endif %}
+      <p class="opening-actions">
+        <a class="button" href="#begin-a-hearing">Begin a hearing</a>
+        {% if not message %}<a class="button button-secondary" href="/example">Read a finished hearing</a>{% endif %}
+      </p>
     </div>
   </div>
 </section>
@@ -140,7 +71,6 @@
         {% for version in versions %}
           <label class="version-card{% if version.checked %} chosen{% endif %}" for="version-{{ version.number }}">
             <input type="radio" id="version-{{ version.number }}" name="version" value="{{ version.number }}"{% if version.checked %} checked{% endif %} required>
-            <span class="version-number">Version {{ version.number }}</span>
             <span class="choice-title">{{ version.label }}</span>
             <span class="choice-sentence">{{ version.sentence }}</span>
             <span class="chosen-mark">Chosen</span>
@@ -151,6 +81,78 @@
 
     <button type="submit">Start the hearing</button>
   </form>
+</section>
+
+<section class="steps" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="section-title">How a hearing works</h2>
+  <ol class="steps-list">
+    <li>
+      <h3>Four argue</h3>
+      <p>Four advocates speak for two sides, each with a profile and the same evidence.</p>
+    </li>
+    <li>
+      <h3>Three judge alone</h3>
+      <p>Three judges rule separately, and none sees another judge's ruling.</p>
+    </li>
+    <li>
+      <h3>You decide</h3>
+      <p>The app never combines the rulings; the last judgment is yours.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="story-section" aria-labelledby="story-title">
+  <h2 id="story-title" class="section-title">The story</h2>
+  <p class="note story-note">The same case, to read.</p>
+  {% if story is not none %}
+    {{ ui.story(story) }}
+  {% else %}
+    <p class="note">The story is not available in this copy of the app.</p>
+  {% endif %}
+</section>
+
+<section class="people-section" aria-labelledby="people-title">
+  <h2 id="people-title" class="section-title">The people</h2>
+  <div class="people">
+    <div class="people-group">
+      <h3>Advocates</h3>
+      <div class="people-sides">
+        <div class="people-side">
+          <h4>Defence</h4>
+          <ul class="seal-list">
+            {% for advocate in defence %}
+              <li class="person">
+                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
+                <span class="person-name">{{ advocate.name }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="people-side">
+          <h4>Prosecution</h4>
+          <ul class="seal-list">
+            {% for advocate in prosecution %}
+              <li class="person">
+                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
+                <span class="person-name">{{ advocate.name }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="people-group">
+      <h3>Judges</h3>
+      <ul class="seal-list judges-seal-list">
+        {% for judge in judges %}
+          <li class="person">
+            <span class="seal-person" aria-hidden="true">{{ judge.initials }}</span>
+            <span class="person-name">{{ judge.name }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
 </section>
 
 <section class="notice" aria-label="Privacy and availability">

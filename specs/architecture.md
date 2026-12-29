@@ -1,6 +1,6 @@
 # Architecture
 
-29 December 2026. Serves [specification.md](specification.md) version 0.6.
+29 December 2026. Serves [specification.md](specification.md) version 0.7.
 
 ## 1. The main idea
 
