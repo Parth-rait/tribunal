@@ -1,8 +1,8 @@
 # Specification
 
-Version 0.7, 29 December 2026. **Status: 0.4 was approved in direction by the owner on 24
+Version 0.8, 29 December 2026. **Status: 0.4 was approved in direction by the owner on 24
 December, with 7 conditions ([review](../audit/reviews/specification-0.4.md)). 0.5 makes it smaller, because 3 days are
-left (D31). 0.6 pays for dependable models and protects the credit (D39), and builds what was marked "later" (D41). 0.7 adds the film at the entrance (D43).**
+left (D31). 0.6 pays for dependable models and protects the credit (D39), and builds what was marked "later" (D41). 0.7 adds the film at the entrance (D43). 0.8 adds the courtroom and the workbench (D46).**
 Problem and scope: [framing.md](framing.md). Structure: [architecture.md](architecture.md).
 Reasons: [decisions.md](decisions.md). What changed and why: reviews of
 [0.2](../audit/reviews/specification-0.2.md) and [0.3](../audit/reviews/specification-0.3.md).
@@ -112,7 +112,7 @@ Section 4 has the exact form.
 - **UI-4** A failed role says what happened in the place where its output would be, and does not look like a verdict.
 - **UI-5** Every point and reason shows the evidence it rests on, and opening one shows its text. Inferences, predictions with their assumption, and claims resting only on the series are labelled.
 - **UI-6** After the rulings, the user can write down their own verdict and reason. It stays in their browser and is never compared with the judges'.
-- **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date.
+- **UI-7** One saved example, a version 1 run and a version 2 run of the course case, can always be read without a model call. It is a file in this repository, downloaded from the first complete pair made on the deployed app, not a chosen one, and shows its date. Until there is one, the first complete pair made with the final prompts stands in for it (D52).
 - **UI-8** The story belongs to the course sheet. A run of an edited sheet says so and does not show the story as its own.
 
 ### The film at the entrance
@@ -123,6 +123,18 @@ Section 4 has the exact form.
 - **FILM-5** Every sentence about the case rests on an agreed fact. Where a scene has a label, the label names the fact. The facts that a visitor can open are the charge sheet's, word for word. The film takes no side.
 - **FILM-6** The page loads nothing from another site and uses no picture, sound or text of the television series. It says that the paintings are not scenes from the series.
 - **FILM-7** No word of the film is sent to a model.
+
+### The courtroom and the workbench
+- **ROOM-1** While a hearing works, the page shows a courtroom: the judges' bench above, the defence on the left, the prosecution on the right. Every seat shows the real state of its role.
+- **ROOM-2** Three small animals, drawn for this project, live in the room: a wolf with the defence, a dragon with the prosecution, and a raven that belongs to neither side and carries the papers to the judges. What they do follows only from the states of the roles. The wolf and the dragon have the same size, the same states and the same movements in kind, so that neither side looks better.
+- **ROOM-3** The page never pretends progress. A step is marked done only when the roles in it are done. The clock counts from the real start.
+- **ROOM-4** A finished hearing is a workbench with 5 views: the rulings, the arguments, the evidence, your verdict, the record. Without JavaScript all 5 stand below each other. The three rulings stay side by side.
+- **ROOM-5** The evidence view lists every fact of the sheet and shows which roles rested a claim on it, and what they said. It counts nothing.
+- **ROOM-6** In the arguments view, one paper of each side lies face to face, and the reader chooses which.
+- **ROOM-7** During the hearing a visitor may ask to decide first. The rulings, and what the judges said about the evidence, then stay covered until the visitor keeps a verdict or breaks the seal. This lives in the browser and reaches no server.
+- **ROOM-9** Each of the 7 roles has a small figure of its own, and each judge's place names the thinker behind the profile and the question that judge asks. Figures are drawn for this project. The judges are not the philosophers, and nothing says so.
+- **ROOM-10** The papers read easily: dark letters on a light page, one idea at a time, plain headings that say what follows ("Why", "What could change this ruling"). The first sentence of every reason stands out, so that a reader can skim. The words of the models are never shortened or changed.
+- **ROOM-8** With "reduce motion" nothing moves. No meaning depends on movement, colour or the animals alone.
 
 ### Safety
 - **SEC-1** Text from users and models is always shown as plain text, never as HTML or Markdown.

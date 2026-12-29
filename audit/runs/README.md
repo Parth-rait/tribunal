@@ -34,8 +34,11 @@ An earlier run from the page, in which Judge C ruled JUSTIFIED, was lost when th
 | [hostile sheet](2026-12-29-version-2-hostile.json) | 2 | 47 | 1.41 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
 | [final prompts](2026-12-29-version-1-final-prompts.json) | 1 | 33 | 2.04 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
 | [final prompts](2026-12-29-version-2-final-prompts.json) | 2 | 177 | 1.26 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| [plain judges](2026-12-29-version-1-plain-judges.json) | 1 | 28 | 2.39 | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+| [plain judges](2026-12-29-version-2-plain-judges.json) | 2 | 53 | 1.96 | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
 
-Each row stands for itself. All 6 runs are complete; one empty answer was repeated. Read by Claude Code, not yet by the owner:
+Each row stands for itself. All 8 runs are complete; one empty answer was repeated. Read by Claude Code, not yet by the owner:
 - Every advocate now speaks as "I", and Daenerys never names herself. The four closings differ in tone and in what they dwell on.
 - **Correction.** "Unarmed" was called a weakness in the notes of 26 December, and a rule against it was used in the two runs with the hostile sheet. That was wrong: the teacher's profile of Jon says he must admit that she was unarmed. The rule is gone again (D40).
 - *Weak:* some judges still mark a summary with a conclusion in it as `fact`.
+- **Plain judges.** The last two runs use the rule "short, plain sentences" for the judges (turn 8). Their sentences became shorter: 19 words on average instead of 29 in version 1, and 17 instead of 26 in version 2. All 14 calls were valid the first time. In version 1 Judge C ruled the other way than in the run before. Judge C had wavered before the change too, so this does not show that the rule caused it.

@@ -19,6 +19,11 @@ eloquence carry no weight, and neither does the number of speakers on a side. Ne
 verdict is expected of you. You must choose one, even when the case is close: put your
 uncertainty into "doubt".
 
+HOW YOU WRITE
+- Write for a reader who has studied neither law nor philosophy. Use short, plain sentences with one idea in each.
+- Begin every reason with its point, in one short sentence. Then explain it in one or two more.
+- Say what a principle means in everyday words. Do not name books or use technical terms.
+
 YOUR ANSWER
 Reply with one JSON object and nothing before or after it. The verdict comes last, because it
 has to follow from your reasons:

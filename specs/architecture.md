@@ -1,6 +1,6 @@
 # Architecture
 
-29 December 2026. Serves [specification.md](specification.md) version 0.7.
+29 December 2026. Serves [specification.md](specification.md) version 0.8.
 
 ## 1. The main idea
 
@@ -135,6 +135,18 @@ The app keeps the last 20 runs.
 | `GET /compare/{id}/{id}` | Two runs side by side, if they may be compared |
 | `GET /example`, `GET /example/compare` | The saved example, from files |
 | `GET /health` | For the host |
+
+### The hearing's page
+
+| While it works | When it is finished |
+|---|---|
+| A rail with 4 phases, and a clock from the real start | The same rail, and how long the court sat |
+| The courtroom: judges above, defence left, prosecution right, a raven in the middle | The raven says what comes next |
+| Every seat, animal and sentence comes from the states of the roles (`build_run_page`) | 5 views: rulings, arguments, evidence, your verdict, record |
+
+The server sends the whole page. The script only replaces what changed, counts the clock and shows one view at a time.
+Without the script everything is there, one part below the other. The animals are drawings in
+`web/templates/_mascots.html`, their movement is in `style.css`.
 
 ### The film, scene by scene
 
