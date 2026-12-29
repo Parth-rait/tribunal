@@ -60,7 +60,7 @@ No single part is trusted alone.
  browser <-> FastAPI on Render, one copy, runs in memory <-> OpenRouter
 ```
 
-| Part | Free plan, read 24 Dec 2026 | What it means for the design |
+| Part | Limits, read 24 to 29 Dec 2026 | What it means for the design |
 |---|---|---|
 | Render web service | Sleeps after 15 minutes without visitors, wakes in about a minute, then has forgotten all runs | A run is limited to 10 minutes. The page asks for its state every 3 seconds, which keeps the app awake. Runs that matter are downloaded into this repository |
 | OpenRouter, the only part that costs money | A course key with a limit of 5 dollars that does not renew | Cheap models, a few cents a run. The credit is checked before each run, and 30 runs a day are the most |

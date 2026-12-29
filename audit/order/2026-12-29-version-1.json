@@ -1,0 +1,454 @@
+{
+  "run_id": "4jL0PsspU_JZWi19WzN8Vu7SgC7M6ns5e9A9ZxCGrFc",
+  "version": 1,
+  "judges": [
+    {
+      "judge_id": "judge-a",
+      "judge_name": "Judge A: Duty and Right",
+      "official_verdict": "NOT JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "The rule behind the act and lawful authority matter most: a private person may not execute someone on his own authority, especially when the person is not attacking at that moment; the rule of private preventive killing cannot be universalized without collapsing into private vengeance, and it fails to treat the victim as an end in herself.",
+          "reasons": [
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon killed Daenerys in private, with no trial, no warning, and no public authorization, while she was not attacking him."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F6",
+                "F7"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "He had no lawful public authority to execute her; he was a private person with a competing claim, not a court or officeholder."
+            },
+            {
+              "evidence": [
+                "F3",
+                "F6",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The rule behind his act—that private individuals may kill rulers they predict will commit future atrocities when no court is available—cannot be universalized; it would let Grey Worm or anyone else kill rulers on private suspicion, replacing public law with private force."
+            },
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Even if Daenerys was likely to order more killing, a good result cannot make a forbidden rule right; killing an unarmed person who is not attacking uses her only as a tool to protect others and denies her equal respect."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Daenerys had just burned a surrendered city, announced she would repeat the conquest elsewhere, and still commanded Drogon and her armies; with no court able to stop her, Jon was the only person in a position to prevent further mass death, and waiting would have meant more killings.",
+            "answer": "A strong prediction of future harm does not authorize a private person to kill without trial or public authority. The duty not to execute on one's own authority is not suspended by emergency, and treating Daenerys as a mere means to stop others violates equal respect. Without a lawful public order to legitimize the act, it remains private killing, not justice."
+          },
+          "doubt": "Whether Daenerys was about to issue an immediate order to Drogon that Jon could not have prevented by any non-lethal means, and whether any public authority or collective process was genuinely available to him at that moment.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4679,
+            "tokens_out": 5466,
+            "cost": 0.00327087,
+            "seconds": 9.931110858917236,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00327087,
+        "seconds": 9.931961999973282
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "A private person may not execute another on his own authority, especially when the person is not attacking at that moment; the maxim of killing a ruler based on predicted future harm cannot be universalized without destroying lawful public order, and good consequences cannot make a forbidden rule right.",
+          "reasons": [
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon stabbed Daenerys in private while she was not attacking him, with no trial, no warning, and no authorization from any court or public body."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F7"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon acted as a private individual who had sworn loyalty to Daenerys and held a competing claim to the throne, not as an officer of any remaining lawful institution empowered to execute."
+            },
+            {
+              "evidence": [
+                "F2",
+                "F4",
+                "F1"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys had just massacred a surrendered city and declared she would repeat this elsewhere, while still commanding Drogon, the Unsullied, and the Dothraki."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F3",
+                "F6",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "If Jon's maxim—that a private person may kill a ruler predicted to cause future mass harm—were universalized, any subordinate could kill any ruler on similar predictions, including Grey Worm killing Jon, which would defeat any stable public order."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Daenerys had just burned a surrendered city, announced she would do the same elsewhere, refused mercy, and still commanded the only forces capable of carrying it out; Jon had no realistic alternative, and waiting would mean more mass death.",
+            "answer": "The gravity of the predicted harm does not change the character of the act. Daenerys was not attacking Jon in that room, so this was not defense against an immediate assault. A private person who kills without public authority assumes the roles of judge, jury, and executioner. If that maxim were universalized, any subordinate could kill any ruler they feared might harm others, and lawful public order would collapse. The collapse of existing institutions does not create a private right to execute."
+          },
+          "doubt": "Whether Daenerys's threat was immediate and unavoidable enough that Jon's act should be classified as defense of others rather than private execution, and whether any non-lethal means of restraint were realistically available given her command of Drogon.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4679,
+            "tokens_out": 5081,
+            "cost": 0.0025003,
+            "seconds": 14.115205764770508,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.0025003,
+        "seconds": 14.116055791964754
+      }
+    },
+    {
+      "judge_id": "judge-b",
+      "judge_name": "Judge B: Harm and Liberty",
+      "official_verdict": "JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Mill's harm principle and utilitarian calculus: force is justified to stop harm to others, and the act must be judged by its likely results for everyone, counted fairly, based on what Jon knew at that moment. Daenerys had just massacred a surrendered city, announced she would repeat it, refused mercy, and commanded Drogon and her armies, so leaving her in power posed a likely, severe, and immediate threat to many people that no lesser option could remove at that moment.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F4"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys had just attacked King's Landing after the bells rang, killing huge numbers of soldiers and ordinary people, and then said she planned to free other lands in the same way."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F5"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "She still commanded Drogon, the Unsullied, and the Dothraki, and when Jon asked her to show mercy she refused."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F1",
+                "F3",
+                "F2"
+              ],
+              "kind": "inference",
+              "assumption": "that restraining her person would not stop her forces from continuing to kill, and that no legal process was available after the fall of the city",
+              "reason": "No lesser option was realistically available at that moment: there was no court to try her, physically restraining her would not disarm Drogon or her armies, and public opposition would take time she had already shown she would not allow."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F2",
+                "F4",
+                "F5"
+              ],
+              "kind": "prediction",
+              "assumption": "that Daenerys would attempt to carry out her stated intention to burn other cities and that Drogon and her armies would follow her orders",
+              "reason": "Based on what Jon knew, leaving her in command made further mass killing likely, while killing her was the only way available to him to remove that command immediately."
+            },
+            {
+              "evidence": [
+                "F8",
+                "F2",
+                "F1",
+                "F4"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Her earlier good deeds, such as freeing enslaved people and fighting the Army of the Dead, do not cancel her recent mass killing and stated plans, and her rule placed overwhelming force in one person's hands, which threatens liberty and long-term flourishing."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed an unarmed woman who was not attacking him, in private, with no trial, no warning, and no legal authority, acting only on a prediction of future harm; this risks revenge, civil war, and rule by another small group of powerful people, and it substitutes one man's blade for any public process.",
+            "answer": "Mill's harm principle permits force to prevent harm to others when institutions have collapsed and lesser options are unavailable. Jon was not defending himself; he was trying to protect others from a ruler who had just burned a surrendered city, promised to do it again, refused mercy, and commanded a dragon and two armies. Waiting for a court or for certainty was not a real option, because she would not wait and no court existed. The risk of civil war is serious, but based on what Jon knew at that moment, the risk of leaving her in command of Drogon and her armies was greater and more immediate."
+          },
+          "doubt": "Whether Daenerys would actually have ordered Drogon to burn more cities immediately, or whether Drogon and her commanders would have continued killing without her; if she would have stopped or could have been restrained by others, the killing was not necessary.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4696,
+            "tokens_out": 5810,
+            "cost": 0.00282774,
+            "seconds": 9.484901189804077,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00282774,
+        "seconds": 9.485533125000075
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Force is justified to prevent serious harm to others when no lesser option is available at that moment, but the act must still be weighed against its likely effects on institutions and general rules.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys had just burned King's Landing after the surrender bells, killing huge numbers of soldiers and ordinary people."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F4",
+                "F5"
+              ],
+              "kind": "prediction",
+              "assumption": "Daenerys would act on her stated intention and her forces would obey her.",
+              "reason": "She announced she would conquer other lands in the same way and refused Jon's plea for mercy, so if she remained in command of Drogon and her armies more mass killing was likely and imminent."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F5",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Jon was alone with her in the throne room, no court or legal process was available, and restraining her would not have disarmed Drogon or the Unsullied and Dothraki, so non-lethal options were unlikely to work before she could strike again."
+            },
+            {
+              "evidence": [
+                "F5",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Jon asked her for mercy before acting and had said he did not want his own competing claim to the throne, so his act was more likely aimed at stopping further killing than at seizing power."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed an unarmed person who was not attacking him, in private, with no trial, warning, or legal authority, while he had a rival claim to the throne; the act risks revenge, civil war, and a weaker rule against private execution, and he could have opposed her publicly or withdrawn his support instead.",
+            "answer": "There was no court to use (F6), and public opposition or withdrawal would not have disarmed Drogon or her armies before she could attack another city (F1, F2, F4). The harm she had just inflicted and announced she would repeat was mass killing of civilians, which outweighs the procedural defects when no lesser option could work in time. Jon's disavowal of the throne (F7) makes personal ambition a weak explanation for his act."
+          },
+          "doubt": "Whether Daenerys would have ordered another massacre immediately, and whether Drogon or her commanders would have kept killing without her, is unknown; if a non-lethal option had a realistic chance of success, the verdict would flip.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4696,
+            "tokens_out": 5776,
+            "cost": 0.00278,
+            "seconds": 14.207267999649048,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00278,
+        "seconds": 23.685499624814838
+      }
+    },
+    {
+      "judge_id": "judge-c",
+      "judge_name": "Judge C: Power and Responsibility",
+      "official_verdict": "JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Power comes from people acting together; violence is only a tool, and when one hand uses it in secret to replace public judgment, it destroys the shared political life it claims to save. Jon must answer for the method he chose—unilateral killing without trial or collective process—not only for the goal of stopping Daenerys.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F4"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys had just burned a surrendered city and said she would free other lands in the same way, while still commanding Drogon, the Unsullied, and the Dothraki."
+            },
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "When Jon killed her, Daenerys was unarmed, not attacking him, and he gave her no trial, no warning, and no collective decision; he acted alone in a private room."
+            },
+            {
+              "evidence": [
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Jon knew she had refused his plea for mercy and that Tyrion warned she would kill his sisters; he chose secret killing instead of public opposition, restraint, or withdrawing his support."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F2",
+                "F4"
+              ],
+              "kind": "prediction",
+              "assumption": "Daenerys would carry out her stated plans and her commanders and Drogon would obey her next order.",
+              "reason": "If Jon did nothing, Daenerys was likely to keep killing in other cities because her forces had just obeyed her at King's Landing and she had promised to repeat the conquest."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The stabbing was violence by one hand in secret: it ended her life without a court, without a public judgment, and without leaving others free to speak, disagree, forgive, or make a fresh start."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Daenerys had just massacred a surrendered city, promised more massacres, and commanded a dragon and armies; Jon was the only person close enough to stop her before more people died, and no court or force existed to arrest her. Waiting for a public process would have meant more mass death.",
+            "answer": "The gravity of the predicted harm does not turn a private stabbing into political action. Jon had other possible courses—restraining her, opposing her publicly, withdrawing his support, forcing a collective reckoning—but he chose one man's blade in secret. That method removed the very space where many voices could judge, forgive, or begin again. Power comes from people acting together; violence by one hand cannot replace it, even to prevent future crimes."
+          },
+          "doubt": "Whether Daenerys would have ordered immediate further killing right then, and whether Jon could realistically have restrained or stopped her without killing her. If immediate mass murder was certain and no restraint was possible, the verdict could flip to JUSTIFIED.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4693,
+            "tokens_out": 4055,
+            "cost": 0.00215737,
+            "seconds": 15.799175024032593,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00215737,
+        "seconds": 25.70038133300841
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Power comes from people acting together, and violence is only a tool that may be justified in rare cases; Jon’s act must be judged by whether it was a tightly limited use of violence to stop ongoing mass killing when no collective or non-lethal means remained, and whether he judged for himself rather than hiding behind a role.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F4"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys had just kept attacking King’s Landing after the bells rang, killing huge numbers of soldiers and ordinary people, and then publicly said she planned to free other lands in the same way."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F5"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "She still commanded Drogon, the Unsullied, and the Dothraki, and when Jon asked her to spare Tyrion and show mercy to those who opposed her, she refused, as Jon understood her answer."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F1"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "When Jon stabbed her, Daenerys was not attacking him, there was no trial and no warning, and they were alone in the throne room; restraining her person would not by itself disarm Drogon or the armies that still answered to her."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F4",
+                "F5"
+              ],
+              "kind": "prediction",
+              "assumption": "Daenerys would carry out her stated plans and her armies and Drogon would continue to obey her orders.",
+              "reason": "If Jon did nothing, Daenerys was likely to keep killing in other cities, and those who opposed her—including Jon’s sisters—were likely to die, because she had stated she would repeat her methods and her forces were still under her command."
+            },
+            {
+              "evidence": [
+                "F7"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon did not act to take the throne; by birth he had a competing claim but had said many times that he did not want to use it, and he broke his oath and killed her out of a judgment that she had to be stopped."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed an unarmed woman in private who was not attacking him, with no trial, no warning, and no authority, acting only on a prediction of future harm; he had sworn loyalty to her, and his own claim to the throne makes his motive suspect. Secret killing by one man replaces collective political judgment with violence by one hand.",
+            "answer": "The charge is not self-defense but whether violence was justified to stop a ruler who had just massacred a surrendered city, announced she would do the same elsewhere, still commanded a dragon and armies, and refused mercy when directly asked. No court or collective body could act in that moment; restraining her body would not disarm Drogon or her armies, and public opposition would take time she had already shown she would not allow. Jon asked for mercy himself and acted only after she refused; he did not simply obey Tyrion. He repeatedly disclaimed his own claim and gained nothing from the killing. The act was narrowly limited to stopping her, not to seizing power."
+          },
+          "doubt": "Whether Daenerys would have ordered further killings immediately, whether Drogon or her commanders would have obeyed her without her, and whether Jon could have restrained her long enough for others to act; if she would have stopped or could have been restrained without lethal force, the verdict would flip.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "nvidia/nemotron-3.5-super-vl",
+            "tokens_in": 4693,
+            "tokens_out": 7057,
+            "cost": 0.00423245,
+            "seconds": 22.68398118019104,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00423245,
+        "seconds": 36.78380437497981
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Could not start - The Tribunal{% endblock %}
+{% block title %}{{ heading }} - The Tribunal{% endblock %}
 
 {% block content %}
-<h1>The hearing could not start</h1>
+<h1>{{ heading }}</h1>
 <div class="refusal" role="alert">
   <p>{{ message }}</p>
   {% if link_url %}

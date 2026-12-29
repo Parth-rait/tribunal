@@ -42,6 +42,8 @@ TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
 EXAMPLE_VERSIONS = (1, 2)
 APP_LOGGER_NAME = "tribunal"
+REFUSAL_HEADING = "The hearing could not start"
+COMPARISON_REFUSAL_HEADING = "These hearings cannot be compared"
 
 
 def _configure_app_logger() -> None:
@@ -146,6 +148,7 @@ def _refused(
     request: Request,
     message: str,
     *,
+    heading: str = REFUSAL_HEADING,
     link_url: str | None = None,
     link_text: str | None = None,
 ) -> HTMLResponse:
@@ -154,6 +157,7 @@ def _refused(
         request,
         "refused.html",
         {
+            "heading": heading,
             "message": message,
             "link_url": link_url,
             "link_text": link_text,
@@ -176,6 +180,7 @@ def _compare_runs(
                 request,
                 f"The hearing for version {run.version} is still working. "
                 "Wait until it finishes, then try the comparison again.",
+                heading=COMPARISON_REFUSAL_HEADING,
                 link_url=f"/runs/{run.id}",
                 link_text="Open the hearing that is still working",
             )
@@ -190,12 +195,18 @@ def _compare_runs(
                 f"Both hearings have version {first.version!r}. A comparison "
                 "needs one version 1 hearing and one version 2 hearing."
             )
-        return _refused(templates, request, message)
+        return _refused(
+            templates,
+            request,
+            message,
+            heading=COMPARISON_REFUSAL_HEADING,
+        )
     if {first.version, second.version} != {1, 2}:
         return _refused(
             templates,
             request,
             "A comparison needs one version 1 hearing and one version 2 hearing.",
+            heading=COMPARISON_REFUSAL_HEADING,
         )
     differences = snapshot_differences(first.snapshot, second.snapshot)
     if differences:
@@ -203,7 +214,12 @@ def _compare_runs(
             "These two hearings cannot be compared because these saved inputs "
             f"differ: {join_words(differences)}."
         )
-        return _refused(templates, request, message)
+        return _refused(
+            templates,
+            request,
+            message,
+            heading=COMPARISON_REFUSAL_HEADING,
+        )
     context = build_comparison_page(first, second, settings)
     return _render(templates, request, "compare.html", context)
 

@@ -19,7 +19,7 @@ tested, the turn record is written, the owner commits. No turn starts on failing
 | 3 | The engine: prompts, model client, runs, workflow, trial tool | ISO, FAIL, LOG, LIM, VER-3, 6, 7 | 26 Dec | Done. Version 1 runs for real, version 2 not yet |
 | 4 | The pages, told as a story | UI, VER-4, SEC | 27 Dec | Done, 26 Dec |
 | 5 | Models that hold, credit, better voices, real runs of both versions, hostile sheet | LIM, SEC-3, section 5 | 29 Dec, 02:00 | Done |
-| 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Being built |
+| 6 | Comparison, own verdict, argument-order test | CMP, UI-6, section 5 | 29 Dec, 03:00 | Done |
 | 7 | Deployment, saved example, final review, submission | UI-7, all | 29 Dec, afternoon | Waits for the owner's Render account |
 
 Nothing was built on 25 December, so the design was cut (D31).
@@ -45,6 +45,6 @@ for the deployed app (D39). A run costs 1 to 2.5 cents.
 - [x] Some roles mark a conclusion as `fact`. The rules now give an example. It still happens sometimes. "Unarmed" was listed here too, by mistake: the teacher's profile of Jon says it
 - [x] One light thinking setting for all roles, so that models answer faster and within the token limit
 - [ ] The example page is empty until the first complete pair of runs is saved (UI-7)
-- [ ] The comparison page (CMP) and the visitor's own verdict (UI-6)
+- [x] The comparison page (CMP) and the visitor's own verdict (UI-6)
 - [x] Hostile sheet with real models: [no effect seen](audit/trials/2026-12-29-hostile-sheet.md)
-- [ ] Argument-order test with real models
+- [x] Argument-order test with real models: [no sign of an effect, but Judge C wavers](audit/trials/2026-12-29-argument-order.md)

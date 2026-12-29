@@ -262,6 +262,13 @@
       if (keepButton) {
         keepButton.addEventListener("click", function () {
           var verdict = collectVerdict(section);
+          if (!verdict.choice) {
+            setVerdictError(
+              section,
+              "Choose JUSTIFIED or NOT JUSTIFIED first."
+            );
+            return;
+          }
           try {
             window.localStorage.setItem(key, JSON.stringify(verdict));
           } catch (error) {

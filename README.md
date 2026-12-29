@@ -29,6 +29,7 @@ The app checks the credit before each one and allows 30 a day.
 | [specs/decisions.md](specs/decisions.md) | What was decided, by whom and why |
 | [AGENTS.md](AGENTS.md) | Context file for the coding agent |
 | [audit/](audit/) | What happened in each turn, and how it was checked |
+| [audit/runs/](audit/runs/README.md) and [audit/trials/](audit/trials/) | Real hearings, and tests of models, tricks and argument order |
 | [LESSONS.md](LESSONS.md) | Rules learned from mistakes |
 | [PROGRESS.md](PROGRESS.md) | Done and still to do |
 | [cases/](cases/) | The charge sheet and 7 profiles |

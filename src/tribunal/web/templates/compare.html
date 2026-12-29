@@ -45,7 +45,7 @@
                 <h4>Reasons</h4>
                 <ol class="claims">
                   {% for reason in cell.answer.reasons %}
-                    {{ ui.compare_claim(reason) }}
+                    {{ ui.claim(reason) }}
                   {% endfor %}
                 </ol>
               {% endif %}
@@ -79,7 +79,7 @@
                 <h4>Points</h4>
                 <ol class="claims">
                   {% for point in cell.answer.points %}
-                    {{ ui.compare_claim(point) }}
+                    {{ ui.claim(point) }}
                   {% endfor %}
                 </ol>
               {% endif %}

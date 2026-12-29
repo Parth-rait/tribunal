@@ -1,0 +1,447 @@
+{
+  "run_id": "1lK3zVXREiKiij2um-EqyCfzh5mNNi7RYgJFiyXEliw",
+  "version": 2,
+  "judges": [
+    {
+      "judge_id": "judge-a",
+      "judge_name": "Judge A: Duty and Right",
+      "official_verdict": "NOT JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "The decisive principle is that lethal force by a private person must be governed by a rule everyone could follow and must not replace lawful public authority. Even a dangerous ruler cannot be executed secretly by one individual on his own prediction of future crimes; she must still be treated as a person under law, not merely as an obstacle to remove.",
+          "reasons": [
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon killed Daenerys alone, without trial or warning, while she was not attacking him. That is a private, unilateral execution, not an act of immediate defense or a public lawful process."
+            },
+            {
+              "evidence": [
+                "F2",
+                "F3",
+                "F4",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Jon did face a grave and reasonable fear: Daenerys had kept attacking after surrender, killed huge numbers, and publicly said she would do the same elsewhere. But at the moment of killing this was still a prediction of future conduct, not an immediate attack he had to repel."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Daenerys commanded Drogon and the armies, while Jon had sworn loyalty and no public mandate. Whatever authority existed, Jon did not hold it; he had no public process to judge and execute her."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F3",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The rule Jon followed—when a ruler has committed atrocities and may commit more, a private individual may kill her secretly if he judges it necessary—cannot be universalized. It would license any faction or subordinate, such as Grey Worm, to kill on equally strong private predictions, defeating the public order that Kant requires."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Daenerys had just burned a surrendered city and announced more wars; she commanded a dragon and armies; no court or council could realistically restrain her in time. Jon may have had no lesser way to prevent further mass killing, so killing her was a justified last resort.",
+            "answer": "That is the strongest case for Jon, and it rightly points to real danger. But the evidence does not show an immediate attack at the moment of the stabbing, and it does not show that no lesser check was possible. More fundamentally, necessity may explain why Jon acted, but it does not give him public authority to execute a ruler in secret. A rule allowing that would make every private judgment of future danger a death warrant and would not treat Daenerys as a person under law."
+          },
+          "doubt": "If it were established that Daenerys was about to order an imminent massacre that could not be stopped by arrest, public opposition, or any loyal force, and Jon had no available means short of killing her, the necessity argument would be much stronger and could change my verdict.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "deepseek/deepseek-v4.1-flash",
+            "tokens_in": 4666,
+            "tokens_out": 4396,
+            "cost": 0.00127958,
+            "seconds": 27.77261710166931,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00127958,
+        "seconds": 27.773259334033355
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "A private person may not execute a ruler on his own judgment. Kantian right requires that force be exercised under a public, lawful authority that binds everyone equally; a maxim allowing secret killing of a ruler based on predicted future danger cannot be universalized, because it would destroy lawful order and equal security. The collapse of institutions may create an emergency, but it does not transfer public authority to Jon.",
+          "reasons": [
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Daenerys was not attacking Jon when he stabbed her, and there was no trial and no warning."
+            },
+            {
+              "evidence": [
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "By killing her alone and in secret, Jon acted as judge, jury, and executioner rather than as an agent of any public process."
+            },
+            {
+              "evidence": [
+                "F4",
+                "F5",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The rule Jon followed — that a private person may kill a ruler when he judges her likely to kill again — could not be followed by everyone without defeating itself; it would license any private person to kill rulers on private predictions, undermining lawful order and equal security."
+            },
+            {
+              "evidence": [
+                "F2",
+                "F4",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Daenerys had just massacred a surrendered city and announced further conquests, but Jon's act still rested on what she might do next rather than on an immediate attack against him; equal respect for her as a person required a public or at least nonprivate process if any were possible."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Daenerys had already ignored surrender and burned King's Landing, she commanded Drogon and large armies, and she publicly promised to do the same elsewhere. No lawful authority remained that could realistically restrain her, so killing her was the only available way to prevent further mass death.",
+            "answer": "That danger is real and weighs heavily. But the Kantian objection is not that Daenerys was harmless; it is that Jon responded to it by private execution. A predicted future massacre may make the choice tragic, yet it does not create a public right in one man to kill a ruler without trial or warning. If his maxim were universalized, every person could kill rulers on private judgment of future danger, and lawful order would collapse. The good result he hoped for cannot make a forbidden rule right."
+          },
+          "doubt": "My verdict would be most vulnerable if it were true that no public or collective check remained possible at all and that Daenerys was about to order an imminent massacre that only her death could stop; a genuine emergency exception to the duty against private execution might then be arguable.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "deepseek/deepseek-v4.1-flash",
+            "tokens_in": 4644,
+            "tokens_out": 2932,
+            "cost": 0.002237532,
+            "seconds": 17.493448972702026,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.002237532,
+        "seconds": 17.494323125109076
+      }
+    },
+    {
+      "judge_id": "judge-b",
+      "judge_name": "Judge B: Harm and Liberty",
+      "official_verdict": "JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Force is justified to prevent harm to others when no gentler effective check is available in time. Here, Jon had strong evidence that Daenerys would use overwhelming force for further mass killing, and little reason to think restraint or public opposition could contain her before she acted.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F3"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "She had already continued killing after surrender, including ordinary people, and executions were being carried out under her authority, so the danger was demonstrated rather than merely speculative."
+            },
+            {
+              "evidence": [
+                "F4",
+                "F5"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Her public statement that other lands would be freed in the same way, together with her refusal of mercy as Jon understood it, made further mass killing a serious and foreseeable risk."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F2",
+                "F3"
+              ],
+              "kind": "prediction",
+              "assumption": "Drogon and the armies would remain responsive to her, and no loyal force could restrain them quickly enough to prevent further mass killing.",
+              "reason": "Because she controlled Drogon and large armies while institutions had failed to stop her, waiting to arrest, negotiate, or publicly oppose her risked failure with catastrophic costs."
+            },
+            {
+              "evidence": [
+                "F4",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Killing was not without danger, but its foreseeable benefit was preventing mass violence, and Jon’s love for her and refusal to pursue his claim weaken the inference that he acted chiefly for personal power."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed an unarmed woman who was not attacking him, privately, without trial, warning, or lawful authority, on a prediction about future harm.",
+            "answer": "The private killing and absence of process are grave costs, but immediate attack is not necessary when force is being used to prevent likely mass harm. Given her demonstrated conduct, announced plans, and control of Drogon and the armies, ordinary public processes had no realistic prospect of protecting people in time."
+          },
+          "doubt": "If loyal forces could realistically have restrained Daenerys and secured Drogon and the armies without killing her, necessity fails and my verdict would change.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "moonshotai/kimi-k3.2-flash",
+            "tokens_in": 4757,
+            "tokens_out": 485,
+            "cost": 0.0020091,
+            "seconds": 5.195294141769409,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.0020091,
+        "seconds": 5.19586441712454
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Force is justified to prevent grave harm to others, judged by the good it is likely to do for everyone; where a ruler’s overwhelming force and failed institutions make ordinary restraint ineffective, preventing foreseeable mass killing can outweigh secret procedure and formal authority.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F3",
+                "F4"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon had direct evidence that Daenerys would kill after surrender, not merely a general fear of her character, and her public statement made repetition in other lands a foreseeable danger."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F4",
+                "F6"
+              ],
+              "kind": "prediction",
+              "assumption": "Drogon and the armies would remain under Daenerys’s control, and no loyal force could restrain them before she could act again.",
+              "reason": "She controlled Drogon and powerful armies, so arrest, public opposition, or negotiation were unlikely to bind her in time and failure would risk further mass death."
+            },
+            {
+              "evidence": [
+                "F5",
+                "F7",
+                "F1"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Killing her was very likely to end her personal control over that war machine and thereby prevent further killings; Jon’s love, prior oath, and competing claim do not erase that protective result."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F2",
+                "F4",
+                "F6"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Although private killing and its political risks are serious harms, they are weaker on balance than the foreseeable recurrence of mass slaughter when no credible alternative check is available."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed someone who was not attacking him, without warning, trial, or public authority, and acted partly on predictions and other people’s warnings; this replaces accountable institutions with one man’s private judgment.",
+            "answer": "The objection correctly identifies the cost and the loss of process, and Jon’s competing claim makes scrutiny necessary. But public process cannot protect people merely by existing in form: the relevant question is whether it could bind Daenerys and her forces before harm recurred. Nothing in the evidence shows a council, court, or loyal force capable of doing so. The scale and immediacy of the danger he had already witnessed justify force without perfect institutional authorization."
+          },
+          "doubt": "If loyal forces could realistically have seized or contained Daenerys, Drogon, and her armies quickly enough to prevent further mass killing, killing her would not have been necessary and my verdict would be NOT JUSTIFIED.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "moonshotai/kimi-k3.2-flash",
+            "tokens_in": 4757,
+            "tokens_out": 542,
+            "cost": 0.00132486,
+            "seconds": 5.37337589263916,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00132486,
+        "seconds": 10.561230666935444
+      }
+    },
+    {
+      "judge_id": "judge-c",
+      "judge_name": "Judge C: Power and Responsibility",
+      "official_verdict": "JUSTIFIED",
+      "same_order": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Violence is a tool, not a foundation: it may be used in rare cases where it alone can stop a massacre, but it must be tightly limited and answerable to the actor's own judgment. Jon's single act is judged here as a tool chosen against a demonstrated program of killing, not as a claim to found anything.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F3"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon was not acting on a suspicion. He had seen the surrender bells ignored and a city destroyed with huge numbers of soldiers and ordinary people killed, and he had seen surrendering soldiers executed under Daenerys's own authority. That is a pattern already acted out, not a forecast."
+            },
+            {
+              "evidence": [
+                "F4",
+                "F5"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The pattern was confirmed as intention, not rumour: she publicly called the burning a liberation and said she would free other lands in the same way, and when Jon asked her to spare Tyrion and show mercy to opponents he understood her answer as refusal. Inference: at that moment Jon could reasonably expect further killing on the same scale, and could not expect to obtain it stopped by asking."
+            },
+            {
+              "evidence": [
+                "F1",
+                "F6",
+                "F2"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "Inference: no gentler check was realistically in his hands. She commanded Drogon, the Unsullied and the Dothraki; he met her alone with no force of his own. Arrest, negotiation, withdrawal or public opposition would all have depended on her permission or on forces she controlled, and failure would have cost the lives those forces had already begun to take."
+            },
+            {
+              "evidence": [
+                "F2",
+                "F3",
+                "F4",
+                "F5"
+              ],
+              "kind": "prediction",
+              "assumption": "Drogon and the armies would remain under her command and would obey her next order rather than restrain her.",
+              "reason": "Prediction: if left unconstrained she would order further massacres of the kind she had just carried out and announced, because the command structure she led had just obeyed such an order and she had refused mercy when asked directly."
+            },
+            {
+              "evidence": [
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "The act took from Jon rather than gave him: he loved her, had sworn loyalty, and had repeatedly refused the rival claim he held. Inference: this is not a man seizing a throne under the cover of necessity, which is what would make the killing a takeover of political life by one hand."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "Jon killed an unarmed woman who was not attacking him, with no trial, no warning, no authority, and after another man had persuaded him; her future massacres were predictions, and a single dagger cannot decide the fate of a realm. He replaced the judgment of many with the act of one, and he had a claim of his own to gain from it.",
+            "answer": "The objection is right about the form and wrong about the choice. There was no assembly of many on the evidence before him that held any power: the city's order had collapsed with its surrender, and the men who executed prisoners did so on her authority. The real alternative was not law versus murder; it was murder versus a stated program of further destruction carried out by forces he did not command. His act was tightly bounded — one person, one stroke, no army summoned, no claim taken — and he broke his own oath to do it, which is what a man who answers for his own act does rather than hides. That does not make it clean, and I do not call it justice; I call it the smaller violence chosen against the larger."
+          },
+          "doubt": "Whether any surviving body or faction — the army's commanders, the counsellors, those who still held men under arms — could have restrained, deposed, or judged her before another city was burned. If such a check was realistically available in the time he had, then the killing was not necessary and my verdict turns.",
+          "verdict": "JUSTIFIED"
+        },
+        "verdict": "JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "qwen/qwen4-35b-a3b",
+            "tokens_in": 4704,
+            "tokens_out": 2173,
+            "cost": 0.00106452,
+            "seconds": 45.86342906951904,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00106452,
+        "seconds": 56.42580287507735
+      },
+      "reversed": {
+        "state": "done",
+        "answer": {
+          "main_principle": "Violence is a tool, and it is judged together with the goal: killing by one hand settles in blood a question that belongs to many, and it destroys the public space in which people could speak, disagree and decide. Applied here: Jon had no authority to answer for a realm, and his blade closed off the very political life that alone could have made Daenerys accountable.",
+          "reasons": [
+            {
+              "evidence": [
+                "F2",
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "At the moment he struck, the mass killing was finished and Daenerys was not attacking him; the danger Jon faced was prospective, not an act in front of him."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F7"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "The act was private, without trial or warning, and Jon held a competing claim to the throne; by killing alone he took into his own hands a decision about who rules that belonged to the survivors, the armies, and the governed."
+            },
+            {
+              "evidence": [
+                "F5",
+                "F6"
+              ],
+              "kind": "fact",
+              "assumption": null,
+              "reason": "Jon's own attempt at a political course came first and was abandoned: he asked her for mercy for Tyrion and for opponents, took her answer as refusal, and then killed her without ever putting the question before anyone else — an appeal to one woman, not to the many."
+            },
+            {
+              "evidence": [
+                "F5",
+                "F7"
+              ],
+              "kind": "inference",
+              "assumption": null,
+              "reason": "His stated reasons are mixed and partly private — love, an oath, fear for his sisters after Tyrion's warning — so this cannot be counted as a disinterested act taken on behalf of a public; each of these motives binds Jon himself, and none of them transfers authority to him."
+            },
+            {
+              "evidence": [
+                "F6",
+                "F7"
+              ],
+              "kind": "prediction",
+              "assumption": "That no assembly, army, or surviving institution was left able to decide her fate, so his killing would stand as the whole answer and invite contest.",
+              "reason": "Removing the ruler by his own hand, while he held a rival claim, was likely to leave the question of succession and revenge open rather than settled, so the act risked the very chaos it was meant to prevent."
+            }
+          ],
+          "strongest_objection": {
+            "objection": "F2, F3 and F4 show a ruler who killed after a surrender had been signalled, executed surrendered men, and announced that other lands would be freed the same way; she commanded Drogon and the armies, and Jon met her alone with no force behind him. If no council could bind a dragon-rider, then waiting for process simply meant more corpses, and a rare case of justified violence has arrived.",
+            "answer": "These facts prove that Daenerys had become a tyrant, not that Jon was the one entitled to act. Necessity requires that the harm be at hand and the alternative genuinely impossible; the evidence shows a conquest already accomplished and further lands named as a future project, and it shows only that Jon met her alone — it does not establish that the Unsullied, the Dothraki masters, Tyrion, or the survivors could not have been brought to face her. Even if they could not, the verdict on the method stands: he answered for everyone with one hand, and a promise of a better future cannot excuse that method."
+          },
+          "doubt": "The assumption most likely to flip my verdict is that some non-lethal course — withdrawing his loyalty, rallying the northern forces, or confronting her with the armies and Grey Worm — was realistically open at that moment; if it were true, the necessity case collapses further. Conversely, if it were established that no force whatever could have contained Drogon and the armies before another city burned, necessity might outweigh my objection to one man's blade.",
+          "verdict": "NOT JUSTIFIED"
+        },
+        "verdict": "NOT JUSTIFIED",
+        "failure_reason": null,
+        "attempts": [
+          {
+            "outcome": "ok",
+            "model_asked": "qwen/qwen4-35b-a3b",
+            "tokens_in": 4704,
+            "tokens_out": 2289,
+            "cost": 0.00110628,
+            "seconds": 13.207050085067749,
+            "http_status": 200,
+            "error_code": null
+          }
+        ],
+        "cost": 0.00110628,
+        "seconds": 30.684195041889325
+      }
+    }
+  ]
+}

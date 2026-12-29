@@ -938,3 +938,183 @@ def test_small_things_seal_sides_come_from_settings() -> None:
     assert defence_group is not None
     assert "Jon Snow" not in defence_group.group(0)
     assert "Daenerys Targaryen" in defence_group.group(0)
+
+
+def test_turn06b_comparison_claims_keep_evidence_row(app_settings) -> None:
+    """UI-5: the comparison page uses the same claim macro, evidence row included."""
+    app, provider, one_id, two_id = _make_pair(app_settings)
+    response = _compare_html(
+        app_settings, provider, app, f"/compare/{one_id}/{two_id}"
+    )
+    assert response.status_code == 200
+    for version in (1, 2):
+        for role_id in JUDGE_IDS + ADVOCATE_IDS:
+            cell = _cell(response.text, version, role_id)
+            assert 'class="evidence-row"' in cell
+    templates = REPO_ROOT / "src" / "tribunal" / "web" / "templates"
+    macros = (templates / "_macros.html").read_text(encoding="utf-8")
+    compare_template = (templates / "compare.html").read_text(encoding="utf-8")
+    assert "compare_claim" not in macros
+    assert "compare_claim" not in compare_template
+
+
+def test_turn06b_comparison_refusals_use_their_own_heading(app_settings) -> None:
+    """CMP-1/CMP-2/CMP-3: comparison refusals say these hearings cannot be compared."""
+
+    async def scenario() -> tuple[list[tuple[httpx.Response, str]], httpx.Response]:
+        provider = Provider(app_settings)
+        app = make_app(app_settings, provider)
+        checked: list[tuple[httpx.Response, str]] = []
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            one_id, _ = await start_and_wait(
+                app, client, app_settings, version=1, token="head-one"
+            )
+            two_id, two = await start_and_wait(
+                app, client, app_settings, version=2, token="head-two"
+            )
+            same_id, _ = await start_and_wait(
+                app, client, app_settings, version=1, token="head-same"
+            )
+            checked.append(
+                (await client.get(f"/compare/{one_id}/{same_id}"), "both version 1")
+            )
+
+            other_id, other = await start_and_wait(
+                app, client, app_settings, version=1, token="head-other"
+            )
+            other.version = 3
+            checked.append(
+                (
+                    await client.get(f"/compare/{other_id}/{two_id}"),
+                    "needs one version 1 hearing and one version 2 hearing",
+                )
+            )
+
+            two.snapshot["sheet"]["question"] = "Another saved question?"
+            checked.append(
+                (await client.get(f"/compare/{one_id}/{two_id}"), "charge sheet")
+            )
+
+            started = asyncio.Event()
+            gate = asyncio.Event()
+
+            def working_behaviour(
+                role_id: str, count: int, request: httpx.Request
+            ) -> Any:
+                if role_id == "jon-snow" and count == 1:
+                    async def wait() -> None:
+                        started.set()
+                        await gate.wait()
+                        return None
+
+                    return wait()
+                return None
+
+            provider.role_calls.clear()
+            provider.behaviour = working_behaviour
+            working = await post_start(
+                client, app_settings, version=2, token="head-working"
+            )
+            assert working.status_code == 303
+            working_id = run_id_from(working)
+            await asyncio.wait_for(started.wait(), timeout=2.0)
+            checked.append(
+                (
+                    await client.get(f"/compare/{one_id}/{working_id}"),
+                    "still working",
+                )
+            )
+            gate.set()
+            await app.state.workflow.wait(working_id)
+            other_refusal = await client.post(
+                f"/runs/{other_id}/other", data={"start_token": "head-refusal"}
+            )
+        return checked, other_refusal
+
+    checked, other_refusal = asyncio.run(scenario())
+    for response, phrase in checked:
+        assert response.status_code == 400
+        title = re.search(r"<title>(.*?)</title>", response.text, re.DOTALL)
+        heading = re.search(r"<h1[^>]*>(.*?)</h1>", response.text, re.DOTALL)
+        assert title is not None
+        assert heading is not None
+        assert "These hearings cannot be compared" in title.group(1)
+        assert "These hearings cannot be compared" in heading.group(1)
+        assert phrase in visible_text(response.text)
+    assert other_refusal.status_code == 400
+    heading = re.search(r"<h1[^>]*>(.*?)</h1>", other_refusal.text, re.DOTALL)
+    assert heading is not None
+    assert "The hearing could not start" in heading.group(1)
+    assert "Version 3" in visible_text(other_refusal.text)
+
+
+def test_turn06b_keep_without_choice_keeps_nothing_and_names_the_choice() -> None:
+    """UI-6: keep without a chosen verdict stores nothing and shows the error line."""
+    script = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    message = "Choose JUSTIFIED or NOT JUSTIFIED first."
+    assert message in script
+    keep_start = script.index("keepButton.addEventListener")
+    remove_start = script.index("removeButton.addEventListener", keep_start)
+    keep_block = script[keep_start:remove_start]
+    assert "localStorage.setItem" in keep_block
+    choice_check = keep_block.index("verdict.choice")
+    store = keep_block.index("localStorage.setItem")
+    assert choice_check < store
+    assert message in keep_block[:store]
+    # The error is cleared on a successful keep, and on a successful remove.
+    assert 'setVerdictError(section, "")' in keep_block[store:]
+    remove_block = script[remove_start:]
+    assert "localStorage.removeItem" in remove_block
+    assert 'setVerdictError(section, "")' in remove_block
+
+
+def test_turn06b_verdict_buttons_share_a_row_and_roles_are_set(app_settings) -> None:
+    """UI-6: verdict buttons share a row, with status below and alert/status roles."""
+
+    async def scenario() -> str:
+        provider = Provider(app_settings)
+        app = make_app(app_settings, provider)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            run_id, _ = await start_and_wait(
+                app, client, app_settings, token="layout-verdict"
+            )
+            page = await client.get(f"/runs/{run_id}")
+            return page.text
+
+    html = asyncio.run(scenario())
+    section = re.search(
+        r'<section[^>]*class="your-verdict"[^>]*>.*?</section>',
+        html,
+        re.DOTALL,
+    )
+    assert section is not None
+    section_html = section.group(0)
+    actions = re.search(
+        r'<div[^>]*class="[^"]*your-verdict-actions[^"]*"[^>]*>.*?</div>',
+        section_html,
+        re.DOTALL,
+    )
+    assert actions is not None
+    assert "data-your-verdict-keep" in actions.group(0)
+    assert "data-your-verdict-remove" in actions.group(0)
+    status_tag = re.search(r"<[^>]*data-your-verdict-status[^>]*>", section_html)
+    error_tag = re.search(r"<[^>]*data-your-verdict-error[^>]*>", section_html)
+    assert status_tag is not None
+    assert error_tag is not None
+    assert 'role="status"' in status_tag.group(0)
+    assert 'role="alert"' in error_tag.group(0)
+    assert actions.end() < status_tag.start()
+
+    css = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.your-verdict-actions\s*\{([^}]*)\}", css)
+    assert rule is not None
+    body = rule.group(1)
+    assert "display: flex" in body
+    assert "flex-wrap: wrap" in body
+    assert "gap:" in body
+    assert "margin-top:" in body
+    assert "@media (max-width: 360px)" in css

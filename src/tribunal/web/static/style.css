@@ -1201,6 +1201,13 @@ th {
   font-size: 0.95rem;
 }
 
+.your-verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
 .your-verdict-status {
   margin-top: 0.6rem;
   color: var(--muted);
@@ -1245,6 +1252,12 @@ th {
   .panel,
   .role {
     padding: 0.8rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .your-verdict-actions button {
+    flex: 1 1 100%;
   }
 }
 

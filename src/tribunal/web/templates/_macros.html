@@ -163,31 +163,6 @@
 </article>
 {% endmacro %}
 
-{% macro compare_claim(item) %}
-<li>
-  <span class="claim-text">{{ item.text }}</span>
-  {% if item.show_kind or item.series_only %}
-    <span class="tags">
-      {% if item.show_kind %}<span class="tag">{{ item.kind }}</span>{% endif %}
-      {% if item.series_only %}<span class="tag">based only on the series</span>{% endif %}
-    </span>
-  {% endif %}
-  {% if item.kind == "prediction" %}
-    <p class="assumption">Assumption: {{ item.assumption if item.assumption is not none else "unknown" }}</p>
-  {% elif item.assumption is not none %}
-    <p class="assumption">Assumption: {{ item.assumption }}</p>
-  {% endif %}
-  {% if item.evidence %}
-    {% for ev in item.evidence %}
-      <details class="evidence">
-        <summary>{{ ev.number }}</summary>
-        <p>{{ ev.text }}</p>
-      </details>
-    {% endfor %}
-  {% endif %}
-</li>
-{% endmacro %}
-
 {% macro your_verdict() %}
 <section class="your-verdict" aria-labelledby="your-verdict-title">
   <h2 id="your-verdict-title">Your verdict</h2>
@@ -205,10 +180,12 @@
   </fieldset>
   <label class="label" for="your-verdict-reason">Your reason</label>
   <textarea id="your-verdict-reason" name="your-verdict-reason" maxlength="2000" rows="4"></textarea>
-  <p><button type="button" class="your-verdict-keep" data-your-verdict-keep>Keep it in this browser</button></p>
-  <p class="your-verdict-status" data-your-verdict-status>Your verdict is kept in this browser only after you press Keep it in this browser.</p>
-  <p><button type="button" class="button-secondary your-verdict-remove" data-your-verdict-remove>Remove it</button></p>
-  <p class="your-verdict-error" data-your-verdict-error hidden>Your verdict could not be kept in this browser.</p>
+  <div class="your-verdict-actions">
+    <button type="button" class="your-verdict-keep" data-your-verdict-keep>Keep it in this browser</button>
+    <button type="button" class="button-secondary your-verdict-remove" data-your-verdict-remove>Remove it</button>
+  </div>
+  <p class="your-verdict-status" role="status" data-your-verdict-status>Your verdict is kept in this browser only after you press Keep it in this browser.</p>
+  <p class="your-verdict-error" role="alert" data-your-verdict-error hidden>Your verdict could not be kept in this browser.</p>
   <noscript>
     <p class="note">This section needs JavaScript to keep your verdict in this browser.</p>
   </noscript>
