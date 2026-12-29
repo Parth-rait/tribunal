@@ -18,7 +18,6 @@ from web_helpers import (
     JUDGE_ANSWER,
     JUDGE_IDS,
     KEY,
-    SIDE_LABELS,
     Provider,
     answer_for,
     card_for,
@@ -196,7 +195,11 @@ def test_ui_2_each_argument_shows_advocate_and_side_from_settings(
     for advocate in app_settings.roles.advocates:
         card = card_for(html, advocate.id)
         assert advocate.name in card
-        assert SIDE_LABELS[advocate.side] in card
+        side_line = {
+            "defence": "For the defence",
+            "prosecution": "For the prosecution",
+        }[advocate.side]
+        assert side_line in card
         assert f"Position from {advocate.id}." in card
         assert f"Claim from {advocate.id}." in card
     assert html.count(">Defence<") >= 1
@@ -369,8 +372,8 @@ def test_ui_5_evidence_opens_fact_text_and_kinds_and_assumptions_show(
     assert "inference" in text
     assert "prediction" in text
     assert "based only on the series" in text
-    assert "Assumption: If she is not stopped, more die." in text
-    assert "Assumption: If the army follows her." in text
+    assert "This assumes: If she is not stopped, more die." in text
+    assert "This assumes: If the army follows her." in text
     assert '<span class="tag">fact</span>' not in html
 
 
@@ -451,13 +454,13 @@ def test_ui_7_example_page_reads_both_files_shows_date_without_model_calls(
 
 
 def test_ui_7_example_page_says_when_files_do_not_exist_yet(
-    app_settings,
+    app_settings, tmp_path: Path
 ) -> None:
     """UI-7 / turn 4: without example files the page says they do not exist."""
 
     async def scenario() -> str:
         provider = Provider(app_settings)
-        app = make_app(app_settings, provider)
+        app = make_app(replace(app_settings, root=tmp_path), provider)
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client:

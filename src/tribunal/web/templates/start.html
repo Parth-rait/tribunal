@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui %}
+{% import "_mascots.html" as mascots %}
+{% import "_figures.html" as figures %}
 
 {% block title %}The Tribunal{% endblock %}
 
@@ -79,7 +81,13 @@
       </div>
     </fieldset>
 
-    <button type="submit">Start the hearing</button>
+    <div class="start-actions">
+      <button type="submit">Start the hearing</button>
+      <div class="keeper keeper-raven keeper-done start-raven" data-role-id="mascot-raven" data-role-state="done">
+        {{ mascots.raven() }}
+        <p class="raven-says">I carry the papers. Two sides, three judges, and then it is up to you.</p>
+      </div>
+    </div>
   </form>
 </section>
 
@@ -119,25 +127,37 @@
       <div class="people-sides">
         <div class="people-side">
           <h4>Defence</h4>
-          <ul class="seal-list">
-            {% for advocate in defence %}
-              <li class="person">
-                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
-                <span class="person-name">{{ advocate.name }}</span>
-              </li>
-            {% endfor %}
-          </ul>
+          <div class="people-side-body">
+            <ul class="seal-list">
+              {% for advocate in defence %}
+                <li class="person">
+                  <span class="seal-person" aria-hidden="true">{{ figures.figure(advocate.id, advocate.initials) }}</span>
+                  <span class="person-name">{{ advocate.name }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="keeper keeper-wolf keeper-done people-keeper" data-role-id="mascot-wolf" data-role-state="done">
+              {{ mascots.wolf() }}
+              <p class="keeper-caption">The wolf keeps the defence</p>
+            </div>
+          </div>
         </div>
         <div class="people-side">
           <h4>Prosecution</h4>
-          <ul class="seal-list">
-            {% for advocate in prosecution %}
-              <li class="person">
-                <span class="seal-person" aria-hidden="true">{{ advocate.initials }}</span>
-                <span class="person-name">{{ advocate.name }}</span>
-              </li>
-            {% endfor %}
-          </ul>
+          <div class="people-side-body">
+            <ul class="seal-list">
+              {% for advocate in prosecution %}
+                <li class="person">
+                  <span class="seal-person" aria-hidden="true">{{ figures.figure(advocate.id, advocate.initials) }}</span>
+                  <span class="person-name">{{ advocate.name }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="keeper keeper-dragon keeper-done people-keeper" data-role-id="mascot-dragon" data-role-state="done">
+              {{ mascots.dragon() }}
+              <p class="keeper-caption">The dragon keeps the prosecution</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -146,8 +166,9 @@
       <ul class="seal-list judges-seal-list">
         {% for judge in judges %}
           <li class="person">
-            <span class="seal-person" aria-hidden="true">{{ judge.initials }}</span>
+            <span class="seal-person" aria-hidden="true">{{ figures.figure(judge.id, judge.initials) }}</span>
             <span class="person-name">{{ judge.name }}</span>
+            {% if judge.line %}<span class="role-line">{{ judge.line }}</span>{% endif %}
           </li>
         {% endfor %}
       </ul>

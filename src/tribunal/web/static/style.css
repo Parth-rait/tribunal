@@ -1201,8 +1201,8 @@ button:hover,
 .principle {
   margin: 0 0 0.85rem;
   font-family: var(--sans);
-  font-weight: 300;
-  font-size: 1.15rem;
+  font-weight: 400;
+  font-size: 1.2rem;
   line-height: 1.6;
   font-style: normal;
   text-transform: none;
@@ -1244,7 +1244,7 @@ button:hover,
 .claim-text {
   font-family: var(--sans);
   font-weight: 400;
-  font-size: 1.02rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
   text-transform: none;
 }
@@ -1600,11 +1600,16 @@ th {
 }
 
 .your-verdict-error {
+  display: none;
   padding: 0.5rem 0.65rem;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border-soft);
   border-radius: 0;
+}
+
+.your-verdict-error.is-shown {
+  display: block;
 }
 
 @media (max-width: 760px) {
@@ -1697,6 +1702,1944 @@ th {
   }
 }
 
+/* Turn 8: the courtroom, the workbench and the animals. */
+[hidden] {
+  display: none !important;
+}
+
+/* The phases rail and the clock. */
+.phases-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.25rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.phases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.phase {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.phase-label {
+  color: var(--text);
+}
+
+.phase-word {
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.phase-done .phase-word {
+  color: var(--accent);
+}
+
+.phase-working .phase-word {
+  color: var(--text);
+}
+
+.phase-failed .phase-word {
+  color: var(--muted);
+}
+
+.clock {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.clock [data-clock],
+.clock-static {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The keeper and its animal. */
+.keeper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.keeper .mascot {
+  display: block;
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+  transition: opacity 400ms ease;
+}
+
+.keeper-raven .mascot {
+  width: 104px;
+  height: 104px;
+}
+
+.keeper-caption {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: var(--muted);
+  text-align: center;
+  max-width: 11rem;
+}
+
+.raven-says {
+  margin: 0;
+  max-width: 22rem;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text);
+  text-align: center;
+}
+
+.raven-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.raven-strip .keeper .mascot {
+  width: 76px;
+  height: 76px;
+}
+
+.raven-strip .raven-says {
+  text-align: left;
+  max-width: 36rem;
+}
+
+.court-raven .raven-says {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 0.55rem;
+}
+
+/* The courtroom box. */
+.seals.courtroom {
+  margin: 1.25rem 0 2rem;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 50% 115%, var(--glow-soft) 0%, var(--surface) 55%, var(--bg) 100%);
+  box-shadow: inset 0 -1.2rem 2.4rem var(--glow-soft);
+}
+
+.court-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem) minmax(0, 1fr);
+  grid-template-areas:
+    "judges judges judges"
+    "defence raven prosecution";
+  gap: 1.25rem 1rem;
+  align-items: start;
+  padding: 1.25rem;
+}
+
+.court-judges {
+  grid-area: judges;
+}
+
+.court-defence {
+  grid-area: defence;
+}
+
+.court-raven {
+  grid-area: raven;
+}
+
+.court-prosecution {
+  grid-area: prosecution;
+}
+
+.court-judges .seal-group-label {
+  text-align: center;
+}
+
+.court-judges .seals-list {
+  justify-content: center;
+}
+
+.court-defence,
+.court-prosecution {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.court-defence .seal-group,
+.court-prosecution .seal-group {
+  width: 100%;
+}
+
+.court-defence .seals-list,
+.court-prosecution .seals-list {
+  justify-content: center;
+}
+
+.court-raven {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0 0.25rem;
+}
+
+.court-group .keeper .mascot {
+  max-width: 100%;
+}
+
+.seal-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.seal-link:hover .seal-name {
+  color: var(--accent);
+}
+
+.seal-link .seal-name {
+  color: var(--text);
+  transition: color 200ms ease;
+}
+
+/* The three small moving dots on a working seat. */
+.quill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 0.3rem;
+  height: 0.5rem;
+}
+
+.quill i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.6;
+  animation: quill-dot 1.2s ease-in-out infinite;
+}
+
+.quill i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.quill i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes quill-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* Decide first. */
+.decide-first {
+  margin: 1rem 0 1.5rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: transparent;
+}
+
+.decide-first-choice {
+  margin: 0 0 0.25rem;
+}
+
+.decide-first .note {
+  margin: 0;
+}
+
+/* Compact cards without an answer. */
+.role[data-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.role[data-compact] h3 {
+  margin: 0;
+}
+
+.role[data-compact] .role-meta,
+.role[data-compact] .role-state {
+  margin: 0;
+}
+
+.role[data-compact] .note,
+.role[data-compact] .failure {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0;
+}
+
+/* The workbench: views and sticky links. */
+.finished {
+  margin-top: 2rem;
+}
+
+.view {
+  margin: 1.25rem 0 2.4rem;
+}
+
+.view .seals {
+  margin: 0 0 1.8rem;
+}
+
+.view .your-verdict {
+  margin: 0;
+}
+
+.view-body {
+  min-width: 0;
+}
+
+.view h2[tabindex="-1"] {
+  scroll-margin-top: 4rem;
+}
+
+.role {
+  scroll-margin-top: 1.5rem;
+}
+
+.views {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem 1.25rem;
+  max-width: 100%;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.6rem 0;
+  overflow-x: auto;
+  background: var(--bg);
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  -webkit-overflow-scrolling: touch;
+}
+
+.views a {
+  flex: 0 0 auto;
+  padding: 0.2rem 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+
+.views a:hover {
+  color: var(--text);
+}
+
+.views a[aria-current="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.next-link {
+  margin-top: 1.1rem;
+}
+
+.notice {
+  margin: 0.5rem 0 1rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--accent);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* The sealed cover shown by the script when decide first is on. */
+.view-cover {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.view-cover.is-shown {
+  display: flex;
+}
+
+.cover-raven .mascot {
+  display: block;
+  width: 104px;
+  height: 104px;
+}
+
+.cover-sentence {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.25rem 0 0;
+}
+
+/* The arguments view: two columns facing each other. */
+.paper-picker {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.js-pick .paper-picker {
+  display: flex;
+}
+
+.paper-picker button {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.paper-picker button:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.paper-picker button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.argument-column {
+  min-width: 0;
+}
+
+/* The evidence view. */
+.evidence-intro {
+  margin-bottom: 1.1rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.evidence-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 0.6rem 1.25rem;
+  align-items: start;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.evidence-fact-text {
+  min-width: 0;
+}
+
+.evidence-fact-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  min-height: 2.1rem;
+  margin: 0 0 0.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.evidence-fact-body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.evidence-fact-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.evidence-use-group {
+  min-width: 0;
+}
+
+.evidence-seals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.evidence-seal-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.evidence-seal-used .evidence-seal-mark {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  opacity: 1;
+  box-shadow: 0 0 0.6rem var(--glow-soft);
+}
+
+.evidence-seal-unused .evidence-seal-mark {
+  border-style: dotted;
+}
+
+.evidence-fact-said {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.evidence-said {
+  margin: 0.15rem 0 0;
+}
+
+.evidence-none {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.evidence-said-role h4 {
+  margin-top: 0.75rem;
+}
+
+/* The record table scrolls sideways in its own box. */
+.record {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.record table {
+  min-width: 54rem;
+}
+
+/* The start page. */
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.start-raven {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1 1 18rem;
+  max-width: 30rem;
+}
+
+.start-raven .mascot {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+}
+
+.start-raven .raven-says {
+  text-align: left;
+  max-width: 24rem;
+}
+
+.people-side-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.people-keeper .mascot {
+  width: 64px;
+  height: 64px;
+}
+
+/* Animal states: asleep/awake, working, done and failed. */
+.mascot-asleep {
+  display: none;
+}
+
+.mascot-awake {
+  display: inline;
+}
+
+.mascot-smoke {
+  display: none;
+}
+
+.keeper-waiting .mascot-asleep {
+  display: inline;
+}
+
+.keeper-waiting .mascot-awake {
+  display: none;
+}
+
+.keeper-raven.keeper-waiting .mascot-asleep {
+  display: none;
+}
+
+.keeper-raven.keeper-waiting .mascot-awake {
+  display: inline;
+}
+
+.keeper-failed .mascot-asleep {
+  display: inline;
+}
+
+.keeper-failed .mascot-awake {
+  display: none;
+}
+
+.mascot-raven .mascot-wing-far,
+.mascot-raven .mascot-wing-near,
+.mascot-raven .mascot-scroll {
+  display: none;
+}
+
+.mascot-raven .mascot-wing-folded {
+  display: inline;
+}
+
+.keeper-flying .mascot-raven .mascot-wing-far,
+.keeper-flying .mascot-raven .mascot-wing-near,
+.keeper-flying .mascot-raven .mascot-scroll {
+  display: inline;
+}
+
+.keeper-flying .mascot-raven .mascot-wing-folded {
+  display: none;
+}
+
+.keeper-done .mascot {
+  filter: drop-shadow(0 0 0.55rem var(--glow-warm));
+}
+
+.keeper-failed .mascot {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.keeper-working .mascot-smoke {
+  display: inline;
+  animation: smoke-rise 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.keeper-working .mascot-tail {
+  animation: tail-wag 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+.mascot-wolf .mascot-tail {
+  transform-origin: 85% 80%;
+}
+
+.mascot-dragon .mascot-tail {
+  transform-origin: 15% 80%;
+}
+
+.keeper-working .mascot-head {
+  animation: head-look 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+}
+
+.keeper-waiting:not(.keeper-raven) .mascot {
+  animation: mascot-breathe 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.keeper-raven.keeper-waiting .mascot-head {
+  animation: raven-tilt 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 70% 80%;
+}
+
+.keeper-raven.keeper-flying .mascot {
+  animation: raven-drift 4.2s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.keeper-raven.keeper-flying .mascot-body {
+  animation: raven-bob 0.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.keeper-raven.keeper-flying .mascot-wing-far,
+.keeper-raven.keeper-flying .mascot-wing-near {
+  animation: wing-beat 0.42s ease-in-out infinite alternate;
+  transform-box: fill-box;
+}
+
+.keeper-raven.keeper-flying .mascot-wing-far {
+  transform-origin: 65% 65%;
+}
+
+.keeper-raven.keeper-flying .mascot-wing-near {
+  transform-origin: 55% 55%;
+}
+
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03, 0.98);
+  }
+}
+
+@keyframes tail-wag {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes head-look {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translateY(2px) scale(0.9);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-10px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes raven-tilt {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  80% {
+    transform: rotate(-7deg);
+  }
+  90% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes raven-drift {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes raven-bob {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes wing-beat {
+  from {
+    transform: rotate(-8deg) scaleY(0.96);
+  }
+  to {
+    transform: rotate(8deg) scaleY(1.04);
+  }
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.role[data-role-state="done"] {
+  animation: paper-in 420ms ease-out both;
+}
+
+.view .judges .role .verdict {
+  animation: verdict-in 200ms ease-out both;
+}
+
+.view .judges .role:nth-child(2) .verdict {
+  animation-delay: 140ms;
+}
+
+.view .judges .role:nth-child(3) .verdict {
+  animation-delay: 280ms;
+}
+
+@media (max-width: 760px) {
+  .court-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "judges"
+      "raven"
+      "defence"
+      "prosecution";
+    gap: 1rem;
+    padding: 0.85rem 0.65rem;
+  }
+
+  .evidence-fact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evidence-fact-uses {
+    grid-column: 1;
+  }
+
+  .start-raven {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .court-grid .seals-list > .seal {
+    width: 5.8rem;
+  }
+
+  .court-grid .seals-list {
+    gap: 0.6rem 0.4rem;
+  }
+
+  .views {
+    gap: 0.25rem 0.9rem;
+  }
+
+  .raven-strip .keeper .mascot {
+    width: 64px;
+    height: 64px;
+  }
+
+  .keeper .mascot {
+    width: 72px;
+    height: 72px;
+  }
+
+  .keeper-raven .mascot {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* Turn 8b: figures, papers that read easily, and less clutter. */
+.figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figure-eyes {
+  animation: figure-blink 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@keyframes figure-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes figure-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.seal-mark,
+.seal-person {
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 2px solid var(--border-soft);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.person .seal-person {
+  width: 4rem;
+  height: 4rem;
+}
+
+.court-grid .seal-mark {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.paper-filter .seal-mark,
+.paper-figure {
+  width: 4rem;
+  height: 4rem;
+}
+
+.evidence-seal-mark,
+.compare-figure {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.seal-waiting .seal-mark .figure {
+  opacity: 0.38;
+  filter: saturate(0.45);
+}
+
+.seal-working .seal-mark {
+  border-color: var(--accent);
+  box-shadow: 0 0 0.9rem 0.15rem var(--glow);
+  animation: figure-glow 3.6s ease-in-out infinite;
+}
+
+.seal-working .figure-head,
+.role[data-role-state="working"] .figure-head {
+  animation: figure-nod 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+
+@keyframes figure-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--glow-soft);
+  }
+  50% {
+    box-shadow: 0 0 1rem 0.2rem var(--glow);
+  }
+}
+
+.seal-done .seal-mark {
+  background: transparent;
+  border: 1px solid var(--text);
+  box-shadow: 0 0 0 1px var(--border-soft);
+}
+
+.seal-failed .seal-mark,
+.seal-not-run .seal-mark {
+  position: relative;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.seal-failed .seal-mark::after,
+.seal-not-run .seal-mark::after,
+.role[data-role-state="failed"] .paper-figure::after,
+.role[data-role-state="not run"] .paper-figure::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 2px;
+  background: var(--muted);
+  transform: rotate(-38deg);
+  pointer-events: none;
+}
+
+.role[data-role-state="waiting"] .paper-figure .figure {
+  opacity: 0.4;
+  filter: saturate(0.5);
+}
+
+.role[data-role-state="working"] .paper-figure {
+  border-color: var(--accent);
+  box-shadow: 0 0 0.9rem 0.15rem var(--glow);
+  animation: figure-glow 3.6s ease-in-out infinite;
+}
+
+.role[data-role-state="done"] .paper-figure {
+  border: 1px solid var(--border);
+  box-shadow: 0 0 0 2px #fbf8ee, 0 0 0 3px var(--border-soft);
+}
+
+.role[data-role-state="failed"] .paper-figure,
+.role[data-role-state="not run"] .paper-figure {
+  position: relative;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.evidence-seal-used .evidence-seal-mark {
+  background: transparent;
+  border: 1px solid var(--border);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.evidence-seal-used .evidence-seal-mark .figure {
+  opacity: 1;
+  filter: none;
+}
+
+.evidence-seal-unused .evidence-seal-mark {
+  border-style: dotted;
+  filter: grayscale(1);
+  opacity: 0.38;
+}
+
+.evidence-seal-unused .evidence-seal-mark .figure {
+  filter: grayscale(1);
+}
+
+/* Light paper for every readable card. */
+.role-advocate,
+.role-judge,
+.evidence-fact,
+.your-verdict,
+.steps-list li {
+  --text: #1d1915;
+  --muted: #655d53;
+  --border-soft: #ddd5c4;
+  --border: #8a8175;
+  --accent: #8a4b1c;
+  --focus: #8a4b1c;
+  --surface: #f3eddd;
+  --surface-raised: #ece4d0;
+  --bg: #fbf8ee;
+  background: #fbf8ee;
+  color: var(--text);
+  border: 0;
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: none;
+}
+
+.role-advocate,
+.role-judge {
+  border-top: 0;
+}
+
+/* The outer your-verdict view is the frame around the paper, not a second paper. */
+.view.your-verdict {
+  --text: #fbf8ee;
+  --muted: #bdb8ad;
+  --border-soft: #3d3731;
+  --border: #9d988e;
+  --accent: #e9b27c;
+  --focus: #e9b27c;
+  --surface: #17120e;
+  --surface-raised: #211a14;
+  --bg: #0f0b08;
+  background: transparent;
+  color: var(--text);
+  border-radius: 0;
+  padding: 0;
+}
+
+.role[data-role-state="waiting"],
+.role[data-role-state="working"] {
+  --text: #fbf8ee;
+  --muted: #bdb8ad;
+  --border-soft: #3d3731;
+  --border: #9d988e;
+  --accent: #e9b27c;
+  --focus: #e9b27c;
+  --surface: #17120e;
+  --surface-raised: #211a14;
+  --bg: #0f0b08;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  padding: 0.65rem 0 0;
+  background: transparent;
+  border-top: 0;
+  border-radius: 0;
+}
+
+.role[data-role-state="waiting"] .paper-head,
+.role[data-role-state="working"] .paper-head {
+  margin-bottom: 0;
+}
+
+.role[data-role-state="waiting"] .role-state,
+.role[data-role-state="working"] .role-state {
+  margin: 0;
+  flex-basis: 100%;
+}
+
+.role[data-role-state="waiting"] .paper-figure,
+.role[data-role-state="working"] .paper-figure {
+  background: #17120e;
+}
+
+.paper-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  min-width: 0;
+}
+
+.paper-title {
+  min-width: 0;
+}
+
+.paper-title h3 {
+  margin: 0 0 0.2rem;
+}
+
+.role-line {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.role h4,
+.evidence-fact h4,
+.your-verdict h4 {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  margin: 2rem 0 0.75rem;
+}
+
+.role .voice,
+.role .claims {
+  max-width: 62ch;
+}
+
+.role .voice,
+.role .position,
+.role .claim-text,
+.role .closing,
+.role .exchange p,
+.evidence-fact-body,
+.evidence-said-claim {
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.role .position,
+.role .principle,
+.opening-paragraph {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.role .claims {
+  margin: 0.5rem 0 1.5rem;
+  padding-left: 1.25rem;
+}
+
+.role .claims li {
+  margin-bottom: 1.25rem;
+}
+
+.claim-lead {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.claim-rest {
+  font-weight: 400;
+}
+
+.role .exchange {
+  margin: 0.5rem 0 1.25rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--border-soft);
+}
+
+.role .exchange h4 {
+  margin-top: 0.75rem;
+}
+
+.tag,
+.role .tag {
+  color: var(--accent);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  border: 0;
+  padding: 0;
+}
+
+.role .assumption,
+.assumption {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.role .role-state {
+  margin: 1.5rem 0 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.role .failure {
+  margin-top: 0.75rem;
+}
+
+/* Headings, words and links of the workbench. */
+body:has(.view.rulings) main {
+  max-width: 76rem;
+}
+
+.view h2[tabindex="-1"],
+.view .your-verdict h2 {
+  margin-top: 4rem;
+  text-align: center;
+}
+
+.view-sentence {
+  margin: 0 auto 2.5rem;
+  max-width: 44rem;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.views a {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.views a[aria-current="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.judges {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.judges > .role,
+.judges > .role + .role {
+  padding: 2rem;
+  border: 0;
+}
+
+@media (min-width: 1000px) {
+  .judges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sides {
+  gap: 1.25rem;
+}
+
+.advocates-pair {
+  gap: 1.25rem;
+}
+
+.view .your-verdict {
+  max-width: none;
+}
+
+.run-head {
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.run-head h1 {
+  margin-bottom: 0.35rem;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.run-head .question-first {
+  max-width: 52rem;
+  margin: 0 auto;
+  font-size: 2rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.run-head .question-rest {
+  margin: 0.5rem auto 0;
+  max-width: 52rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.run-version {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.run-complete-note {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.phases-row {
+  justify-content: center;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.phases {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.phase {
+  align-items: center;
+}
+
+.phase-mark {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.phase-done .phase-mark {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.phase-working .phase-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0.45rem var(--glow);
+  animation: figure-glow 3.6s ease-in-out infinite;
+}
+
+.phase-failed .phase-mark {
+  background: var(--muted);
+  border-color: var(--muted);
+}
+
+.phase-done .phase-word,
+.phase-working .phase-word,
+.phase-failed .phase-word {
+  color: inherit;
+}
+
+.seat-state {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.seals.courtroom {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.court-grid {
+  padding: 0.9rem 1rem;
+  gap: 0.75rem 1rem;
+}
+
+.court-defense,
+.court-prosecution {
+  gap: 0.5rem;
+}
+
+.raven-says {
+  position: relative;
+  max-width: 24rem;
+  padding: 0.85rem 1.1rem;
+  color: #1d1915;
+  background: #fbf8ee;
+  border-radius: 18px;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.raven-says::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 2rem;
+  border: 10px solid transparent;
+  border-top: 0;
+  border-bottom-color: #fbf8ee;
+}
+
+.raven-strip .raven-says {
+  max-width: 38rem;
+}
+
+.raven-strip .raven-says::before {
+  top: 50%;
+  left: -9px;
+  transform: translateY(-50%);
+  border: 10px solid transparent;
+  border-left: 0;
+  border-right-color: #fbf8ee;
+}
+
+.court-raven .raven-says {
+  border-top: 0;
+  padding-top: 0.85rem;
+  text-align: left;
+}
+
+.decide-first {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.decide-first .choice {
+  justify-content: center;
+  align-items: center;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+
+.decide-first-choice {
+  justify-content: center;
+  flex-wrap: nowrap;
+  margin: 0 0 0.25rem;
+}
+
+.decide-first .note {
+  margin: 0;
+}
+
+.evidence-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.evidence-fact {
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 2rem;
+  border-top: 0;
+}
+
+.evidence-fact-number {
+  color: var(--accent);
+  border-color: var(--border-soft);
+}
+
+.evidence-fact-body {
+  margin: 0;
+  color: var(--text);
+}
+
+.evidence-fact-uses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.evidence-use-group {
+  width: 100%;
+  min-width: 0;
+}
+
+.evidence-seals {
+  gap: 0.5rem;
+  justify-content: flex-start;
+}
+
+.evidence-seal {
+  gap: 0.2rem;
+}
+
+.evidence-said-role {
+  margin-top: 1rem;
+}
+
+.evidence-said-role h4 {
+  margin: 0 0 0.35rem;
+}
+
+.evidence-said-claim {
+  margin: 0 0 0.45rem;
+  color: var(--text);
+}
+
+.evidence-none {
+  color: var(--muted);
+}
+
+details > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: "\25B8";
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+details[open] > summary::before {
+  content: "\25BE";
+}
+
+.more > summary,
+.evidence-said > summary {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.evidence-fact-said .evidence-said-claim {
+  max-width: 62ch;
+}
+
+/* The start page gets the same air. */
+.steps-list li {
+  padding: 2rem;
+}
+
+.steps-list h3 {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.steps-list p {
+  color: var(--muted);
+}
+
+.person {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.person .role-line {
+  max-width: 20rem;
+  text-align: center;
+}
+
+.seal-list {
+  align-items: flex-start;
+}
+
+.people-side-body {
+  align-items: flex-start;
+}
+
+@media (max-width: 760px) {
+  .role-advocate,
+  .role-judge,
+  .evidence-fact,
+  .your-verdict,
+  .steps-list li {
+    padding: 1.25rem;
+  }
+
+  .judges > .role,
+  .judges > .role + .role {
+    padding: 1.25rem;
+  }
+
+  .evidence-fact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evidence-fact-uses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 700px) {
+  .run-head .question-first {
+    font-size: 1.7rem;
+  }
+
+  .run-head .question-rest {
+    font-size: 0.95rem;
+  }
+
+  .court-grid {
+    gap: 0.5rem 1rem;
+    padding: 0.65rem 0.9rem;
+  }
+
+  .court-grid .keeper .mascot {
+    width: 68px;
+    height: 68px;
+  }
+
+  .court-grid .keeper-raven .mascot {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+/* ---- Last polish: calmer spacing, even tops, the whole courtroom on one screen ---- */
+.working .phases-row { margin-top: 0; }
+section.working,
+section.finished { margin-top: 1.5rem; }
+
+.seals.courtroom { margin: 1rem 0 1.5rem; }
+
+.court-group .seal-group-label { text-align: center; }
+
+.court-group .seals-list { justify-content: center; }
+
+.court-raven .raven-says { text-align: center; }
+
+.court-raven .raven-says::before { left: calc(50% - 0.5rem); }
+
+.working > h2 { margin-top: 3rem; text-align: center; }
+
+.working .sides h3 { text-align: center; }
+
+.working .run-state { display: block; margin: 0 0 0.9rem; text-align: center; }
+
+.raven-strip { justify-content: center; border: 0; padding-block: 0.5rem; }
+
+.views { justify-content: center; }
+
+.view-sentence,
+.evidence-intro { margin: 0 auto 2.5rem; text-align: center; }
+
+.evidence-intro { max-width: none; }
+
+/* Three rulings whose verdicts start on one line. */
+@media (min-width: 1000px) {
+  .judges .paper-head { min-height: 7.25rem; align-items: center; }
+}
+
+.view .judges .role .verdict { margin: 1.25rem 0 0.75rem; }
+
+.claims .tags { margin: 0.5rem 0 0; }
+
+.claims .tag { padding-left: 0; }
+
+.claims .evidence-row { margin-top: 0.5rem; }
+
+/* The numbers of the facts are small round buttons, without the triangle of the other folds. */
+.evidence > summary {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence > summary::before,
+.evidence > summary::after { content: none; }
+
+.evidence > summary::-webkit-details-marker { display: none; }
+
+.evidence-fact { padding-bottom: 1rem; }
+
+.evidence-fact .evidence-said,
+.evidence-fact .evidence-fact-said { margin-bottom: 0; }
+
+.evidence-fact .evidence-said > summary { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 500; color: var(--text); }
+
+.view .actions,
+.view .compare-link { margin: 4rem 0 0; text-align: center; }
+
+.view .actions h2,
+.view .compare-link h2 { font-size: 1.6rem; }
+
+.next-link { margin-top: 3rem; text-align: center; }
+
+.paper-picker { justify-content: center; }
+
+.argument-column > h3 { text-align: center; }
+
+.paper-picker button { border-radius: 999px; }
+
+.section-title,
+#begin-title { text-align: center; }
+
+.story-note { text-align: center; }
+
+.judges-seal-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+
+.judges-seal-list .person { text-align: center; }
+
+.people h3,
+.people h4 { text-align: center; }
+
+.people .seal-list,
+.people-side-body { justify-content: center; }
+
+@media (max-width: 760px) {
+  .judges-seal-list { grid-template-columns: 1fr; }
+
+  .views { justify-content: flex-start; }
+}
+
+.view,
+.view h2[tabindex="-1"],
+.role { scroll-margin-top: 5rem; }
+
+.evidence-view .evidence-intro,
+p.evidence-intro { padding: 0; margin: 0 auto 2.5rem; }
+
+details.evidence > summary::before,
+details.evidence[open] > summary::before { content: none; display: none; }
+
+.courtroom .seal-waiting .seal-mark { opacity: 0.6; }
+
+.courtroom .seals-list > .seal { width: 7.5rem; }
+
+.evidence-fact-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+
+.view .view-sentence { max-width: none; margin: 0 auto 2.5rem; padding: 0; text-align: center; }
+
+@media (max-width: 760px) {
+  .run-head .question-first { font-size: 1.5rem; }
+
+  .courtroom .seals-list { gap: 0.5rem; }
+
+  .courtroom .seals-list > .seal { width: 6.2rem; }
+
+  .courtroom .seal-mark { width: 4.5rem; height: 4.5rem; }
+
+  .raven-strip .raven-says { text-align: center; }
+
+  .raven-strip .raven-says::before { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1709,5 +3652,13 @@ th {
   .ember {
     animation: none !important;
     opacity: 0.75;
+  }
+
+  .role,
+  .role[data-role-state="done"],
+  .role .voice,
+  .view .judges .role .verdict {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

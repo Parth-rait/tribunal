@@ -337,6 +337,7 @@ def create_app(
             {
                 "page": page,
                 "status_url": f"/runs/{run.id}/status",
+                "status_only": True,
             },
         )
 

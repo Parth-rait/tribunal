@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui %}
+{% import "_figures.html" as figures %}
 
 {% block title %}Compare the two hearings - The Tribunal{% endblock %}
 
@@ -29,6 +30,7 @@
         {% for cell in row.cells %}
           <div class="compare-cell" data-compare-version="{{ cell.version }}" data-compare-role="{{ cell.id }}">
             <p class="compare-cell-head">
+              <span class="seal-mark compare-figure" aria-hidden="true">{{ figures.figure(cell.id, cell.initials) }}</span>
               <span class="compare-version">Version {{ cell.version }}</span>
               <span class="compare-model">Model: {{ cell.model }}</span>
             </p>
@@ -68,6 +70,7 @@
         {% for cell in row.cells %}
           <div class="compare-cell" data-compare-version="{{ cell.version }}" data-compare-role="{{ cell.id }}">
             <p class="compare-cell-head">
+              <span class="seal-mark compare-figure" aria-hidden="true">{{ figures.figure(cell.id, cell.initials) }}</span>
               <span class="compare-version">Version {{ cell.version }}</span>
               <span class="compare-model">Model: {{ cell.model }}</span>
             </p>

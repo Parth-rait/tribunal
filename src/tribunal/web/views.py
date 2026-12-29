@@ -10,12 +10,21 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from ..compare import COMPARISON_SENTENCE
+from ..compare import COMPARISON_SENTENCE, join_words
 from ..roles import Roles
 from ..runs import Run
 from ..settings import Settings
 
 SIDE_LABELS = {"defence": "Defence", "prosecution": "Prosecution"}
+JUDGE_LINES = {
+    "judge-a": "After Kant. Asks: could everyone follow the rule behind this act?",
+    "judge-b": "After Mill. Asks: what was likely to happen to people, either way?",
+    "judge-c": "After Arendt. Asks: was power shared here, or replaced by violence?",
+}
+ADVOCATE_LINES = {
+    "defence": "For the defence",
+    "prosecution": "For the prosecution",
+}
 _INLINE = re.compile(
     r"(\*\*.+?\*\*|\*[^*\n]+?\*|\[F\d+\])",
     re.DOTALL,
@@ -177,12 +186,28 @@ def _evidence_index(snapshot: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     return index
 
 
+def split_lead_rest(text: str) -> tuple[str, str]:
+    """Split after the first sentence end, keeping the original text whole."""
+    for index, char in enumerate(text):
+        if char in ".!?" and index + 2 < len(text):
+            if text[index + 1] == " " and text[index + 2].isupper():
+                lead = text[: index + 1]
+                if len(lead) >= 20:
+                    return lead, text[index + 1 :]
+                return "", text
+    return "", text
+
+
 def _claim_view(
     raw: Any, text_key: str, evidence_index: Mapping[str, Mapping[str, Any]]
 ) -> dict[str, Any]:
     if not isinstance(raw, Mapping):
+        text = str(raw) if raw is not None else ""
+        lead, rest = split_lead_rest(text)
         return {
-            "text": str(raw) if raw is not None else "",
+            "text": text,
+            "lead": lead,
+            "rest": rest,
             "kind": "unknown",
             "show_kind": True,
             "assumption": None,
@@ -220,8 +245,11 @@ def _claim_view(
                 evidence.append(dict(found))
                 if not found.get("is_event"):
                     all_events = False
+    lead, rest = split_lead_rest(text)
     return {
         "text": text,
+        "lead": lead,
+        "rest": rest,
         "kind": kind,
         "show_kind": kind != "fact",
         "assumption": assumption,
@@ -241,9 +269,13 @@ def _state_view(entry: Any) -> dict[str, Any]:
             "failure_reason": None,
             "answer": None,
         }
-    state = entry.state if isinstance(entry.state, str) else "unknown"
-    changed = entry.changed_at if isinstance(entry.changed_at, (int, float)) else None
-    reason = entry.failure_reason if isinstance(entry.failure_reason, str) else None
+    raw_state = getattr(entry, "state", None)
+    state = raw_state if isinstance(raw_state, str) else "unknown"
+    raw_changed = getattr(entry, "changed_at", None)
+    changed = raw_changed if isinstance(raw_changed, (int, float)) else None
+    raw_reason = getattr(entry, "failure_reason", None)
+    reason = raw_reason if isinstance(raw_reason, str) else None
+    raw_answer = getattr(entry, "answer", None)
     return {
         "state": state,
         "state_label": state,
@@ -251,7 +283,7 @@ def _state_view(entry: Any) -> dict[str, Any]:
         "changed_text": format_time(changed),
         "changed_iso": _iso_time(changed),
         "failure_reason": reason,
-        "answer": entry.answer if isinstance(entry.answer, Mapping) else None,
+        "answer": raw_answer if isinstance(raw_answer, Mapping) else None,
     }
 
 
@@ -359,7 +391,10 @@ def _record_view(run: Run) -> dict[str, Any]:
 
 
 def _is_course_sheet(run: Run, settings: Settings) -> bool:
-    sheet = run.snapshot.get("sheet")
+    snapshot = getattr(run, "snapshot", None)
+    if not isinstance(snapshot, Mapping):
+        return False
+    sheet = snapshot.get("sheet")
     if not isinstance(sheet, Mapping):
         return False
     case_id = sheet.get("case_id")
@@ -379,17 +414,358 @@ def _version_label(version: int, settings: Settings) -> str:
         return f"Version {version}"
 
 
+def _phase_state_for_sheet() -> str:
+    return "done"
+
+
+def _argue_phase_state(states: tuple[str, ...]) -> str:
+    if states and all(state == "done" for state in states):
+        return "done"
+    if any(state == "failed" for state in states):
+        return "failed"
+    return "working"
+
+
+def _rule_phase_state(states: tuple[str, ...]) -> str:
+    if states and all(state == "done" for state in states):
+        return "done"
+    if any(state in ("failed", "not run") for state in states):
+        return "failed"
+    if any(state == "working" for state in states):
+        return "working"
+    return "waiting"
+
+
+def _decide_phase_state(run_state: Any) -> str:
+    if run_state in ("complete", "incomplete"):
+        return "working"
+    return "waiting"
+
+
+def _phases(
+    run_state: Any,
+    advocate_states: tuple[str, ...],
+    judge_states: tuple[str, ...],
+) -> tuple[dict[str, str], ...]:
+    return (
+        {"id": "sheet", "label": "Sheet read", "state": _phase_state_for_sheet()},
+        {
+            "id": "argue",
+            "label": "Four argue",
+            "state": _argue_phase_state(advocate_states),
+        },
+        {
+            "id": "rule",
+            "label": "Three rule alone",
+            "state": _rule_phase_state(judge_states),
+        },
+        {"id": "decide", "label": "You decide", "state": _decide_phase_state(run_state)},
+    )
+
+
+def _side_mascot_state(states: tuple[str, ...]) -> str:
+    """One rule for both the wolf and the dragon."""
+    if any(state in ("failed", "not run") for state in states):
+        return "failed"
+    if states and all(state == "done" for state in states):
+        return "done"
+    if any(state == "working" for state in states):
+        return "working"
+    return "waiting"
+
+
+def _raven_state(run_state: Any) -> str:
+    if run_state == "arguing":
+        return "waiting"
+    if run_state == "judging":
+        return "flying"
+    if run_state == "complete":
+        return "done"
+    if run_state in ("incomplete", "failed"):
+        return "failed"
+    return "waiting"
+
+
+def _short_judge_name(name: str) -> str:
+    before = name.split(":", 1)[0].strip()
+    return before or name
+
+
+def _joined(names: list[str]) -> str:
+    return join_words(tuple(names))
+
+
+def _has_or_have(names: list[str]) -> str:
+    return "has" if len(names) == 1 else "have"
+
+
+def _is_or_are(names: list[str]) -> str:
+    return "is" if len(names) == 1 else "are"
+
+
+def _finished_sentence(names: list[str], done_word: str, rest: list[str], rest_word: str) -> str:
+    first = (
+        f"{_joined(names)} {_has_or_have(names)} {done_word}"
+        if done_word
+        else ""
+    )
+    if rest:
+        second = f"{_joined(rest)} {_is_or_are(rest)} {rest_word}"
+        if first:
+            return f"{first}. {second}."
+        return f"{second}."
+    return f"{first}." if first else ""
+
+
+def _raven_says(
+    run_state: Any,
+    advocates: list[dict[str, Any]],
+    judges: list[dict[str, Any]],
+) -> str:
+    if run_state == "arguing":
+        done = [item["name"] for item in advocates if item["state"] == "done"]
+        unable = [
+            item["name"]
+            for item in advocates
+            if item["state"] in ("failed", "not run")
+        ]
+        writing = [
+            item["name"]
+            for item in advocates
+            if item["state"] not in ("done", "failed", "not run")
+        ]
+        if not done and not unable:
+            return "All four are writing. I wait for their papers."
+        if done:
+            paper = "a paper" if len(done) == 1 else "their papers"
+            first = f"{_joined(done)} {_has_or_have(done)} handed in {paper}."
+            parts: list[str] = []
+            if unable:
+                parts.append(f"{_joined(unable)} could not finish")
+            if writing:
+                verb = "is" if len(writing) == 1 else "are"
+                tail = f"{_joined(writing)} {verb} still writing"
+                if parts:
+                    parts.append(tail)
+                    return f"{first} {', and '.join(parts)}."
+                return f"{first} {tail}."
+            if unable:
+                return f"{first} {_joined(unable)} could not finish."
+            return first
+        if writing:
+            return (
+                f"{_joined(unable)} could not finish. "
+                f"{_joined(writing)} {_is_or_are(writing)} still writing."
+            )
+        return f"{_joined(unable)} could not finish."
+
+    if run_state == "judging":
+        done = [
+            _short_judge_name(item["name"])
+            for item in judges
+            if item["state"] == "done"
+        ]
+        unable = [
+            _short_judge_name(item["name"])
+            for item in judges
+            if item["state"] in ("failed", "not run")
+        ]
+        thinking = [
+            _short_judge_name(item["name"])
+            for item in judges
+            if item["state"] not in ("done", "failed", "not run")
+        ]
+        if not done and not unable:
+            return (
+                "I have carried all four papers to the bench. "
+                "Each judge reads them alone."
+            )
+        if done:
+            first = f"{_joined(done)} {_has_or_have(done)} ruled."
+            parts = []
+            if unable:
+                parts.append(f"{_joined(unable)} could not rule")
+            if thinking:
+                verb = "is" if len(thinking) == 1 else "are"
+                tail = f"{_joined(thinking)} {verb} still thinking"
+                if parts:
+                    parts.append(tail)
+                    return f"{first} {', and '.join(parts)}."
+                return f"{first} {tail}."
+            if unable:
+                return f"{first} {_joined(unable)} could not rule."
+            return first
+        if thinking:
+            return (
+                f"{_joined(unable)} could not rule. "
+                f"{_joined(thinking)} {_is_or_are(thinking)} still thinking."
+            )
+        return f"{_joined(unable)} could not rule."
+
+    if run_state == "complete":
+        return "All three have ruled, each alone. Now it is your turn."
+    if run_state == "incomplete":
+        return "Not every seat could finish. What is missing is marked in its place."
+    return "This hearing could not be finished. Each place says what happened."
+
+
+def _claim_pairs(view: Mapping[str, Any], kind: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """The claims of a done role, each with the evidence numbers it names."""
+    if view.get("state") != "done":
+        return ()
+    answer = view.get("answer")
+    if not isinstance(answer, Mapping):
+        return ()
+    raw_items = answer.get("points" if kind == "advocate" else "reasons")
+    if not isinstance(raw_items, (list, tuple)):
+        return ()
+    pairs: list[tuple[str, tuple[str, ...]]] = []
+    for item in raw_items:
+        if not isinstance(item, Mapping):
+            continue
+        text = item.get("text")
+        if not isinstance(text, str):
+            continue
+        numbers: list[str] = []
+        raw_evidence = item.get("evidence")
+        if isinstance(raw_evidence, (list, tuple)):
+            for event in raw_evidence:
+                if isinstance(event, Mapping):
+                    number = event.get("number")
+                    if isinstance(number, str):
+                        numbers.append(number)
+        pairs.append((text, tuple(numbers)))
+    return tuple(pairs)
+
+
+def _evidence_rows(
+    run: Run,
+    roles: Roles,
+    advocates: list[dict[str, Any]],
+    judges: list[dict[str, Any]],
+) -> tuple[dict[str, Any], ...]:
+    raw_snapshot = getattr(run, "snapshot", None)
+    snapshot = raw_snapshot if isinstance(raw_snapshot, Mapping) else {}
+    views_by_id: dict[str, tuple[str, dict[str, Any]]] = {}
+    for item in advocates:
+        views_by_id[item["id"]] = ("advocate", item)
+    for item in judges:
+        views_by_id[item["id"]] = ("judge", item)
+    ordered: list[tuple[str, str, str, str, tuple[tuple[str, tuple[str, ...]], ...]]] = []
+    ordered_advocates = [
+        advocate for side in ("defence", "prosecution")
+        for advocate in roles.advocates
+        if advocate.side == side
+    ]
+    for advocate in ordered_advocates:
+        view = views_by_id.get(advocate.id, ("advocate", {}))[1]
+        ordered.append(
+            (
+                advocate.id,
+                advocate.name,
+                "advocate",
+                view.get("state", "unknown"),
+                _claim_pairs(view, "advocate"),
+            )
+        )
+    for judge in roles.judges:
+        view = views_by_id.get(judge.id, ("judge", {}))[1]
+        ordered.append(
+            (
+                judge.id,
+                _short_judge_name(judge.name),
+                "judge",
+                view.get("state", "unknown"),
+                _claim_pairs(view, "judge"),
+            )
+        )
+
+    def make_uses(number: str) -> tuple[dict[str, Any], ...]:
+        uses: list[dict[str, Any]] = []
+        for role_id, name, kind, _state, pairs in ordered:
+            matching = tuple(text for text, numbers in pairs if number in numbers)
+            uses.append(
+                {
+                    "role_id": role_id,
+                    "name": name,
+                    "initials": initials(name),
+                    "kind": kind,
+                    "used": bool(matching),
+                    "claims": matching,
+                }
+            )
+        return tuple(uses)
+
+    rows: list[dict[str, Any]] = []
+    sheet = snapshot.get("sheet")
+    facts = sheet.get("agreed_facts") if isinstance(sheet, Mapping) else None
+    if isinstance(facts, list):
+        for index, fact in enumerate(facts, start=1):
+            number = f"F{index}"
+            rows.append(
+                {
+                    "number": number,
+                    "text": fact if isinstance(fact, str) else str(fact),
+                    "uses": make_uses(number),
+                }
+            )
+    events = snapshot.get("approved_events")
+    if isinstance(events, list):
+        for event in events:
+            if not isinstance(event, Mapping):
+                continue
+            event_id = event.get("id")
+            if not (isinstance(event_id, str) and event_id.strip()):
+                continue
+            text = event.get("text")
+            rows.append(
+                {
+                    "number": event_id,
+                    "text": text if isinstance(text, str) else "",
+                    "uses": make_uses(event_id),
+                }
+            )
+    return tuple(rows)
+
+
+def _format_duration(seconds: float) -> str:
+    total = max(0, int(seconds))
+    return f"{total // 60}:{total % 60:02d}"
+
+
+def _court_time(run: Run) -> str | None:
+    started = getattr(run, "started_at", None)
+    finished = getattr(run, "finished_at", None)
+    if not isinstance(started, (int, float)) or isinstance(started, bool):
+        return None
+    if not isinstance(finished, (int, float)) or isinstance(finished, bool):
+        return None
+    try:
+        start_value = float(started)
+        end_value = float(finished)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(start_value) or not math.isfinite(end_value):
+        return None
+    return _format_duration(end_value - start_value)
+
+
 def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
     """Build one run's page from the run and from the settings for names."""
     roles: Roles = settings.roles
-    evidence_index = _evidence_index(run.snapshot)
+    snapshot = run.snapshot if isinstance(run.snapshot, Mapping) else {}
+    evidence_index = _evidence_index(snapshot)
+    role_entries = run.roles if isinstance(run.roles, Mapping) else {}
     advocates: list[dict[str, Any]] = []
     for advocate in roles.advocates:
-        view = _state_view(run.roles.get(advocate.id))
+        view = _state_view(role_entries.get(advocate.id))
         view.update(
             {
                 "id": advocate.id,
                 "name": advocate.name,
+                "kind": "advocate",
+                "initials": initials(advocate.name),
+                "line": ADVOCATE_LINES.get(advocate.side, ""),
                 "side": advocate.side,
                 "side_label": SIDE_LABELS.get(advocate.side, advocate.side),
                 "answer": _advocate_answer(view["answer"], evidence_index),
@@ -398,18 +774,21 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
         advocates.append(view)
     judges: list[dict[str, Any]] = []
     for judge in roles.judges:
-        view = _state_view(run.roles.get(judge.id))
+        view = _state_view(role_entries.get(judge.id))
         view.update(
             {
                 "id": judge.id,
                 "name": judge.name,
+                "kind": "judge",
+                "initials": initials(judge.name),
+                "line": JUDGE_LINES.get(judge.id, ""),
                 "answer": _judge_answer(view["answer"], evidence_index),
             }
         )
         judges.append(view)
     defence = [item for item in advocates if item["side"] == "defence"]
     prosecution = [item for item in advocates if item["side"] == "prosecution"]
-    sheet = run.snapshot.get("sheet")
+    sheet = snapshot.get("sheet")
     question = sheet.get("question") if isinstance(sheet, Mapping) else None
     question_text = question if isinstance(question, str) else ""
     question_first, question_rest = split_question(question_text)
@@ -417,7 +796,8 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
         return {
             "id": item["id"],
             "name": item["name"],
-            "initials": initials(item["name"]),
+            "kind": item.get("kind", ""),
+            "initials": item.get("initials") or initials(item["name"]),
             "state": item["state"],
             "state_label": item["state_label"],
         }
@@ -444,7 +824,24 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
         for group in seal_groups
         for seal in group["seals"]
     )
-    is_working = run.state in ("arguing", "judging")
+    run_state = run.state if isinstance(run.state, str) else "unknown"
+    advocate_states = tuple(item["state"] for item in advocates)
+    judge_states = tuple(item["state"] for item in judges)
+    mascots = {
+        "wolf": _side_mascot_state(
+            tuple(item["state"] for item in defence)
+        ),
+        "dragon": _side_mascot_state(
+            tuple(item["state"] for item in prosecution)
+        ),
+        "raven": _raven_state(run_state),
+    }
+    phases = _phases(run_state, advocate_states, judge_states)
+    raven_says = _raven_says(run_state, [*defence, *prosecution], judges)
+    evidence_rows = _evidence_rows(run, roles, advocates, judges)
+    court_time = _court_time(run)
+    hearing_note = "A hearing is usually about a minute, at most 10."
+    is_working = run_state in ("arguing", "judging")
     speaking = [
         item["name"]
         for item in (*advocates, *judges)
@@ -463,6 +860,7 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
     )
     return {
         "run": run,
+        "run_state": run_state,
         "is_working": is_working,
         "version": run.version,
         "version_label": _version_label(run.version, settings),
@@ -476,6 +874,12 @@ def build_run_page(run: Run, settings: Settings) -> dict[str, Any]:
         "seals": seals,
         "seal_groups": seal_groups,
         "speaking_sentence": speaking_sentence,
+        "hearing_note": hearing_note,
+        "phases": phases,
+        "mascots": mascots,
+        "raven_says": raven_says,
+        "evidence_rows": evidence_rows,
+        "court_time": court_time,
         "record": _record_view(run),
         "is_course_sheet": _is_course_sheet(run, settings),
     }
@@ -530,6 +934,7 @@ def _comparison_cell(
     return {
         "id": role.id,
         "name": role.name,
+        "initials": initials(role.name),
         "kind": kind,
         "version": run.version,
         "model": model,
@@ -599,7 +1004,12 @@ def _people_view(roles: Roles) -> dict[str, Any]:
             a for a in advocates if a["side"] == "prosecution"
         ),
         "judges": tuple(
-            {"id": judge.id, "name": judge.name, "initials": initials(judge.name)}
+            {
+                "id": judge.id,
+                "name": judge.name,
+                "initials": initials(judge.name),
+                "line": JUDGE_LINES.get(judge.id, ""),
+            }
             for judge in roles.judges
         ),
     }

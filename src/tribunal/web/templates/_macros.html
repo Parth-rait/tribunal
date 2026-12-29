@@ -1,3 +1,4 @@
+{% import "_figures.html" as figures %}
 {% macro sound_button(extra_class="") -%}
 <button class="sound caps{% if extra_class %} {{ extra_class }}{% endif %}" type="button" data-sound-toggle aria-pressed="true"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-sound-label>Sound [on]</span></button>
 {%- endmacro %}
@@ -26,25 +27,68 @@
 </div>
 {% endmacro %}
 
-{% macro time_tag(iso, text) -%}
-{%- if iso -%}<time datetime="{{ iso }}">{{ text }}</time>
+{% macro time_tag(iso, text, with_date=false) -%}
+{%- if iso -%}<time datetime="{{ iso }}"{% if with_date %} data-with-date{% endif %}>{{ text }}</time>
 {%- else -%}<span class="unknown-time">{{ text }}</span>
 {%- endif -%}
 {%- endmacro %}
 
+{% macro phases_rail(phases, prefix="") %}
+<ol class="phases" aria-label="Where the hearing is">
+  {% for phase in phases %}
+    <li class="phase phase-{{ phase.state }}" data-role-id="{{ prefix }}phase-{{ phase.id }}" data-role-state="{{ phase.state }}">
+      <span class="phase-mark" aria-hidden="true"></span>
+      <span class="phase-label">{{ phase.label }}</span>
+      {% if phase.state == "failed" %}
+        <span class="phase-word">failed</span>
+      {% else %}
+        <span class="visually-hidden">{% if phase.state == "done" %}done{% elif phase.state == "working" %}now{% else %}next{% endif %}</span>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro seal_group(group, prefix="", linked=False) %}
+<div class="seal-group">
+  <h3 class="seal-group-label">{{ group.label }}</h3>
+  <ol class="seals-list">
+    {% for seal in group.seals %}
+      <li class="seal seal-{{ seal.state|replace(' ', '-') }}" data-role-id="{{ prefix }}seal-{{ seal.id }}" data-role-state="{{ seal.state }}">
+        {% if linked %}
+          <a class="seal-link" href="#{{ prefix }}paper-{{ seal.id }}">
+            <span class="seal-mark" aria-hidden="true">{{ figures.figure(seal.id, seal.initials) }}</span>
+            <span class="seal-name">{{ seal.name }}</span>
+          </a>
+          <span class="seal-state seat-state" aria-hidden="true">{% if seal.state == "working" %}{% if seal.kind == "judge" %}thinking{% else %}writing{% endif %}{% else %}{{ seal.state }}{% endif %}</span>
+          <span class="visually-hidden">State: {{ seal.state }}</span>
+        {% else %}
+          <span class="seal-mark" aria-hidden="true">{{ figures.figure(seal.id, seal.initials) }}</span>
+          <span class="seal-name">{{ seal.name }}</span>
+          <span class="seal-state">State: <span class="state-label">{{ seal.state }}</span></span>
+        {% endif %}
+        {% if seal.state == "working" %}
+          <span class="quill" aria-hidden="true"><i></i><i></i><i></i></span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endmacro %}
+
 {% macro claim(item) %}
 <li>
-  <span class="claim-text">{{ item.text }}</span>
+  <p class="claim-text">{% if item.lead %}<span class="claim-lead">{{ item.lead }}</span><span class="claim-rest">{{ item.rest }}</span>{% else %}{{ item.text }}{% endif %}</p>
   {% if item.show_kind or item.series_only %}
-    <span class="tags">
+    <p class="tags">
       {% if item.show_kind %}<span class="tag">{{ item.kind }}</span>{% endif %}
       {% if item.series_only %}<span class="tag">based only on the series</span>{% endif %}
-    </span>
+    </p>
   {% endif %}
   {% if item.kind == "prediction" %}
-    <p class="assumption">Assumption: {{ item.assumption if item.assumption is not none else "unknown" }}</p>
+    <p class="assumption">This assumes: {{ item.assumption if item.assumption is not none else "unknown" }}</p>
   {% elif item.assumption is not none %}
-    <p class="assumption">Assumption: {{ item.assumption }}</p>
+    <p class="assumption">This assumes: {{ item.assumption }}</p>
   {% endif %}
   {% if item.evidence %}
     <div class="evidence-row">
@@ -66,38 +110,60 @@
 </p>
 {% endmacro %}
 
-{% macro advocate_card(adv) %}
-<article class="role role-advocate" data-role-id="{{ adv.id }}" data-role-state="{{ adv.state }}">
-  <h3>{{ adv.name }}</h3>
-  <p class="role-meta"><span class="side-label">{{ adv.side_label }}</span></p>
-  {{ state_line(adv.state, adv.changed_iso, adv.changed_text) }}
+{% macro paper_head(role) %}
+<header class="paper-head">
+  <span class="seal-mark paper-figure" aria-hidden="true">{{ figures.figure(role.id, role.initials) }}</span>
+  <span class="paper-title">
+    <h3>{{ role.name }}</h3>
+    {% if role.line %}<p class="role-line">{{ role.line }}</p>{% endif %}
+  </span>
+</header>
+{% endmacro %}
+
+{% macro opponent_blocks(point, answer, doubt, point_title, answer_title, doubt_title) %}
+{% if point or answer %}
+  <h4>{{ point_title }}</h4>
+  <div class="exchange">
+    <p>{{ point }}</p>
+    <h4>{{ answer_title }}</h4>
+    <p>{{ answer }}</p>
+  </div>
+{% endif %}
+{% if doubt %}
+  <h4>{{ doubt_title }}</h4>
+  <p>{{ doubt }}</p>
+{% endif %}
+{% endmacro %}
+
+{% macro advocate_card(adv, prefix="", folded=True) %}
+<article class="role role-advocate" id="{{ prefix }}paper-{{ adv.id }}" data-role-id="{{ adv.id }}" data-role-state="{{ adv.state }}"{% if not (adv.state == "done" and adv.answer is not none) %} data-compact{% endif %}>
+  {{ paper_head(adv) }}
   {% if adv.state == "done" and adv.answer is not none %}
     <div class="voice">
       {% if adv.answer.position %}
         <p class="position">{{ adv.answer.position }}</p>
       {% endif %}
       {% if adv.answer.points %}
-        <h4>Points</h4>
-        <ul class="claims">
+        <h4>Three reasons</h4>
+        <ol class="claims">
           {% for point in adv.answer.points %}
             {{ claim(point) }}
           {% endfor %}
-        </ul>
-      {% endif %}
-      {% if adv.answer.strongest_point_against.point or adv.answer.strongest_point_against.answer %}
-        <h4>Strongest point against</h4>
-        <div class="exchange">
-          <p>{{ adv.answer.strongest_point_against.point }}</p>
-          <p><span class="label">Answer:</span> {{ adv.answer.strongest_point_against.answer }}</p>
-        </div>
-      {% endif %}
-      {% if adv.answer.doubt %}
-        <h4>Doubt</h4>
-        <p>{{ adv.answer.doubt }}</p>
+        </ol>
       {% endif %}
       {% if adv.answer.closing %}
-        <h4>Closing</h4>
-        <p>{{ adv.answer.closing }}</p>
+        <h4>Last words</h4>
+        <p class="closing">{{ adv.answer.closing }}</p>
+      {% endif %}
+      {% if folded %}
+        {% if adv.answer.strongest_point_against.point or adv.answer.strongest_point_against.answer or adv.answer.doubt %}
+          <details class="more">
+            <summary>The best point against me, and my doubt</summary>
+            {{ opponent_blocks(adv.answer.strongest_point_against.point, adv.answer.strongest_point_against.answer, adv.answer.doubt, "The best point against me", "My answer", "What I am not sure about") }}
+          </details>
+        {% endif %}
+      {% else %}
+        {{ opponent_blocks(adv.answer.strongest_point_against.point, adv.answer.strongest_point_against.answer, adv.answer.doubt, "The best point against me", "My answer", "What I am not sure about") }}
       {% endif %}
     </div>
   {% elif adv.state == "failed" or adv.state == "not run" %}
@@ -106,18 +172,18 @@
       <span>{{ adv.failure_reason or "The role did not finish." }}</span>
     </div>
   {% elif adv.state == "waiting" or adv.state == "working" %}
-    <p class="note">No argument yet.</p>
   {% else %}
     <div class="failure">
       <strong>No argument is stored.</strong>
     </div>
   {% endif %}
+  {{ state_line(adv.state, adv.changed_iso, adv.changed_text) }}
 </article>
 {% endmacro %}
 
-{% macro judge_card(judge) %}
-<article class="role role-judge" data-role-id="{{ judge.id }}" data-role-state="{{ judge.state }}">
-  <h3>{{ judge.name }}</h3>
+{% macro judge_card(judge, prefix="", folded=True) %}
+<article class="role role-judge" id="{{ prefix }}paper-{{ judge.id }}" data-role-id="{{ judge.id }}" data-role-state="{{ judge.state }}"{% if not (judge.state == "done" and judge.answer is not none) %} data-compact{% endif %}>
+  {{ paper_head(judge) }}
   {% if judge.state == "done" and judge.answer is not none %}
     <div class="voice">
       {% if judge.answer.verdict %}
@@ -128,48 +194,44 @@
       {% if judge.answer.main_principle %}
         <p class="principle">{{ judge.answer.main_principle }}</p>
       {% endif %}
-      {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
       {% if judge.answer.reasons %}
-        <h4>Reasons</h4>
+        <h4>Why</h4>
         <ol class="claims">
           {% for reason in judge.answer.reasons %}
             {{ claim(reason) }}
           {% endfor %}
         </ol>
       {% endif %}
-      {% if judge.answer.strongest_objection.objection or judge.answer.strongest_objection.answer %}
-        <h4>Strongest objection</h4>
-        <div class="exchange">
-          <p>{{ judge.answer.strongest_objection.objection }}</p>
-          <p><span class="label">Answer:</span> {{ judge.answer.strongest_objection.answer }}</p>
-        </div>
-      {% endif %}
-      {% if judge.answer.doubt %}
-        <h4>Doubt</h4>
-        <p>{{ judge.answer.doubt }}</p>
+      {% if folded %}
+        {% if judge.answer.strongest_objection.objection or judge.answer.strongest_objection.answer or judge.answer.doubt %}
+          <details class="more">
+            <summary>The best argument against it, and the doubt</summary>
+            {{ opponent_blocks(judge.answer.strongest_objection.objection, judge.answer.strongest_objection.answer, judge.answer.doubt, "The best argument against this ruling", "The judge's answer", "What could change this ruling") }}
+          </details>
+        {% endif %}
+      {% else %}
+        {{ opponent_blocks(judge.answer.strongest_objection.objection, judge.answer.strongest_objection.answer, judge.answer.doubt, "The best argument against this ruling", "The judge's answer", "What could change this ruling") }}
       {% endif %}
     </div>
   {% elif judge.state == "failed" or judge.state == "not run" %}
-    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
     <div class="failure">
       <strong>No ruling was given.</strong>
       <span>{{ judge.failure_reason or "The role did not finish." }}</span>
     </div>
   {% elif judge.state == "waiting" or judge.state == "working" %}
-    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
-    <p class="note">No ruling yet.</p>
   {% else %}
-    {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
     <div class="failure">
       <strong>No ruling is stored.</strong>
     </div>
   {% endif %}
+  {{ state_line(judge.state, judge.changed_iso, judge.changed_text) }}
 </article>
 {% endmacro %}
 
-{% macro your_verdict() %}
-<section class="your-verdict" aria-labelledby="your-verdict-title">
-  <h2 id="your-verdict-title">Your verdict</h2>
+{% macro your_verdict(prefix="") %}
+<section class="your-verdict" aria-labelledby="{{ prefix }}your-verdict-title">
+  <h2 id="{{ prefix }}your-verdict-title" tabindex="-1">Your verdict</h2>
+  <p class="view-sentence">You have heard everyone. What do you say?</p>
   <p class="note">Your verdict is kept only in this browser, is sent nowhere, and is never compared with the judges' rulings.</p>
   <fieldset class="your-verdict-choices">
     <legend>Choose your verdict</legend>
@@ -182,14 +244,14 @@
       <span>NOT JUSTIFIED</span>
     </label>
   </fieldset>
-  <label class="label" for="your-verdict-reason">Your reason</label>
-  <textarea id="your-verdict-reason" name="your-verdict-reason" maxlength="2000" rows="4"></textarea>
+  <label class="label" for="{{ prefix }}your-verdict-reason">Your reason</label>
+  <textarea id="{{ prefix }}your-verdict-reason" data-your-verdict-reason name="your-verdict-reason" maxlength="2000" rows="4"></textarea>
   <div class="your-verdict-actions">
     <button type="button" class="your-verdict-keep" data-your-verdict-keep>Keep it in this browser</button>
     <button type="button" class="button-secondary your-verdict-remove" data-your-verdict-remove>Remove it</button>
   </div>
   <p class="your-verdict-status" role="status" data-your-verdict-status>Your verdict is kept in this browser only after you press Keep it in this browser.</p>
-  <p class="your-verdict-error" role="alert" data-your-verdict-error hidden>Your verdict could not be kept in this browser.</p>
+  <p class="your-verdict-error" role="alert" data-your-verdict-error>Your verdict could not be kept in this browser.</p>
   <noscript>
     <p class="note">This section needs JavaScript to keep your verdict in this browser.</p>
   </noscript>
@@ -198,8 +260,8 @@
 
 {% macro record(record) %}
 <dl class="totals">
-  <div><dt>Started</dt><dd>{{ time_tag(record.started_iso, record.started) }}</dd></div>
-  <div><dt>Finished</dt><dd>{{ time_tag(record.finished_iso, record.finished) }}</dd></div>
+  <div><dt>Started</dt><dd>{{ time_tag(record.started_iso, record.started, true) }}</dd></div>
+  <div><dt>Finished</dt><dd>{{ time_tag(record.finished_iso, record.finished, true) }}</dd></div>
   <div><dt>Seconds</dt><dd>{{ record.seconds }}</dd></div>
   <div><dt>Tokens in</dt><dd>{{ record.tokens_in }}</dd></div>
   <div><dt>Tokens out</dt><dd>{{ record.tokens_out }}</dd></div>
@@ -207,7 +269,7 @@
   <div><dt>Cost</dt><dd>{{ record.cost }}</dd></div>
 </dl>
 {% if record.has_attempts %}
-<div class="record">
+<div class="record" tabindex="0" role="region" aria-label="Calls made during the run">
   <table>
     <caption>Calls made during the run</caption>
     <thead>

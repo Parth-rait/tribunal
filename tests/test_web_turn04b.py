@@ -413,7 +413,7 @@ def test_turn04b_look_start_page_opening_steps_story_people_form(
 def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
     app_settings,
 ) -> None:
-    """Turn 4b look: seals, speaking line, verdicts, evidence row, folded record."""
+    """Turn 4b look: seals, raven line, verdicts, evidence row, open record."""
 
     async def working_scenario() -> tuple[str, str]:
         started = asyncio.Event()
@@ -447,10 +447,15 @@ def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
 
     working_html, status_html = asyncio.run(working_scenario())
     for html in (working_html, status_html):
-        assert "Jon Snow is speaking now" in html
+        assert 'class="raven-says"' in html
+        assert 'data-live="raven"' in html
+        assert 'role="status"' in html
+        assert "still writing" in html or "All four are writing" in html
         assert "usually about a minute, at most 10" in html
         assert html.count('class="seal ') == 7
         assert 'data-role-state="working"' in html
+        assert '<ol class="phases"' in html
+        assert 'data-role-id="mascot-wolf"' in html
     assert "seal-working" in status_html
 
     async def finished_scenario() -> str:
@@ -470,8 +475,8 @@ def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
     assert "question-rest" in finished_html
     assert finished_html.count('class="verdict"') == 3
     assert 'class="principle"' in finished_html
-    assert '<details class="record-fold">' in finished_html
-    assert '<details class="record-fold" open>' not in finished_html
+    assert '<details class="record-fold"' not in finished_html
+    assert 'class="view record"' in finished_html
     assert 'class="evidence-row"' in finished_html
     assert '<summary>F1</summary>' in finished_html
     assert "Jon Snow" in finished_html
@@ -486,8 +491,8 @@ def test_turn04b_look_run_page_seals_speaking_verdicts_evidence_record(
     assert ".principle" in css
     assert "font-style: normal" in css
     assert "font-style: italic" not in css
-    assert "font-weight: 300" in css
-    assert "font-size: 1.15rem" in css
+    assert "font-weight: 400" in css
+    assert "font-size: 1.2rem" in css
     assert ".evidence-row" in css and "display: flex" in css
     assert "max-width: 70ch" in css
     assert ".record-fold" in css
@@ -520,4 +525,7 @@ def test_turn04b_look_record_open_when_incomplete(app_settings) -> None:
             return page.text
 
     html = asyncio.run(scenario())
-    assert re.search(r'<details class="record-fold"[^>]*open', html)
+    assert 'class="view record"' in html
+    assert "Who took part" in html
+    assert 'class="record"' in html
+    assert '<details class="record-fold"' not in html

@@ -180,5 +180,6 @@ def test_turn07b_reading_text_is_not_set_in_capitals() -> None:
         assert "text-transform: none" in declarations, selector
         assert "font-family: var(--sans)" in declarations, selector
         assert "font-weight: 400" in declarations, selector
-        assert "font-size: 1.02rem" in declarations, selector
+        expected_size = "1.0625rem" if selector == ".claim-text" else "1.02rem"
+        assert f"font-size: {expected_size}" in declarations, selector
         assert "line-height: 1.6" in declarations, selector

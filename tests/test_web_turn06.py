@@ -677,9 +677,14 @@ def test_ui_6_your_verdict_is_on_finished_run_compare_and_example_pages(
     assert compare_html.count('class="your-verdict"') == 1
     assert example_html.count('class="your-verdict"') == 1
     assert example_compare_html.count('class="your-verdict"') == 1
-    # On the run page, Your verdict is after the rulings and before the record.
-    assert run_html.index('data-role-id="judge-a"') < run_html.index("Your verdict")
-    assert run_html.index("Your verdict") < run_html.index('class="record-fold"')
+    # On the run page, the five views stand in order, Your verdict after the rulings.
+    assert run_html.index('id="rulings"') < run_html.index('id="arguments"')
+    assert run_html.index('id="arguments"') < run_html.index('id="evidence"')
+    assert run_html.index('id="evidence"') < run_html.index('id="your-verdict"')
+    assert run_html.index('id="your-verdict"') < run_html.index('id="record"')
+    assert run_html.index('data-role-id="judge-a"') < run_html.index(
+        'class="your-verdict"'
+    )
     # On the example page too.
     assert example_html.index('data-role-id="judge-a"') < example_html.index(
         "Your verdict"

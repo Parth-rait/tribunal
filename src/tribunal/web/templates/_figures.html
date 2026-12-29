@@ -1,0 +1,106 @@
+{# Seven small figures, drawn for this project. Nothing here is taken from the series or from another artist.
+   The judges are not the philosophers: each wears a robe and the emblem of its principle.
+   No inline styles: colours are attributes, movement lives in style.css. #}
+
+{% macro _face(skin, shade, brow, eye, mood="M44 60q6 3 12 0") -%}
+<path d="M43 58h14v16q-7 6-14 0z" fill="{{ shade }}"/>
+<path d="M34 40c0-14 7-20 16-20s16 6 16 20c0 15-7 26-16 26S34 55 34 40z" fill="{{ skin }}"/>
+<path d="M50 44l-3 8q3 2 6 0" fill="none" stroke="{{ shade }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="{{ mood }}" fill="none" stroke="#5b2f22" stroke-width="1.8" stroke-linecap="round"/>
+<g class="figure-eyes" fill="{{ eye }}"><ellipse cx="43" cy="43" rx="2.1" ry="2.6"/><ellipse cx="57" cy="43" rx="2.1" ry="2.6"/></g>
+{%- endmacro %}
+
+{% macro _robe(collar) -%}
+<path d="M12 104c1-24 16-34 38-34s37 10 38 34z" fill="#231d1a"/>
+<path d="M39 69 50 92 61 69l6 3-17 32-17-32z" fill="{{ collar }}"/>
+{%- endmacro %}
+
+{% macro figure(role_id, initials="") -%}
+<svg class="figure figure-{{ role_id }}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  {% if role_id == "jon-snow" %}
+  <circle cx="50" cy="50" r="50" fill="#4c5a63"/>
+  <path d="M8 104c0-24 16-34 42-34s42 10 42 34z" fill="#1d2226"/>
+  <g class="figure-head">
+    <path d="M30 60c-7-8-7-34 6-43 9-6 21-6 29 1 12 9 11 35 4 42-3 4-7 3-9 0H40c-2 3-7 4-10 0z" fill="#1f1815"/>
+    {{ _face("#e2b996", "#c79a78", "#1f1815", "#2a1d17", "M45 60h10") }}
+    <path d="M34 47c1 14 7 21 16 21s15-7 16-21c-3 7-6 9-9 9-3-2-11-2-14 0-3 0-6-2-9-9z" fill="#2a201b"/>
+    <path d="M45 60.500h10" stroke="#b77b63" stroke-width="2" stroke-linecap="round"/>
+    <path d="M33 42c-1-14 6-19 9-21 3 5 9 7 14 6 5 1 10 6 11 15 3-12 0-24-17-25-16 1-21 13-17 25z" fill="#1f1815"/>
+    <path d="M38 37l8 1.500M62 37l-8 1.500" stroke="#1f1815" stroke-width="2.400" stroke-linecap="round"/>
+  </g>
+  <path d="M10 92c0-10 6-19 17-23l4 5 5-7 5 7 5-5 4 7 4-7 5 5 5-7 5 7 4-5c11 4 17 13 17 23l-7-4-4 7-6-6-5 7-6-6-5 7-6-7-6 7-5-7-6 6-5-7-6 6-4-7z" fill="#8b8a86"/>
+  {% elif role_id == "tyrion-lannister" %}
+  <circle cx="50" cy="50" r="50" fill="#6b5236"/>
+  <path d="M12 104c0-24 16-33 38-33s38 9 38 33z" fill="#3a2119"/>
+  <path d="M41 71 50 82l9-11 5 2-9 31h-10l-9-31z" fill="#6d2a22"/>
+  <circle cx="67" cy="86" r="4.500" fill="#d9a441"/><circle cx="67" cy="86" r="2" fill="#6d4a17"/>
+  <g class="figure-head">
+    <path d="M31 46c-5-16 3-30 19-30s24 14 19 30z" fill="#a87a3f"/>
+    {{ _face("#e8bf9b", "#cc9e7b", "#8a6030", "#3b4d3a", "M45 59q5 2 11-1") }}
+    <path d="M34 44c0 17 7 26 16 26s16-9 16-26c-2 8-5 11-8 11-4-3-12-3-16 0-3 0-6-3-8-11z" fill="#94693a"/>
+    <path d="M45 60q5 2.500 11-1" fill="none" stroke="#7b3b2c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M33 41c0-10 3-15 8-17 6 4 13 3 17 0 5 2 9 8 9 17 5-14-2-26-17-26S28 27 33 41z" fill="#b98a4c"/>
+    <path d="M38 37l8-1.500M62 36l-8 .500" stroke="#7b562b" stroke-width="2.400" stroke-linecap="round"/>
+    <path d="M57 34l-9 16" stroke="#c98873" stroke-width="1.800" stroke-linecap="round"/>
+  </g>
+  {% elif role_id == "daenerys-targaryen" %}
+  <circle cx="50" cy="50" r="50" fill="#6a3a35"/>
+  <path d="M27 30c-10 20-11 44-7 62h14V40zM73 30c10 20 11 44 7 62H66V40z" fill="#ddd3bd"/>
+  <path d="M14 104c1-23 15-33 36-33s35 10 36 33z" fill="#2c2a2f"/>
+  <path d="M42 70l8 12 8-12 5 2-13 24-13-24z" fill="#8e2f2b"/>
+  <path d="M33 78q17 14 34 0" fill="none" stroke="#c9c4b8" stroke-width="1.800"/><circle cx="50" cy="86" r="3.600" fill="#c9c4b8"/>
+  <g class="figure-head">
+    <path d="M30 52c-6-22 3-37 20-37s26 15 20 37z" fill="#e9e1cd"/>
+    {{ _face("#f0cdb0", "#d8ab8c", "#cdbf9f", "#4a3b63", "M45 59q5 3 10 0") }}
+    <path d="M33 45c0-12 6-19 17-22 11 3 17 10 17 22 5-18-2-31-17-31S28 27 33 45z" fill="#efe8d6"/>
+    <path d="M31 31q19-13 38 0M33 25q17-11 34 0" fill="none" stroke="#c8b993" stroke-width="1.800" stroke-linecap="round" stroke-dasharray="4 2.500"/>
+    <path d="M39 37.500q4-2 7 0M54 37.500q4-2 7 0" fill="none" stroke="#a8946a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <path d="M28 52c-5 12-5 26-3 38M72 52c5 12 5 26 3 38" fill="none" stroke="#c8b993" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 3"/>
+  {% elif role_id == "grey-worm" %}
+  <circle cx="50" cy="50" r="50" fill="#57513f"/>
+  <path d="M84 6l5 12-5 7-5-7z" fill="#cfcabd"/><path d="M84 24v80" stroke="#2c2119" stroke-width="3.500"/>
+  <path d="M12 104c1-24 16-33 38-33s37 9 38 33z" fill="#2a2c2e"/>
+  <path d="M24 80l52 24M76 80l-52 24M38 73v31M62 73v31" stroke="#45494c" stroke-width="2.500"/>
+  <path d="M37 70q13 10 26 0l2 8q-15 11-30 0z" fill="#17191b"/>
+  <g class="figure-head">
+    {{ _face("#8a5a3c", "#6d442c", "#20140e", "#1a100b", "M45 60h10") }}
+    <path d="M34 38c-1-13 6-20 16-20s17 7 16 20c-2-7-5-11-8-12-5-1.500-11-1.500-16 0-3 1-6 5-8 12z" fill="#1c1310"/>
+    <path d="M38 38l8 .500M62 38l-8 .500" stroke="#1c1310" stroke-width="2.600" stroke-linecap="round"/>
+  </g>
+  {% elif role_id == "judge-a" %}
+  <circle cx="50" cy="50" r="50" fill="#4b4a5c"/>
+  {{ _robe("#efe8d6") }}
+  <g class="figure-head">
+    {{ _face("#ecc6a8", "#cfa283", "#a9a498", "#33312f", "M45 59h10") }}
+    <path d="M33 47c-6-3-8-9-6-14 1-12 10-19 23-19s22 7 23 19c2 5 0 11-6 14 1-10-2-16-6-20-7 2-15 2-22 0-4 4-7 10-6 20z" fill="#d8d4c9"/>
+    <path d="M25 39h8M25 45h7M67 39h8M68 45h7" stroke="#aaa598" stroke-width="2" stroke-linecap="round"/>
+    <path d="M39 37h7M54 37h7" stroke="#98938a" stroke-width="2.200" stroke-linecap="round"/>
+  </g>
+  <g><path d="M40 80h20v18H40z" fill="#c9a86a"/><path d="M44 85h12M44 89h12M44 93h8" stroke="#5f4a22" stroke-width="1.600"/></g>
+  {% elif role_id == "judge-b" %}
+  <circle cx="50" cy="50" r="50" fill="#45584f"/>
+  {{ _robe("#efe8d6") }}
+  <g class="figure-head">
+    {{ _face("#e9c1a0", "#cb9c7a", "#7d5a3f", "#37302a", "M45 59q5 2.500 10 0") }}
+    <path d="M35 56c-7-1-10-9-8-17 1-6 4-10 8-11 2 8 1 18 0 28zM65 56c7-1 10-9 8-17-1-6-4-10-8-11-2 8-1 18 0 28z" fill="#8b6a4d"/>
+    <path d="M32 33c1-11 9-16 18-16s17 5 18 16c-4-6-8-9-18-9s-14 3-18 9z" fill="#8b6a4d"/>
+    <path d="M39 37q4-1.500 7 0M54 37q4-1.500 7 0" fill="none" stroke="#6f5139" stroke-width="2.200" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="#c9a86a" stroke-width="2" stroke-linecap="round"><path d="M50 78v18M44 97h12M37 82h26"/><path d="M32 90q5 5 10 0zM58 90q5 5 10 0z" fill="#c9a86a"/><path d="M37 82l-5 8M37 82l5 8M63 82l-5 8M63 82l5 8" stroke-width="1.200"/></g>
+  {% elif role_id == "judge-c" %}
+  <circle cx="50" cy="50" r="50" fill="#6a4a4f"/>
+  {{ _robe("#efe8d6") }}
+  <g class="figure-head">
+    <path d="M29 55c-6-8-5-24 1-32 8-10 31-11 40 0 6 8 7 24 1 32-3 4-9 3-10-2H39c-1 5-7 6-10 2z" fill="#3a2a25"/>
+    {{ _face("#eac4a6", "#cda080", "#3a2a25", "#2b211d", "M45 59q5 2 10 0") }}
+    <path d="M33 44c-1-13 5-21 13-22 1 5 10 9 20 9 2 4 2 9 1 13 5-13 1-27-17-28-17 0-22 15-17 28z" fill="#4a3630"/>
+    <path d="M39 37q4-2 7 0M54 37q4-2 7 0" fill="none" stroke="#33241f" stroke-width="2.200" stroke-linecap="round"/>
+  </g>
+  <g fill="#c9a86a"><circle cx="50" cy="90" r="4"/><circle cx="50" cy="80" r="2.600"/><circle cx="50" cy="99" r="2.600"/><circle cx="41" cy="85" r="2.600"/><circle cx="59" cy="85" r="2.600"/><circle cx="41" cy="95" r="2.600"/><circle cx="59" cy="95" r="2.600"/></g>
+  {% else %}
+  <circle cx="50" cy="50" r="50" fill="#3d3731"/>
+  <text x="50" y="60" text-anchor="middle" font-size="30" fill="#fbf8ee">{{ initials }}</text>
+  {% endif %}
+</svg>
+{%- endmacro %}

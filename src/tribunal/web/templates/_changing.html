@@ -1,122 +1,280 @@
 {% import "_macros.html" as ui %}
-
-<section class="seals" aria-label="The seven roles">
-  <div class="seal-groups">
-    {% for group in page.seal_groups %}
-      <div class="seal-group">
-        <h3 class="seal-group-label">{{ group.label }}</h3>
-        <ol class="seals-list">
-          {% for seal in group.seals %}
-            <li class="seal seal-{{ seal.state|replace(' ', '-') }}" data-role-id="seal-{{ seal.id }}" data-role-state="{{ seal.state }}">
-              <span class="seal-mark" aria-hidden="true">{{ seal.initials }}</span>
-              <span class="seal-name">{{ seal.name }}</span>
-              <span class="seal-state">State: <span class="state-label">{{ seal.state }}</span></span>
-            </li>
-          {% endfor %}
-        </ol>
-      </div>
-    {% endfor %}
-  </div>
-</section>
+{% import "_mascots.html" as mascots %}
+{% import "_figures.html" as figures %}
+{% set prefix = ("v" ~ page.version ~ "-") if page.is_example else "" %}
+{% macro cover() %}
+<div class="view-cover" data-view-cover>
+  <div class="cover-raven" aria-hidden="true">{{ mascots.raven() }}</div>
+  <p class="cover-sentence">The rulings are sealed until you have decided.</p>
+  <p class="cover-actions">
+    <button type="button" data-write-verdict>Write my verdict</button>
+    <button type="button" class="button-secondary" data-break-seal>Break the seal now</button>
+  </p>
+</div>
+{% endmacro %}
 
 {% if page.is_working %}
-<section class="working" aria-labelledby="working-title">
-  <h2 id="working-title">The hearing is working</h2>
-  <p class="run-state" data-live="run-state">Run state: {{ page.run.state }}</p>
-  <p class="speaking-now" data-live="speaking">{{ page.speaking_sentence }}</p>
-  <p class="note">This page asks for the run's state every 3 seconds. Closing or reopening it neither stops nor repeats the work.</p>
+<section class="working" aria-labelledby="{{ prefix }}working-title">
+  <h2 id="{{ prefix }}working-title" class="visually-hidden">The hearing is working</h2>
+  <div class="phases-row">
+    {{ ui.phases_rail(page.phases, prefix) }}
+    {% if page.record.started_iso and not status_only %}
+      <p class="clock">Time in court <span data-clock data-started="{{ page.record.started_iso }}">0:00</span></p>
+    {% endif %}
+  </div>
+
+  {% set judges_group = (page.seal_groups | selectattr("key", "equalto", "judges") | first) %}
+  {% set defence_group = (page.seal_groups | selectattr("key", "equalto", "defence") | first) %}
+  {% set prosecution_group = (page.seal_groups | selectattr("key", "equalto", "prosecution") | first) %}
+  <section class="seals courtroom" aria-label="The courtroom">
+    <div class="court-grid seal-groups">
+      <div class="court-group court-judges">
+        {{ ui.seal_group(judges_group, prefix, True) }}
+      </div>
+      <div class="court-group court-raven">
+        <div class="keeper keeper-raven keeper-{{ page.mascots.raven }}" data-role-id="{{ prefix }}mascot-raven" data-role-state="{{ page.mascots.raven }}">
+          {{ mascots.raven() }}
+          <p class="keeper-caption">The raven carries the papers</p>
+        </div>
+        <p class="raven-says" role="status" data-live="raven">{{ page.raven_says }}</p>
+      </div>
+      <div class="court-group court-defence">
+        {{ ui.seal_group(defence_group, prefix, True) }}
+        <div class="keeper keeper-wolf keeper-{{ page.mascots.wolf }}" data-role-id="{{ prefix }}mascot-wolf" data-role-state="{{ page.mascots.wolf }}">
+          {{ mascots.wolf() }}
+          <p class="keeper-caption">The wolf keeps the defence</p>
+        </div>
+      </div>
+      <div class="court-group court-prosecution">
+        {{ ui.seal_group(prosecution_group, prefix, True) }}
+        <div class="keeper keeper-dragon keeper-{{ page.mascots.dragon }}" data-role-id="{{ prefix }}mascot-dragon" data-role-state="{{ page.mascots.dragon }}">
+          {{ mascots.dragon() }}
+          <p class="keeper-caption">The dragon keeps the prosecution</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if not page.is_example %}
+  <section class="decide-first" data-decide-first hidden aria-labelledby="{{ prefix }}decide-first-title">
+    <h2 id="{{ prefix }}decide-first-title" class="visually-hidden">Decide first</h2>
+    <label class="choice decide-first-choice">
+      <input type="checkbox" data-decide-first-choice>
+      <span>Let me decide before I see the rulings</span>
+    </label>
+    <p class="note">The rulings stay covered until you have written your own verdict.</p>
+  </section>
+  {% endif %}
 
   <h2>Advocates</h2>
   <div class="sides">
     <div>
       <h3>Defence</h3>
       <div class="advocates-pair">
-        {% for adv in page.defence %}{{ ui.advocate_card(adv) }}{% endfor %}
+        {% for adv in page.defence %}{{ ui.advocate_card(adv, prefix, False) }}{% endfor %}
       </div>
     </div>
     <div>
       <h3>Prosecution</h3>
       <div class="advocates-pair">
-        {% for adv in page.prosecution %}{{ ui.advocate_card(adv) }}{% endfor %}
+        {% for adv in page.prosecution %}{{ ui.advocate_card(adv, prefix, False) }}{% endfor %}
       </div>
     </div>
   </div>
 
   <h2>Judges</h2>
   <div class="judges">
-    {% for judge in page.judges %}{{ ui.judge_card(judge) }}{% endfor %}
+    {% for judge in page.judges %}{{ ui.judge_card(judge, prefix, False) }}{% endfor %}
   </div>
+
+  <p class="run-state" data-live="run-state">Run state: {{ page.run_state }}</p>
+  <p class="note" data-live="speaking">{{ page.hearing_note }}</p>
+  <p class="note">This page asks for the run's state every 3 seconds. Closing or reopening it neither stops nor repeats the work.</p>
 </section>
 {% else %}
-<section class="finished" aria-labelledby="judges-title">
-  <p class="run-state">Run state: {{ page.run.state }}</p>
-  {% if page.run.state == "incomplete" %}
-    <p class="notice">This run is incomplete. Some roles did not finish; each role below says what happened.</p>
-  {% elif page.run.state == "failed" %}
-    <p class="notice">This run failed. Each role below says what happened.</p>
-  {% elif page.run.state == "complete" %}
-    <p class="notice">This run is complete.</p>
-  {% endif %}
-  <h2 id="judges-title">The judges</h2>
-  <div class="judges">
-    {% for judge in page.judges %}{{ ui.judge_card(judge) }}{% endfor %}
-  </div>
-</section>
-
-<section aria-labelledby="advocates-title">
-  <h2 id="advocates-title">The advocates</h2>
-  <div class="sides">
-    <div>
-      <h3>Defence</h3>
-      <div class="advocates-pair">
-        {% for adv in page.defence %}{{ ui.advocate_card(adv) }}{% endfor %}
-      </div>
-    </div>
-    <div>
-      <h3>Prosecution</h3>
-      <div class="advocates-pair">
-        {% for adv in page.prosecution %}{{ ui.advocate_card(adv) }}{% endfor %}
-      </div>
-    </div>
-  </div>
-</section>
-
-{% if page.show_your_verdict %}
-{{ ui.your_verdict() }}
-{% endif %}
-
-{% if not page.is_example and page.run.state in ("complete", "incomplete") %}
-<section class="actions" aria-labelledby="other-title">
-  <h2 id="other-title">The other version</h2>
-  <p>Run the same saved sheet in the other version.</p>
-  <form method="post" action="/runs/{{ page.run.id }}/other">
-    <input type="hidden" name="start_token" value="{{ page.other_token }}">
-    <button type="submit">Run the same sheet in version {{ 2 if page.version == 1 else 1 }}</button>
-  </form>
-</section>
-{% endif %}
-
-{% if not page.is_example and page.compare_url %}
-<section class="compare-link" aria-labelledby="compare-title">
-  <h2 id="compare-title">The two hearings</h2>
-  <p><a class="button button-secondary" href="{{ page.compare_url }}">Compare the two hearings</a></p>
-</section>
-{% endif %}
-
-{% if page.show_record %}
-<section aria-labelledby="record-title">
-  <h2 id="record-title" class="visually-hidden">The record</h2>
-  <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
-    <summary>The record</summary>
-    {{ ui.record(page.record) }}
-    {% if page.download_url %}
-      <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+<section class="finished"{% if not page.is_example %} data-workbench data-run-state="{{ page.run_state }}"{% endif %}>
+  <div class="phases-row">
+    {{ ui.phases_rail(page.phases, prefix) }}
+    {% if page.court_time %}
+      <p class="clock clock-static">Time in court {{ page.court_time }}</p>
     {% endif %}
-  </details>
-</section>
-{% endif %}
+  </div>
 
-{% if not page.is_course_sheet %}
-<p class="edited-note">This run used an edited charge sheet, not the course sheet. The story belongs to the course sheet and is not shown as its own.</p>
-{% endif %}
+  <div class="raven-strip">
+    <div class="keeper keeper-raven keeper-{{ page.mascots.raven }}" data-role-id="{{ prefix }}mascot-raven" data-role-state="{{ page.mascots.raven }}">
+      {{ mascots.raven() }}
+    </div>
+    <p class="raven-says" role="status" data-live="raven">{{ page.raven_says }}</p>
+  </div>
+
+  {% if not page.is_example %}
+  <nav class="views" aria-label="Parts of this hearing">
+    <a href="#{{ prefix }}rulings">The rulings</a>
+    <a href="#{{ prefix }}arguments">The arguments</a>
+    <a href="#{{ prefix }}evidence">The evidence</a>
+    <a href="#{{ prefix }}your-verdict">Your verdict</a>
+    <a href="#{{ prefix }}record">The record</a>
+  </nav>
+  {% endif %}
+
+  <section class="view rulings" id="{{ prefix }}rulings" data-view aria-labelledby="{{ prefix }}rulings-title">
+    <div class="view-body" data-view-body>
+      <h2 id="{{ prefix }}rulings-title" tabindex="-1">The judges</h2>
+      <p class="view-sentence">Three rulings. Each judge decided alone.</p>
+      {% if page.run_state != "complete" %}
+        <p class="run-state">Run state: {{ page.run_state }}</p>
+      {% endif %}
+      {% if page.run_state == "incomplete" %}
+        <p class="notice">This run is incomplete. Some roles did not finish; each role below says what happened.</p>
+      {% elif page.run_state == "failed" %}
+        <p class="notice">This run failed. Each role below says what happened.</p>
+      {% endif %}
+      <div class="judges">
+        {% for judge in page.judges %}{{ ui.judge_card(judge, prefix, True) }}{% endfor %}
+      </div>
+      {% if not page.is_example and page.run_state in ("complete", "incomplete") %}
+      <section class="actions" aria-labelledby="{{ prefix }}other-title">
+        <h2 id="{{ prefix }}other-title">The other version</h2>
+        <p>Run the same saved sheet in the other version.</p>
+        <form method="post" action="/runs/{{ page.run.id }}/other">
+          <input type="hidden" name="start_token" value="{{ page.other_token }}">
+          <button type="submit">Run the same sheet in version {{ 2 if page.version == 1 else 1 }}</button>
+        </form>
+      </section>
+      {% endif %}
+      {% if not page.is_example and page.compare_url %}
+      <section class="compare-link" aria-labelledby="{{ prefix }}compare-title">
+        <h2 id="{{ prefix }}compare-title">The two hearings</h2>
+        <p><a class="button button-secondary" href="{{ page.compare_url }}">Compare the two hearings</a></p>
+      </section>
+      {% endif %}
+      {% if not page.is_example %}
+      <p class="next-link"><a href="#{{ prefix }}arguments">Next: the arguments</a></p>
+      {% endif %}
+      {% if page.run_state == "complete" %}
+      <p class="run-complete-note">This run is complete.</p>
+      {% endif %}
+    </div>
+    {% if not page.is_example and page.run_state in ("complete", "incomplete") %}{{ cover() }}{% endif %}
+  </section>
+
+  <section class="view arguments" id="{{ prefix }}arguments" data-view data-arguments aria-labelledby="{{ prefix }}arguments-title">
+    <div class="view-body" data-view-body>
+      <h2 id="{{ prefix }}arguments-title" tabindex="-1">The advocates</h2>
+      <p class="view-sentence">Choose one from each side and read them face to face.</p>
+      <div class="sides">
+        <div class="argument-column" data-side="defence">
+          <h3>Defence</h3>
+          <div class="paper-picker" role="group" aria-label="Choose a defence paper">
+            {% for adv in page.defence %}
+              <button type="button" data-pick="{{ adv.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ adv.name }}</button>
+            {% endfor %}
+          </div>
+          <div class="advocates-pair">
+            {% for adv in page.defence %}{{ ui.advocate_card(adv, prefix, True) }}{% endfor %}
+          </div>
+        </div>
+        <div class="argument-column" data-side="prosecution">
+          <h3>Prosecution</h3>
+          <div class="paper-picker" role="group" aria-label="Choose a prosecution paper">
+            {% for adv in page.prosecution %}
+              <button type="button" data-pick="{{ adv.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ adv.name }}</button>
+            {% endfor %}
+          </div>
+          <div class="advocates-pair">
+            {% for adv in page.prosecution %}{{ ui.advocate_card(adv, prefix, True) }}{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% if not page.is_example %}
+      <p class="next-link"><a href="#{{ prefix }}evidence">Next: the evidence</a></p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="view evidence" id="{{ prefix }}evidence" data-view aria-labelledby="{{ prefix }}evidence-title">
+    <div class="view-body" data-view-body>
+      <h2 id="{{ prefix }}evidence-title" tabindex="-1">The evidence</h2>
+      <p class="view-sentence">Which facts did each role rest its case on? A lit seal means that the role used the fact.</p>
+      <div class="evidence-list">
+        {% for row in page.evidence_rows %}
+          <article class="evidence-fact" data-evidence-number="{{ row.number }}">
+            <div class="evidence-fact-text">
+              <p class="evidence-fact-number">{{ row.number }}</p>
+              <p class="evidence-fact-body">{{ row.text }}</p>
+            </div>
+            <div class="evidence-fact-uses">
+              {% for group in page.seal_groups %}
+                <div class="evidence-use-group">
+                  <h3 class="seal-group-label">{{ group.label }}</h3>
+                  <ul class="evidence-seals">
+                    {% for seal in group.seals %}
+                      {% for use in row.uses if use.role_id == seal.id %}
+                        <li class="evidence-seal {% if use.used %}evidence-seal-used{% else %}evidence-seal-unused{% endif %}">
+                          <span class="evidence-seal-mark" aria-hidden="true">{{ figures.figure(use.role_id, use.initials) }}</span>
+                          <span class="visually-hidden">{{ use.name }}: {% if use.used %}used{% else %}not used{% endif %}</span>
+                        </li>
+                      {% endfor %}
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="evidence-fact-said">
+              {% set used_uses = row.uses | selectattr("used") | list %}
+              {% if used_uses %}
+                <details class="evidence-said">
+                  <summary>What they said with it</summary>
+                  {% for use in used_uses %}
+                    <div class="evidence-said-role">
+                      <h4>{{ use.name }}</h4>
+                      {% for claim_text in use.claims %}<p class="evidence-said-claim">{{ claim_text }}</p>{% endfor %}
+                    </div>
+                  {% endfor %}
+                </details>
+              {% else %}
+                <p class="evidence-none">Nobody used this fact.</p>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% if not page.is_example and page.run_state in ("complete", "incomplete") %}{{ cover() }}{% endif %}
+  </section>
+
+  {% if page.show_your_verdict %}
+  <section class="view your-verdict" id="{{ prefix }}your-verdict" data-view aria-labelledby="{{ prefix }}your-verdict-title">
+    <div class="view-body" data-view-body>
+      {{ ui.your_verdict(prefix) }}
+      {% if not page.is_example %}
+      <p class="next-link"><a href="#{{ prefix }}record">Next: the record</a></p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if page.show_record %}
+  <section class="view record" id="{{ prefix }}record" data-view aria-labelledby="{{ prefix }}record-title">
+    <div class="view-body" data-view-body>
+      <h2 id="{{ prefix }}record-title" tabindex="-1">The record</h2>
+      <p class="view-sentence">Every call that was made in this hearing.</p>
+      <h3>Who took part</h3>
+      <section class="seals" aria-label="The seven roles">
+        <div class="seal-groups">
+          {% for group in page.seal_groups %}{{ ui.seal_group(group) }}{% endfor %}
+        </div>
+      </section>
+      {{ ui.record(page.record) }}
+      {% if page.download_url %}
+        <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not page.is_course_sheet %}
+  <p class="edited-note">This run used an edited charge sheet, not the course sheet. The story belongs to the course sheet and is not shown as its own.</p>
+  {% endif %}
+</section>
 {% endif %}

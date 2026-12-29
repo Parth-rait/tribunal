@@ -27,9 +27,9 @@
       <p class="note">{{ example.missing }}</p>
     {% else %}
       {% set page = example.page %}
-      <h2>Version {{ page.version }} — {{ page.version_label }}</h2>
+      <h2>{{ page.version_label }}</h2>
       <p class="lede question">{{ page.question }}</p>
-      <p class="note">Run date: {{ ui.time_tag(page.record.started_iso, page.record.started) }}</p>
+      <p class="note">Run date: {{ ui.time_tag(page.record.started_iso, page.record.started, true) }}</p>
       {% include "_changing.html" %}
     {% endif %}
   </section>
@@ -43,7 +43,7 @@
     {% if not example.missing %}
       {% set page = example.page %}
       <details class="record-fold"{% if page.run.state in ("failed", "incomplete") %} open{% endif %}>
-        <summary>The record — Version {{ page.version }}</summary>
+        <summary>The record: Version {{ page.version }}</summary>
         {{ ui.record(page.record) }}
         {% if page.download_url %}
           <p><a class="button button-secondary" href="{{ page.download_url }}" download>Download the run file</a></p>
